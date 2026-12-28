@@ -12,7 +12,11 @@ import pytest
 
 from tuxtalk.ai import server as ai_server
 from tuxtalk.audio import mic_stream
-from tuxtalk.service import notices, recording, recording_state as rs, tray_link
+from tuxtalk.ai import cleanup as ai_cleanup
+from tuxtalk.commands import voice_edit
+from tuxtalk.service import (dictation_worker, live_settings as live, pipeline, recording,
+                             recording_state as rs, tray_link)
+from type_at_pause_rig import SR, fake_pipeline, frames_of, speech
 
 WARM_UP = [{"role": "user", "content": "warm up"}]
 ASKED = [{"role": "user", "content": "one, no wait, two"}]
@@ -115,7 +119,7 @@ def test_words_are_not_held_for_a_model_that_takes_too_long(engine, server):
 
 def test_several_corrections_in_one_dictation_share_the_wait(engine, server):
     engine.asleep = True
-    with ai_server.giving_up_when(lambda: False):
+    with ai_server.giving_up_when(rs.Message()):
         assert ask(server, load_wait=0.3) is None
         started = time.monotonic()
         assert ask(server, load_wait=0.3) is None
@@ -124,10 +128,10 @@ def test_several_corrections_in_one_dictation_share_the_wait(engine, server):
 
 def test_esc_ends_the_wait_for_the_model(engine, server):
     engine.asleep = True
-    escaped = threading.Event()
-    threading.Timer(0.1, escaped.set).start()
+    message = rs.Message()
+    threading.Timer(0.1, setattr, (message, "cancelled", True)).start()
     started = time.monotonic()
-    with ai_server.giving_up_when(escaped.is_set):
+    with ai_server.giving_up_when(message):
         assert ask(server) is None
         assert ai_server.gave_up()
     assert time.monotonic() - started < LOAD_S
@@ -214,9 +218,60 @@ def test_dictating_leaves_the_ai_resting(woken):
     assert woke == []
 
 
-def test_esc_is_not_followed_by_a_notice_that_the_edit_failed(monkeypatch):
-    shown = []
-    monkeypatch.setattr(notices.beeps, "beep", lambda *a, **k: shown.append(a))
-    with ai_server.giving_up_when(lambda: True):
-        notices.edit_problem("tone_not_changed", True)
-    assert shown == []
+@pytest.fixture
+def dictation(server, monkeypatch):
+    """dictation(message): one phrase of *message*'s recording, with a
+    self-correction, through the real pipeline to the fake AI; how long it
+    took and what was typed."""
+    texts, typed, _ = fake_pipeline(monkeypatch)
+    monkeypatch.setattr(live, "ai_corrections", True)
+    monkeypatch.setattr(live, "ai_engine", ai_cleanup.CorrectionEngine(server))
+
+    def dictate(message):
+        texts.append("Meet at three, no wait, four.")
+        started = time.monotonic()
+        pipeline.transcribe_and_inject(frames_of(speech(1.0)), SR, False, False, False, None,
+                                       True, True, "type", message=message)
+        return time.monotonic() - started, typed
+    return dictate
+
+
+def test_esc_frees_a_dictation_waiting_for_the_model(engine, dictation, monkeypatch):
+    monkeypatch.setitem(globals(), "LOAD_S", 3.0)
+    engine.asleep = True
+    message = rs.state.current.message
+    monkeypatch.setattr(message, "cancelled", False)
+    monkeypatch.setattr(message, "ai_waited", 0.0)
+    threading.Timer(0.3, setattr, (message, "cancelled", True)).start()
+    took, typed = dictation(message)
+    assert took < 2.0 and typed == []
+
+
+def test_type_at_pause_phrases_share_one_wait(engine, dictation, monkeypatch):
+    monkeypatch.setitem(globals(), "LOAD_S", 3.0)
+    monkeypatch.setattr(ai_cleanup, "LOAD_WAIT_S", 0.5)
+    engine.asleep = True
+    message = rs.state.current.message
+    monkeypatch.setattr(message, "ai_waited", 0.0)
+    assert dictation(message)[0] >= 0.5
+    took, typed = dictation(message)
+    assert took < 0.4
+    assert len(typed) == 2 and "no wait" in typed[1]        # typed as said
+
+
+@pytest.mark.parametrize("queued, answer", [(1, "two"), (2, None)])
+def test_a_voice_edit_stops_waiting_once_a_dictation_queues_behind_it(
+        engine, server, monkeypatch, queued, answer):
+    """Esc reaches only the newest recording, so it couldn't free the worker."""
+    answers = []
+    engine.asleep = True
+    monkeypatch.setattr(recording, "finish_capture", lambda *a: ([b""], 16000))
+    monkeypatch.setattr(pipeline.focused_window, "look", lambda: None)
+    monkeypatch.setattr(voice_edit, "transcribe_and_edit",
+                        lambda *a: answers.append(ask(server)))
+    monkeypatch.setattr(dictation_worker, "submit", lambda job: job())
+    monkeypatch.setattr(dictation_worker, "unfinished", lambda: queued)
+    monkeypatch.setattr(rs.state.current, "edit_mode", True)
+    monkeypatch.setattr(rs.state.current.message, "ai_waited", 0.0)
+    pipeline.stop_recording(False, False, False)
+    assert answers == [answer]

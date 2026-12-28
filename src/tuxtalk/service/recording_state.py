@@ -73,6 +73,9 @@ class Message:
     # Its recording has stopped and the dictation worker hasn't finished its
     # last part yet (pipeline.stop_recording): Esc still cancels it.
     finishing: bool = False
+    # Seconds its requests have waited for the AI's resting model
+    # (ai_server.giving_up_when), so all its phrases share one limit.
+    ai_waited: float = field(default=0.0, repr=False)
     # Its recording's entry in Recent Dictations, all its phrases, typed or
     # tried (last_dictation.remember_said); that entry as last saved there,
     # None before it's saved or once a change finds it gone (Clear History,

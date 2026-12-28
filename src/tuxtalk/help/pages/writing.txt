@@ -370,9 +370,12 @@ can't be changed by voice, nor can text be centered or struck through.
     memory back, so a game can have the graphics card. The next one loads it again,
     which takes some seconds. A voice edit starts loading it as you start to talk. A
     correction, or a tone said at the end of a dictation, waits up to 10 seconds: if
-    the AI isn't there by then, your words are typed as said. Esc cancels the wait.
+    the AI isn't there by then, your words are typed as said. <b>edit that</b> waits
+    as long, then changes nothing and says the AI is still starting. A voice edit
+    waits up to a minute, but gives up as soon as you dictate something else.{ai_esc}
     When the graphics card is nearly full, the AI runs partly or wholly on the
-    processor, more slowly.
+    processor, more slowly, until its next rest: the first correction after a rest
+    can then miss the 10 seconds.
   • Two models can run the AI. {AI_LARGE} keeps your meaning far better when it
     rewrites, and needs about {AI_LARGE_MEMORY} of memory while in use; {AI_SMALL} needs
     about {AI_SMALL_MEMORY}, but makes more mistakes. TuxTalk picks the smaller one on a

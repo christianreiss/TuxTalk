@@ -103,6 +103,9 @@ class _FakeAI:
     def is_ready(self):
         return self.ready
 
+    def starting(self):
+        return False
+
     def edit(self, text, instruction, keep_lines, load_wait=None):
         self.asked.append((text, instruction))
         return self.answer

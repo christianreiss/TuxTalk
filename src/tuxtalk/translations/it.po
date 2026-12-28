@@ -3076,6 +3076,12 @@ msgstr ""
 "     riavviarsi con la nuova versione."
 
 #: help/text.py
+msgid ""
+"<b>Esc</b> during a wait cancels that dictation or edit: nothing more is typed."
+msgstr ""
+"<b>Esc</b> durante un'attesa annulla quella dettatura o quella modifica: non viene scritto altro."
+
+#: help/text.py
 #, python-brace-format
 msgid ""
 "### Changed your mind as you let go\n"

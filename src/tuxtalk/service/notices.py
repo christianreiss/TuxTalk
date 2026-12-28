@@ -11,7 +11,6 @@ import os
 
 import sounddevice as sd
 
-from tuxtalk.ai import server as ai_server
 from tuxtalk.audio import beeps
 from tuxtalk.service import (
     delivery_notices,
@@ -194,8 +193,6 @@ def edit_problem(kind: str, beeps_on: bool) -> None:
     this again" is ticked for it (explain.py); then the short floating label
     alone. The notification is for real errors only: a whole
     explanation in it is gone before it can be read."""
-    if ai_server.gave_up():
-        return          # Esc ended the wait for the AI, and said so itself
     message = edit_notices.NOTICES[kind]
     logger.info(f"Voice edit not done: {kind}")
     beeps.beep(beeps_on, *CANCEL_BEEP)

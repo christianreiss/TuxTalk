@@ -285,7 +285,7 @@ def _ready_engine(said):
     e = ai_server.AIServer(warm_up=ASKED, on_busy=said.append)
     e._proc, e._port, e._key = _Proc(), 1234, "k"
     e._ready.set()
-    e._asleep = lambda: False       # resting is test_ai_rest's
+    e._asleep = lambda timeout: False       # resting is test_ai_rest's
     return e
 
 
