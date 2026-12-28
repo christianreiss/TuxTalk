@@ -4,8 +4,9 @@ Preferences, the dictation service's floating labels):
 - stylesheets on the screen (add_screen_css), the dropdowns' and Preferences'
   own look, the desktop's accent colour;
 - the floating labels' painting and click-through windows;
-- prepare_windows(): the emoji font, the colours (colors.css) and the window
-  fitting (ui/window_fit.py);
+- prepare_windows(): the emoji font, light or dark as the desktop is
+  (ui/desktop_theme.py), the colours (colors.css) and the window fitting
+  (ui/window_fit.py);
 - the Fold button.
 
 One place, because no process inherits another's CSS or hooks, and a rule
@@ -22,7 +23,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import GLib, Gtk, Gdk, GObject, Pango, PangoCairo
 
-from tuxtalk.ui import window_fit
+from tuxtalk.ui import desktop_theme, window_fit
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.package_files import package_file
@@ -486,19 +487,12 @@ def animations_on() -> bool:
     return settings is None or bool(settings.get_property("gtk-enable-animations"))
 
 
-def prefer_dark_theme():
-    """Draw this process's windows dark, from the next one built on: TuxTalk
-    is a dark-themed app (the tray's windows, Preferences, onboarding and the
-    service's start-up download)."""
-    settings = Gtk.Settings.get_default()
-    if settings is not None:
-        settings.set_property("gtk-application-prefer-dark-theme", True)
-
-
 def prepare_windows():
     """What every TuxTalk process does before its first window: emoji that
-    show everywhere, TuxTalk's colours, and windows that fit the screen."""
+    show everywhere, the desktop's light or dark, TuxTalk's colours, and
+    windows that fit the screen."""
     load_emoji_font()
+    desktop_theme.follow()
     add_sheet("colors.css")
     window_fit.fit_windows_to_screen()
 

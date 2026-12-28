@@ -30,8 +30,9 @@ before 0.15.0, so older entries use that name.
   own, so more of each tab shows without scrolling. Help and Voice
   Commands are tightened the same way (#71, thanks to sxe).
 
-- Preferences, Help and Voice Commands are in the colors of your desktop's
-  theme instead of a dark of their own.
+- TuxTalk's windows are light or dark as your desktop is, in its colors, and
+  change with it while they're open. They were dark whatever you had set, and
+  on a light desktop some texts were dark on dark and lists were white.
 
 - Preferences, Help and Voice Commands are calmer to look at: titles are in
   the text's color at a modest size, cards have no outline, and the

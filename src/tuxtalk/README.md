@@ -53,8 +53,9 @@ each module's docstring what it is for.
   (`menu.py`), the D-Bus service the GNOME extension calls, `tuxtalk
   --toggle`.
 - `ui/`: what every window shares: the style (`style.py`, with the Fold
-  button and the emoji font), fitting windows to the screen, message boxes,
-  progress windows, floating notes, notifications.
+  button and the emoji font), colored words (`colors.py`), following the
+  desktop's light or dark (`desktop_theme.py`), fitting windows to the
+  screen, message boxes, progress windows, floating notes, notifications.
 - `wake/`: the wake word (TuxTalk Labs).
 
 ## The top level

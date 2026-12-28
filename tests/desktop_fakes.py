@@ -706,6 +706,57 @@ def fake_portal(tmp_path, tmp_path_factory):
     portal.stop()
 
 
+_SETTINGS_XML = """<node><interface name="org.freedesktop.portal.Settings">
+  <method name="ReadAll">
+    <arg type="as" direction="in" name="namespaces"/>
+    <arg type="a{sa{sv}}" direction="out" name="value"/>
+  </method>
+</interface></node>"""
+
+
+class FakeSettingsPortal(_BusService):
+    """The settings portal on the test's session bus, which says whether the
+    desktop is dark: *scheme* is 0 for no preference, 1 for dark and 2 for
+    light, and set() changes it and tells everybody, as GNOME's Appearance
+    does."""
+
+    names = ("org.freedesktop.portal.Desktop",)
+
+    def __init__(self, scheme):
+        self.scheme = scheme
+        self._start()
+
+    def _register(self, bus, register):
+        self._bus = bus
+        interface = Gio.DBusNodeInfo.new_for_xml(_SETTINGS_XML).interfaces[0]
+        register("/org/freedesktop/portal/desktop", interface, self._on_call, None, None)
+
+    def _on_call(self, _bus, _sender, _path, _interface, _method, _parameters, invocation):
+        appearance = {"color-scheme": GLib.Variant("u", self.scheme)}
+        invocation.return_value(GLib.Variant("(a{sa{sv}})", (
+            {"org.freedesktop.appearance": appearance},)))
+
+    def set(self, scheme):
+        self.scheme = scheme
+        self._bus.emit_signal(None, "/org/freedesktop/portal/desktop",
+                              "org.freedesktop.portal.Settings", "SettingChanged",
+                              GLib.Variant("(ssv)", ("org.freedesktop.appearance", "color-scheme",
+                                                     GLib.Variant("u", scheme))))
+
+
+@pytest.fixture
+def settings_portal():
+    """settings_portal(1): a desktop that is dark, with a portal to say so."""
+    started = []
+
+    def start(scheme):
+        started.append(FakeSettingsPortal(scheme))
+        return started[-1]
+    yield start
+    for portal in started:
+        portal.stop()
+
+
 _SCREENSAVER_XML = """<node><interface name="{name}">
   <method name="Lock">{lock_args}</method>
   <method name="GetActive"><arg type="b" direction="out"/></method>

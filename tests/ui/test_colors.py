@@ -91,6 +91,22 @@ def _unreadable(window):
     return found
 
 
+@pytest.mark.parametrize("first, then", [("Adwaita", "Adwaita Dark"), ("Adwaita Dark", "Adwaita")])
+def test_open_preferences_follow_the_desktop_with_the_changes_made_in_them(
+        prefs_window, dark_or_light, first, then):
+    """A desktop turns dark in the evening, and light in the morning, under
+    a window left open."""
+    dark_or_light(first)
+    prefs = prefs_window(model="tiny", device="cpu")
+    prefs.update_config("beeps", not prefs.config["beeps"])
+    assert _unreadable(prefs.window) == []
+    behind = shown_on(prefs.window).to_string()
+    dark_or_light(then)
+    assert shown_on(prefs.window).to_string() != behind
+    assert _unreadable(prefs.window) == []
+    assert prefs.has_unapplied_changes()
+
+
 @pytest.mark.parametrize("first, then", [("Breeze", "Breeze Dark"), ("Breeze Dark", "Breeze")])
 def test_a_warning_follows_kdes_colours_changing_under_the_same_theme(first, then):
     """KDE keeps the theme's name and puts new colours over it."""
