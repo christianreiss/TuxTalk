@@ -57,8 +57,9 @@ class NotesView:
     def _color_links(self, *_args):
         """Give each link the colour links have now."""
         table = self.view.get_buffer().get_tag_table()
+        color = colors.number("link") or None
         for name in self.links:
-            table.lookup(name).props.foreground = colors.number("link") or None
+            table.lookup(name).props.foreground = color
 
     def link_at(self, text_iter):
         """The address of the link at *text_iter*, or None."""
