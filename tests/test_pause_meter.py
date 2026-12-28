@@ -23,7 +23,8 @@ def _drawn(meter, level, width=200, height=20):
     meter.set_value(level)
     surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, height)
     size = SimpleNamespace(get_allocated_width=lambda: width,
-                           get_allocated_height=lambda: height)
+                           get_allocated_height=lambda: height,
+                           get_style_context=meter.get_style_context)
     meter._on_draw(size, cairo.Context(surface))
     surface.flush()
     return bytes(surface.get_data())
