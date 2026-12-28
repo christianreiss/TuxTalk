@@ -106,8 +106,10 @@ original and how to go back to it.
   Commands are tightened the same way (#71, thanks to sxe).
 
 - TuxTalk's windows are light or dark as your desktop is, in its colors, and
-  change with it while they're open. They were dark whatever you had set, and
-  on a light desktop some texts were dark on dark and lists were white.
+  change with it while they're open. On a light desktop they turn light with
+  this update: they were dark there, with some texts dark on dark and white
+  lists. No setting keeps them dark, but starting TuxTalk with
+  `GTK_THEME=Adwaita:dark` does.
 
 - Preferences, Help and Voice Commands are calmer to look at: titles are in
   the text's color at a modest size, cards have no outline, and the

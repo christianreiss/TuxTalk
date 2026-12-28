@@ -27,7 +27,6 @@ from tuxtalk.ui.style import framed_dialog
 logger = setup_logger(__name__)
 
 
-
 def run_hotkey_test(parent, config):
     """The Test Hotkeys window over *parent*, for the keys on in *config*."""
     # The service tests against the SAVED hotkeys, but this window labels its

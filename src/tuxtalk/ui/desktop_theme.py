@@ -31,8 +31,8 @@ class _DesktopTheme:
 
     def follow(self):
         """Draw this process's windows dark or light as the desktop asks.
-        The portal is asked without waiting for it: at login it can take
-        seconds to start."""
+        The portal is asked without waiting for it, and may answer as late as
+        it likes: at login a slow computer can take half a minute to start it."""
         if self._bus is not None or Gtk.Settings.get_default() is None:
             return
         try:
@@ -43,8 +43,8 @@ class _DesktopTheme:
         self._bus.signal_subscribe(_NAME, _INTERFACE, "SettingChanged", _PATH, _APPEARANCE,
                                    Gio.DBusSignalFlags.NONE, self._on_changed)
         self._bus.call(_NAME, _PATH, _INTERFACE, "ReadAll", GLib.Variant("(as)", ([_APPEARANCE],)),
-                       GLib.VariantType("(a{sa{sv}})"), Gio.DBusCallFlags.NONE, -1, None,
-                       self._on_answer)
+                       GLib.VariantType("(a{sa{sv}})"), Gio.DBusCallFlags.NONE,
+                       GLib.MAXINT, None, self._on_answer)     # MAXINT: no time limit
 
     def _on_answer(self, bus, result):
         try:

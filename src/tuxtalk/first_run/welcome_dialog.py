@@ -155,8 +155,8 @@ _CSS = b"""
         box-shadow: 0 0 16px rgba(255, 80, 80, 0.55);
     }
     /* Neutral secondary button (Quit on the stop screen): a real button,
-       but understated so it complements the red warning and blue primary
-       instead of adding a third loud colour. */
+       but understated so it complements the red warning and the main
+       button instead of adding a third loud colour. */
     .tt-quit {
         background-image: none;
         background-color: alpha(@tt_text, 0.10);

@@ -168,12 +168,6 @@ window.talktype-prefs, dialog.talktype-prefs {
     background: @tt_button;
 }
 
-.talktype-prefs button:disabled {
-    background: transparent;
-    color: @tt_off;
-    border-color: @tt_line;
-}
-
 /* The button to go on with, as colors.css has it for the other windows: the
    rule for every button above would take that away here. */
 .talktype-prefs button.suggested-action {
@@ -195,6 +189,13 @@ window.talktype-prefs, dialog.talktype-prefs {
 
 .talktype-prefs button.destructive-action:hover {
     background: #b03f3f;
+}
+
+/* Below the two above, or they'd look usable when they aren't. */
+.talktype-prefs button:disabled {
+    background: transparent;
+    color: @tt_off;
+    border-color: @tt_line;
 }
 
 /* Flat buttons (secondary actions) */

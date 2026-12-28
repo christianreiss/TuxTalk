@@ -191,6 +191,29 @@ def test_the_button_to_go_on_with_stands_out_in_a_window_of_any_look(prefs_windo
     others.destroy()
 
 
+@pytest.mark.parametrize("kind", ["suggested-action", "destructive-action"])
+def test_a_button_that_cant_be_used_yet_looks_like_it(prefs_window, kind):
+    """Always Fix This before a word is picked, in Preferences' look and in
+    a window without it."""
+    from gi.repository import Gtk
+    off = Gtk.StateFlags.INSENSITIVE
+    look, others = prefs_window().window, Gtk.Window()
+    grid = next(w for w in _all_widgets(look) if isinstance(w, Gtk.Grid))
+    others.add(Gtk.Grid())
+    for around in (grid, others.get_child()):
+        button, plain = Gtk.Button(label="Always fix this"), Gtk.Button(label="Close")
+        button.get_style_context().add_class(kind)
+        for each in (button, plain):
+            each.set_sensitive(False)
+            around.add(each)
+        greyed = [(background(each.get_style_context(), off).to_string(),
+                   each.get_style_context().get_color(off).to_string()) for each in (button, plain)]
+        assert greyed[0] == greyed[1]
+        button.set_sensitive(True)
+        assert background(button.get_style_context()).to_string() != greyed[0][0]
+    others.destroy()
+
+
 def test_a_light_themes_shadows_leave_no_white_edges(prefs_window):
     """Breeze under KDE's light colours draws light edges, most of them as
     shadows, which stayed on this dark window: a white line on every button

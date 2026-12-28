@@ -412,7 +412,7 @@ def test_the_look_at_the_windows_pauses_the_garbage_collector(no_windows, monkey
     the middle of it crashed the test run (pygobject#544)."""
     collecting = []
     monkeypatch.setattr(self_update, "own_pids", lambda: [])
-    monkeypatch.setattr(self_update.Gtk.Window, "list_toplevels",
+    monkeypatch.setattr(Gtk.Window, "list_toplevels",
                         lambda: collecting.append(gc.isenabled()) or [])
     assert not self_update.window_open()
     assert collecting == [False] and gc.isenabled()

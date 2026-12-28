@@ -10,11 +10,10 @@ import re
 
 import gi
 
-gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gdk, GLib, GObject, Gtk
+from gi.repository import GLib, GObject, Gtk
 
-from tuxtalk.ui.style import add_sheet
+from tuxtalk.ui.style import add_sheet, theme_color, toplevels
 
 # colors.css's names for words, without their tt_.
 _NAMES = ("dim", "good", "warning", "bad", "link")
@@ -24,14 +23,13 @@ SPAN = re.compile(r'(?<=<span color=")#[0-9a-f]{6}(?=">)')
 
 def rgba(name):
     """The colour colors.css calls tt_*name*, in the theme there is now: for
-    what's drawn. None without a screen to have a theme."""
-    if Gdk.Screen.get_default() is None or not add_sheet("colors.css"):
-        return None
-    return Gtk.Label().get_style_context().lookup_color(f"tt_{name}")[1]
+    what's drawn. None without a screen to have a theme, or in one that
+    doesn't name the colours it's made of."""
+    return theme_color(f"tt_{name}") if add_sheet("colors.css") else None
 
 
 def number(name):
-    """That colour as Pango writes it (#6db896), "" without a screen."""
+    """That colour as Pango writes it (#6db896), "" if there is none."""
     color = rgba(name)
     if color is None:
         return ""
@@ -41,7 +39,7 @@ def number(name):
 
 def colored(name, markup):
     """*markup* in the colour called *name*: "dim", "good", "warning", "bad"
-    or "link". Plain without a screen to have a theme."""
+    or "link". Plain if the theme has none."""
     value = _words.number_of(name)
     return f'<span color="{value}">{markup}</span>' if value else markup
 
@@ -55,7 +53,7 @@ class _ColoredWords:
         self._shown = None      # every name's number in the theme last seen
 
     def number_of(self, name):
-        """The number to write for *name*, "" without a screen. The first one
+        """The number to write for *name*, "" if there is none. The first one
         asked for starts watching the theme: one hook for the process, which
         hears of every widget whose look changes."""
         value = number(name)
@@ -80,7 +78,7 @@ class _ColoredWords:
 
     def _recolor(self):
         """Write today's numbers into every label."""
-        for window in Gtk.Window.list_toplevels():
+        for window in toplevels():
             for label in _labels(window):
                 markup = label.get_label()
                 recolored = SPAN.sub(self._todays, markup)
@@ -89,9 +87,10 @@ class _ColoredWords:
         return False    # once
 
     def _todays(self, written):
-        """The number to write instead of the one matched as *written*."""
+        """The number to write instead of the one matched as *written*:
+        the same where the new theme has none."""
         name = self._names.get(written[0])
-        return self.number_of(name) if name else written[0]
+        return (name and self.number_of(name)) or written[0]
 
 
 _words = _ColoredWords()

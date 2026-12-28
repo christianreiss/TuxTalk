@@ -62,16 +62,21 @@ progressbar > text {
     color: @tt_text;
 }
 
+/* The grey words in an empty text box, by the name GTK looks up for them:
+   the grey it has for a theme without one is too faint. */
+@define-color placeholder_text_color @tt_dim;
+
 /* The button to go on with (Continue, OK): white on the accent, as many
-   themes draw it, can be read on few accents. */
-button.suggested-action {
+   themes draw it, can be read on few accents. One that can't be used yet
+   stays greyed out, as the theme has it. */
+button.suggested-action:not(:disabled) {
     background: @tt_chosen;
     border-color: @tt_mark;
     color: @tt_text;
     text-shadow: none;
 }
 
-button.suggested-action:hover {
+button.suggested-action:hover:not(:disabled) {
     background: @tt_chosen_hover;
 }
 

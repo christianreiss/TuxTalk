@@ -2,22 +2,19 @@
 fetched, put in place and restarted into once TuxTalk is left alone, or a
 restart into what dnf installed. install/auto_update.py says which installs
 have them."""
-import gc
 import threading
 import time
 
-import gi
+from gi.repository import GLib
 
-gi.require_version("Gtk", "3.0")
-from gi.repository import GLib, Gtk  # noqa: E402
-
-from tuxtalk.apps.running_programs import own_pids  # noqa: E402
-from tuxtalk.config import load_config  # noqa: E402
-from tuxtalk.install import (auto_update, dnf_updates, update_install, update_offers,  # noqa: E402
+from tuxtalk.apps.running_programs import own_pids
+from tuxtalk.config import load_config
+from tuxtalk.install import (auto_update, dnf_updates, update_install, update_offers,
                              update_ui)
-from tuxtalk.logger import setup_logger  # noqa: E402
-from tuxtalk.service import dictating_mark  # noqa: E402
-from tuxtalk.service_launcher import interpreter_target, read_argv  # noqa: E402
+from tuxtalk.logger import setup_logger
+from tuxtalk.service import dictating_mark
+from tuxtalk.service_launcher import interpreter_target, read_argv
+from tuxtalk.ui.style import toplevels
 
 logger = setup_logger(__name__)
 
@@ -40,24 +37,11 @@ WINDOWLESS = ("tuxtalk.tray", "tuxtalk.app", "tuxtalk.parakeet_gpu_worker")
 TRAY_ICON = "GtkTrayIcon"
 
 
-def _own_windows():
-    """The tray's windows, open or not, with the garbage collector paused
-    while PyGObject wraps the list: GTK's list doesn't hold them, and one
-    freed meanwhile crashes TuxTalk (pygobject#544)."""
-    collects = gc.isenabled()
-    gc.disable()
-    try:
-        return Gtk.Window.list_toplevels()
-    finally:
-        if collects:
-            gc.enable()
-
-
 def window_open() -> bool:
     """Whether a TuxTalk window is open: the tray's own, or one that is a
     process of its own (Preferences, Transcribe a File)."""
     if any(window.get_visible() and window.__gtype__.name != TRAY_ICON
-           for window in _own_windows()):
+           for window in toplevels()):
         return True
     for pid in own_pids():
         target = interpreter_target(read_argv(pid) or [])

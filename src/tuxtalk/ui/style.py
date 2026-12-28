@@ -14,7 +14,9 @@ written twice gets fixed in one copy and forgotten in the other.
 """
 
 import ctypes
+import gc
 import math
+import re
 
 import gi
 
@@ -85,6 +87,18 @@ def is_x11(display):
 # names of those that are files (add_sheet).
 _sheets_on_screen = set()
 
+# A colour the theme names, or colors.css from the theme's.
+_NAMED_COLOR = re.compile(rb"@(theme|tt)_")
+
+
+def theme_color(name):
+    """The colour the theme or colors.css calls *name*, as a Gdk.RGBA. None
+    where nothing has that name, or without a screen to have a theme."""
+    if Gdk.Screen.get_default() is None:
+        return None
+    found, rgba = Gtk.Label().get_style_context().lookup_color(name)
+    return rgba if found else None
+
 
 def add_screen_css(css: bytes, priority=Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION) -> bool:
     """Put the stylesheet *css* on the default screen, once per process for
@@ -92,11 +106,14 @@ def add_screen_css(css: bytes, priority=Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
     never reaches the widgets inside it. A sheet's rules reach every window
     of the process, so most scope theirs with a class of their own; the
     tray menu's doesn't, and styles every menu in the tray's process. False
-    when there is no screen (a headless run) or the sheet didn't load
-    (logged): the window then opens in the theme's look rather than not at
-    all."""
+    when there is no screen (a headless run), when the sheet didn't load
+    (logged), or when it uses the theme's colours by name and the theme has
+    no such names (its words would come out black, whatever is behind them):
+    the window then opens in the theme's look rather than not at all."""
     if css in _sheets_on_screen:
         return True
+    if _NAMED_COLOR.search(css) and theme_color("theme_bg_color") is None:
+        return False
     screen = Gdk.Screen.get_default()
     if screen is None:
         return False
@@ -389,9 +406,33 @@ FALLBACK_ACCENT = (0x4c / 255, 0xaf / 255, 0x50 / 255)
 def desktop_accent_rgb():
     """The desktop theme's accent color as (r, g, b) in 0..1: what the
     recording indicator paints in "System accent" mode, and what
-    Preferences' swatch shows for it."""
-    found, rgba = Gtk.Label().get_style_context().lookup_color("theme_selected_bg_color")
+    Preferences' swatch shows for it. The light variant's, on a dark desktop
+    too: the indicator is drawn on dark, where the dark blue that Adwaita has
+    under white text in its dark variant is hard to see."""
+    settings = Gtk.Settings.get_default()
+    if settings is None:        # no screen
+        return FALLBACK_ACCENT
+    style = Gtk.Label().get_style_context()
+    # Over the variant there is now, but under the user's own colours and KDE's.
+    light = Gtk.CssProvider.get_named(settings.get_property("gtk-theme-name"), None)
+    style.add_provider(light, Gtk.STYLE_PROVIDER_PRIORITY_SETTINGS + 1)
+    found, rgba = style.lookup_color("theme_selected_bg_color")
     return (rgba.red, rgba.green, rgba.blue) if found else FALLBACK_ACCENT
+
+
+def toplevels():
+    """Gtk.Window.list_toplevels(), with Python's garbage collector paused
+    while PyGObject turns it into Python objects. The list doesn't hold its
+    windows, and a collection meanwhile (of a closed menu, say) can free one
+    still in it, which ends the process (pygobject#544). Once each has its
+    Python object, that object keeps it alive."""
+    was_on = gc.isenabled()
+    gc.disable()
+    try:
+        return Gtk.Window.list_toplevels()
+    finally:
+        if was_on:
+            gc.enable()
 
 
 def apply_dropdown_list_style():

@@ -80,7 +80,9 @@ class SegmentedVUMeter(Gtk.DrawingArea):
         segment_width = (width - total_gaps) / self.num_segments
         segment_height = height - 4  # Leave some margin
 
-        unlit, green, yellow, red = map(colors.rgba, ("line", "good", "warning", "bad"))
+        text = widget.get_style_context().get_color(Gtk.StateFlags.NORMAL)
+        unlit = Gdk.RGBA(text.red, text.green, text.blue, 0.24)
+        green, yellow, red = (colors.rgba(name) or text for name in ("good", "warning", "bad"))
         lit_segments = int(self.level * self.num_segments)
         for i in range(self.num_segments):
             position = i / self.num_segments
