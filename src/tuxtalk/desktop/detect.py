@@ -1,14 +1,19 @@
 """Which desktop TuxTalk runs on: its name (KDE, GNOME, COSMIC...), whether
-the session is X11, and whether it shows tray icons. Many modules ask, since
-keys, typing and windows work differently on each.
+the session is X11, where its display answers, and whether it shows tray
+icons. Many modules ask, since keys, typing and windows work differently on
+each.
 """
 
 import os
 
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
+from tuxtalk.single_instance import session_runtime_dir
 
 logger = setup_logger(__name__)
+
+# Where the X servers put their sockets, X0 for display :0.
+X11_SOCKETS = "/tmp/.X11-unix"
 
 
 def _xdg_folder(variable: str, fallback: str) -> str:
@@ -151,3 +156,19 @@ def is_x11_session(env):
     if session in ("x11", "wayland"):
         return session == "x11"
     return bool(env.get("DISPLAY")) and not env.get("WAYLAND_DISPLAY")
+
+
+def wayland_socket(env) -> str:
+    """The Wayland compositor's socket, whether it's there or not."""
+    return os.path.join(session_runtime_dir(env), env.get("WAYLAND_DISPLAY") or "wayland-0")
+
+
+def display_socket(env) -> str:
+    """The socket of the session's display, whether it's there or not: the
+    Wayland compositor's, or in an X11 session the X server's. Inside a
+    Flatpak always the X server's, there on Wayland too: Flatpak can give
+    each start of an app a Wayland socket of its own."""
+    if not (env.get("FLATPAK_ID") or is_x11_session(env)):
+        return wayland_socket(env)
+    number = env.get("DISPLAY", "").rpartition(":")[2].partition(".")[0]    # ":0.0" is X0
+    return os.path.join(X11_SOCKETS, f"X{number}")

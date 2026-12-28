@@ -11,6 +11,7 @@ import pytest
 
 from tuxtalk.ai import download as ai_download, pause as ai_pause
 from tuxtalk.config import Settings
+from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.service import dictation_text, dictation_worker, live_settings as live
 from tuxtalk.service import tick as service_tick
 
@@ -143,6 +144,78 @@ def test_a_restarted_service_leaves_the_ai_paused(service, monkeypatch):
     live.apply(cfg, start_ai=False)
     live.start_ai()
     assert live.ai_engine is None and live.ai_paused
+
+
+class Login:
+    """Logging in: the desktop makes the sockets of its display anew."""
+
+    def __init__(self, kind, sockets):
+        self.kind, self.sockets = kind, sockets
+
+    def again(self, at):
+        for socket in self.sockets:
+            socket.unlink(missing_ok=True)
+            socket.touch()
+            os.utime(socket, (at, at))
+
+
+@pytest.fixture(params=["wayland", "x11", "flatpak"])
+def login(request, tmp_path, monkeypatch):
+    """A first login, whose runtime folder stays for the next, as for a user
+    with lingering on."""
+    x11, runtime = tmp_path / "X11-unix", tmp_path / "run"
+    x11.mkdir()
+    runtime.mkdir(mode=0o700)
+    monkeypatch.setattr(desktop_detect, "X11_SOCKETS", str(x11))
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(runtime))
+    monkeypatch.setenv("DISPLAY", ":0")
+    sockets = [x11 / "X0"]
+    if request.param != "x11":
+        monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
+        sockets.append(runtime / "wayland-0")
+    if request.param == "flatpak":
+        monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
+    login = Login(request.param, sockets)
+    login.again(at=1000)
+    return login
+
+
+def test_the_pause_ends_with_the_login_where_its_folder_stays(service, login):
+    """With lingering on, the runtime folder is there until the computer is
+    turned off: an AI paused for one evening was still paused days later,
+    and self-corrections typed as said without a word why."""
+    cfg = Settings(ai_corrections=True)
+    ai_pause.toggle(cfg)
+    login.again(at=2000)
+    assert ai_pause.state(cfg) == "on"
+    live.apply(cfg)             # the service, started at the login
+    assert live.ai_engine is not None and not live.ai_paused
+    # Pausing it in this login works as in the last.
+    ai_pause.toggle(cfg)
+    assert ai_pause.state(cfg) == "paused"
+
+
+def test_every_tuxtalk_process_of_one_login_sees_the_pause(login, monkeypatch):
+    """The tray may be started by the desktop, by its extension or from a
+    terminal, and Preferences by any of them: their session variables
+    differ."""
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
+    monkeypatch.delenv("XDG_SESSION_ID", raising=False)
+    ai_pause.toggle(Settings(ai_corrections=True))
+    monkeypatch.setenv("XDG_SESSION_ID", "7")
+    assert ai_pause.is_paused()
+    if login.kind == "flatpak":     # each start of the app has its own Wayland socket
+        os.utime(login.sockets[1], (1500, 1500))
+        assert ai_pause.is_paused()
+
+
+def test_a_display_socket_gone_mid_session_doesnt_resume_the_ai(login, monkeypatch):
+    """Something can clear /tmp while the X server runs on."""
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
+    ai_pause.toggle(Settings(ai_corrections=True))
+    for socket in login.sockets:
+        socket.unlink()
+    assert ai_pause.is_paused()
 
 
 def test_turned_off_while_paused_the_ai_stays_off_when_resumed(service):
