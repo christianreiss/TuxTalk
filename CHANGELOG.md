@@ -81,8 +81,9 @@ original and how to go back to it.
   5 minutes without either, so it no longer sits on the graphics card while
   you play a game. The next one takes some seconds longer while it loads
   again; a correction waits at most 10 seconds, then your words are typed as
-  said. Preferences and its download questions now say the memory is needed
-  while the AI is in use.
+  said, and "edit that" waits as long before it selects anything. Preferences
+  and its download questions now say the memory is needed while the AI is in
+  use.
 
 - In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
   file's name opens it: TuxTalk types the name, which selects it there,

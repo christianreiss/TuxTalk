@@ -18,8 +18,18 @@ def fake_edit_world(monkeypatch):
         answer = "We completed the electrical work today."
         asked = []
 
+        awake = True        # its model is loaded, or loads in time
+        waits = []
+
         def is_ready(self):
             return self.ready
+
+        def starting(self):
+            return not self.awake
+
+        def wait_for_model(self, limit):
+            self.waits.append(limit)
+            return self.awake
 
         def edit(self, text, instruction, keep_lines, load_wait=None):
             self.asked.append((text, instruction))

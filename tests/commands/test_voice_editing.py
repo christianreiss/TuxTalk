@@ -52,7 +52,7 @@ def engine(monkeypatch):
         sent.append((json.loads(request.data), timeout))
         return Reply("  We completed the electrical work today.  ")
     monkeypatch.setattr(engine_process, "open_local", urlopen)
-    monkeypatch.setattr(e.server, "_asleep", lambda: False)    # resting is test_ai_rest's
+    monkeypatch.setattr(e.server, "_asleep", lambda timeout: False)    # resting is test_ai_rest's
     e.sent = sent
     return e
 

@@ -6,7 +6,7 @@ features' own (ai_cleanup).
 The server lets the model go after a while without a request, so a game gets
 the graphics memory back (llama-server's --sleep-idle-seconds), and loads it
 again for the next one. The load runs on a thread of its own: a request waits
-for it only so long, and only while its dictation isn't cancelled.
+for it only so long (giving_up_when).
 """
 import contextlib
 import http.client
@@ -39,31 +39,39 @@ _SLEEP_AFTER_IDLE_S = 300
 _WARM_UP_TIMEOUT_S = 60
 # How often a request waiting for the model looks whether it still should.
 _POLL_S = 0.1
+# For asking whether the model rests, which a working server answers at once.
+_ASK_TIMEOUT_S = 2
 
-# The dictation the thread works on (giving_up_when): whether it was
-# cancelled, and how long its requests have waited for a resting model.
+# The dictation the thread works on (giving_up_when).
 _thread = threading.local()
 
 
 @contextlib.contextmanager
-def giving_up_when(cancelled):
+def giving_up_when(message, overtaken=None):
     """Requests made on this thread inside stop waiting for a resting model
-    once *cancelled*() is true: Esc frees the dictation worker at once. They
-    are one dictation's, so they share its wait: three corrections in it
-    must not hold the words three times as long."""
-    outer = getattr(_thread, "cancelled", None), getattr(_thread, "waited", None)
-    _thread.cancelled, _thread.waited = cancelled, 0.0
+    once *message* (recording_state.Message) is cancelled, so Esc frees the
+    dictation worker at once, or once *overtaken*() says something else
+    waits for it. They share the dictation's wait, kept on the message:
+    three corrections, or phrases, must not hold the words three times as
+    long."""
+    outer = getattr(_thread, "message", None), getattr(_thread, "overtaken", None)
+    _thread.message, _thread.overtaken = message, overtaken
     try:
         yield
     finally:
-        _thread.cancelled, _thread.waited = outer
+        _thread.message, _thread.overtaken = outer
 
 
 def gave_up() -> bool:
     """Whether this thread's dictation is cancelled (giving_up_when): its
     request came to nothing on purpose, which needs no notice."""
-    cancelled = getattr(_thread, "cancelled", None)
-    return cancelled is not None and cancelled()
+    message = getattr(_thread, "message", None)
+    return message is not None and message.cancelled
+
+
+def _overtaken() -> bool:
+    overtaken = getattr(_thread, "overtaken", None)
+    return overtaken is not None and overtaken()
 
 
 def _engine_processes():
@@ -258,56 +266,75 @@ class AIServer:
         if self.is_ready():
             self._load_if_asleep()
 
-    def _load_if_asleep(self):
+    def _load_if_asleep(self, ask_timeout=_ASK_TIMEOUT_S):
         """The thread loading the model again, started now if the server is
-        asleep and none runs yet; None when the model is there. While one
-        runs, the server isn't asked whether it rests: it answered late, and
-        "no" before the model was there."""
+        asleep and none runs yet; None when the model is there, or no thread
+        could be started (the request that follows then loads it). While one
+        runs, the server isn't asked whether it rests: it answers only once
+        the model is loaded, and the warm-up may still be under way."""
         with self._loading_lock:
             if not self._is_loading():
-                if not self._asleep():
+                if not self._asleep(ask_timeout):
                     return None
                 logger.info("Loading the AI's model again after a rest")
                 # The warm-up chat does the loading, as the prompt cache it
                 # fills went with the model.
-                self._loading = threading.Thread(
+                loading = threading.Thread(
                     target=self._post, daemon=True, name="tt-ai-load",
                     args=(self._warm_up, 200, _WARM_UP_TIMEOUT_S, "AI wake-up"))
-                self._loading.start()
+                try:
+                    loading.start()
+                except RuntimeError as e:      # the system has no thread to give
+                    logger.warning(f"Couldn't load the AI's model ahead: {e}")
+                    return None
+                self._loading = loading
             return self._loading
 
     def _is_loading(self) -> bool:
         return self._loading is not None and self._loading.is_alive()
 
-    def _wait_for_model(self, limit) -> bool:
+    def wait_for_model(self, limit) -> bool:
         """Wait for a resting model to load, at most *limit* seconds less
-        what this dictation has waited already; False when it isn't there by
-        then, or the dictation was cancelled or the AI turned off meanwhile.
-        The load goes on for the next request."""
-        loading = self._load_if_asleep()
-        if loading is None:
-            return True
-        waited = getattr(_thread, "waited", None)
+        what this dictation has waited already; False when the server isn't
+        ready, the model isn't there by then, or the wait was given up
+        (giving_up_when). The load goes on for the next request."""
+        if not self.is_ready():
+            return False
+        self._on_busy(True)
+        try:
+            return self._await_load(limit)
+        finally:
+            self._on_busy(False)
+
+    def _await_load(self, limit) -> bool:
+        """wait_for_model's wait. Asking a hung server whether it rests
+        counts towards *limit* too."""
+        message = getattr(_thread, "message", None)
+        waited = 0.0 if message is None else message.ai_waited
         started = time.monotonic()
-        deadline = started + limit - (waited or 0.0)
-        while loading.is_alive() and not gave_up() and self._ready.is_set():
+        deadline = started + limit - waited
+        loading = self._load_if_asleep(
+            min(_ASK_TIMEOUT_S, max(_POLL_S, deadline - started)))
+        while (loading is not None and loading.is_alive() and self._ready.is_set()
+               and not gave_up() and not _overtaken()):
             if time.monotonic() >= deadline:
                 logger.warning(f"The AI's model isn't loaded after {limit:g} s; "
                                "not waiting for it")
                 break
             loading.join(_POLL_S)
-        if waited is not None:
-            _thread.waited = waited + time.monotonic() - started
-        return not (loading.is_alive() or gave_up()) and self._ready.is_set()
+        if message is not None:
+            message.ai_waited = waited + time.monotonic() - started
+        there = loading is None or not loading.is_alive()
+        return there and not gave_up() and self._ready.is_set()
 
-    def _asleep(self) -> bool:
+    def _asleep(self, timeout) -> bool:
         """Whether the server has let its model go. Asking neither wakes it
-        nor counts as use. False when it can't be told: the request that
-        follows then finds out."""
+        nor counts as use. False when it can't be told within *timeout*
+        seconds: the request that follows then finds out."""
         request = urllib.request.Request(f"http://127.0.0.1:{self._port}/props",
                                          headers={"Authorization": f"Bearer {self._key}"})
         try:
-            with engine_process.open_local(request, timeout=2) as response:
+            with engine_process.open_local(request, timeout=timeout) as response:
                 return json.load(response)["is_sleeping"]
         except (OSError, http.client.HTTPException, ValueError, KeyError) as e:
             logger.warning(f"Couldn't ask the AI engine whether it is resting: {e}")
@@ -322,7 +349,7 @@ class AIServer:
             return None
         self._on_busy(True)
         try:
-            if not self._wait_for_model(load_wait):
+            if not self._await_load(load_wait):
                 return None
             return self._post(messages, max_tokens, timeout, what)
         finally:

@@ -152,13 +152,11 @@ class TextTab(Tab):
         if model is ai_download.MODELS[ai_download.LARGE]:
             text = tr("A better AI model is ready: it keeps your meaning far better when it "
                       "rewrites. One-time download of {size}; the old one is deleted after. It "
-                      "needs about {memory} of memory while "
-                      "in use.")
+                      "needs about {memory} of memory while in use.")
         else:
             text = tr("A lighter AI model for this computer: about {memory} of memory "
-                      "while in use, "
-                      "though it makes more mistakes when it rewrites. One-time download of "
-                      "{size}; the larger one is deleted after.")
+                      "while in use, though it makes more mistakes when it rewrites. "
+                      "One-time download of {size}; the larger one is deleted after.")
         label.set_text(text.format(size=model.size_text, memory=model.memory_text))
         button = Gtk.Button(label=tr("Download {model}").format(model=model.name))
         button.connect("clicked", self._on_chosen_model_clicked, box)

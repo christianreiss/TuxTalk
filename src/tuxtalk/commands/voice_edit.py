@@ -7,6 +7,10 @@ import functools
 import time
 import unicodedata
 
+from tuxtalk.ai import (
+    cleanup as ai_cleanup,
+    server as ai_server,
+)
 from tuxtalk.audio import (
     beeps,
     resampling,
@@ -31,6 +35,7 @@ from tuxtalk.output import (
 from tuxtalk.commands import (
     voice_commands,
     voice_edit_rules,
+    voice_navigation as nav,
 )
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
@@ -294,7 +299,6 @@ def _let_go_of_selection(expected, where) -> None:
     if not _still_selected(expected, where):
         logger.info("Voice edit: the dictation isn't selected any more; nothing let go of")
         return
-    from tuxtalk.commands import voice_navigation as nav
     selected_with = nav.chords(nav.parse("select that"), expected) or []
     back = [(mods, "RIGHT") for mods, _key in reversed(selected_with)]
     if back and not output_backends.output_backend().press_keys(back, claim=_only_into(*where)):
@@ -367,7 +371,6 @@ def _edit_with_keys(instruction, selected, focused_class, window, beeps_on, mess
 def _rewritten(selected, instruction, beeps_on):
     """*selected* changed as *instruction* says, in code or by the AI, ready
     to type; None when there's nothing to type (and the user has been told)."""
-    from tuxtalk.ai import cleanup as ai_cleanup
     # Deleting and formatting press keys only, so any length will do; a
     # rewrite is typed back, and the AI's context holds only so much.
     if len(selected) > ai_cleanup.MAX_EDIT_CHARS:
@@ -387,7 +390,9 @@ def _rewritten(selected, instruction, beeps_on):
     # Exact: for an edit done in code, spacing may be the whole change
     # (indenting one line); the AI's spacing-only answers are dropped above.
     if not result or result == selected:
-        notices.edit_problem("no_answer", beeps_on)
+        # Not after Esc, which ended the wait for the AI and said so itself.
+        if not ai_server.gave_up():
+            notices.edit_problem("no_answer", beeps_on)
         return None
     if (instruction in voice_edit_rules.TONE_INSTRUCTIONS
             and not voice_edit_rules.restyle_keeps_facts(selected, result)):
@@ -435,7 +440,6 @@ def restyle(text: str, instruction: str, beeps_on: bool):
     spoken, after telling the user. The AI's answer is used only when it
     keeps every number and isn't padded out with made-up details
     (voice_edit_rules.restyle_keeps_facts)."""
-    from tuxtalk.ai import cleanup as ai_cleanup
     ai = live.ai_engine
     result, why, notice = None, "", "tone_not_changed"
     # The AI sees real line breaks, never the marker that stands for them.
@@ -453,16 +457,30 @@ def restyle(text: str, instruction: str, beeps_on: bool):
                          load_wait=ai_cleanup.LOAD_WAIT_S)
         if result is not None:
             result = _as_typed(result)
-        if result is None or _same_words(plain, result) or "SHIFT_ENTER" in result:
+        if result is None and live.ai_paused:       # while the words waited for it
+            why, notice = "the AI is paused", "tone_paused"
+        elif result is None or _same_words(plain, result) or "SHIFT_ENTER" in result:
             why, result = "no change", None
         elif not voice_edit_rules.restyle_keeps_facts(plain, result):
             why, result = "the rewrite lost a number or a \"not\", or added too much", None
     if result is None:
         logger.info(f"Tone not changed ({why}); typing the words as spoken")
-        notices.edit_problem(notice, beeps_on)
+        # Not after Esc, which ended the wait for the AI and said so itself.
+        if not ai_server.gave_up():
+            notices.edit_problem(notice, beeps_on)
         return None
     logger.info("Tone changed before typing")
     return result.replace("\n", LINE_BREAK)
+
+
+def _say_ai_not_there(beeps_on) -> None:
+    """Say why the AI an edit counts on doesn't answer: the menu paused it,
+    maybe while the edit waited, it isn't there, or its model isn't loaded
+    yet. Not after Esc, which ended the wait and said so itself."""
+    if not ai_server.gave_up():
+        notices.edit_problem("paused" if live.ai_paused else
+                             "not_installed" if live.ai_engine is None else "not_ready",
+                             beeps_on)
 
 
 def _apply_steps(selected, steps, beeps_on):
@@ -477,14 +495,14 @@ def _apply_steps(selected, steps, beeps_on):
         if done is not None:
             logger.info("Voice edit done in code, without the AI"
                         + (f" ({live.loggable(step)})" if len(steps) > 1 else ""))
-        elif ai is None:
-            notices.edit_problem("paused" if live.ai_paused else "not_installed", beeps_on)
-            return None
-        elif not ai.is_ready():
-            notices.edit_problem("not_ready", beeps_on)
+        elif ai is None or not ai.is_ready():
+            _say_ai_not_there(beeps_on)
             return None
         else:
             done = ai.edit(text, step, keep_lines=voice_edit_rules.keeps_lines(step))
+            if done is None and (live.ai_paused or ai.starting()):
+                _say_ai_not_there(beeps_on)
+                return None
             if done and done.split() == text.split():
                 # Only spacing changed ("select all" got the line ends
                 # trimmed): not an edit anyone asked for.
@@ -850,13 +868,43 @@ def edit_last_dictation(instruction: str, beeps_on: bool, injection_mode: str,
     return _edit_target(instruction, target, "last", beeps_on, injection_mode, message)
 
 
+def _needs_ai(instruction, text) -> bool:
+    """Whether changing *text* as *instruction* says will ask the AI: not for
+    Delete, formatting, a select or move command, or edits all done in code."""
+    lang = live.command_language
+    if (voice_edit_rules.is_delete(instruction, lang)
+            or voice_edit_rules.formatting(instruction, lang)
+            or (live.voice_navigation and nav.parse(instruction, lang))):
+        return False
+    for step in voice_edit_rules.split_steps(instruction, lang):
+        text = voice_edit_rules.mechanical_edit(text, step, lang)
+        if text is None:
+            return True
+    return False
+
+
+def _ai_still_loading(instruction, target, beeps_on) -> bool:
+    """Wait for a resting model before "edit that" selects *target*, as long
+    as a correction would: a key typed during a wait with the text selected
+    would replace it. True, with the user told, when it didn't load; an AI
+    that isn't there at all is told of later, without a wait."""
+    ai = live.ai_engine
+    if (ai is None or not ai.is_ready() or not _needs_ai(instruction, target)
+            or ai.wait_for_model(ai_cleanup.LOAD_WAIT_S)):
+        return False
+    _say_ai_not_there(beeps_on)
+    return True
+
+
 def _edit_target(instruction, target, chunk_role, beeps_on, injection_mode, message):
     """Select *target*, the text TuxTalk just typed, and change it as
     *instruction* says ("edit that, ..."); a notice when it can't be. Not
     changed as asked, the message is marked so no automatic Enter sends it.
     True when it was changed."""
-    from tuxtalk.commands import voice_navigation as nav
     logger.info(f"Voice command: edit that ({len(target)} characters)")
+    if instruction.strip() and _ai_still_loading(instruction, target, beeps_on):
+        message.add("failed", None)     # asked to change it: not sent as it is
+        return False
     # Taken before selecting: the select keys, Delete or the rewrite go only
     # into this window, and it must be the one the text was typed into. A
     # click into another document (during the pause, or just now) would have

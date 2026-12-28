@@ -3106,6 +3106,12 @@ msgstr ""
 
 #: help/text.py
 msgid ""
+"<b>Esc</b> during a wait cancels that dictation or edit: nothing more is typed."
+msgstr ""
+"<b>Esc</b> während des Wartens bricht dieses Diktat oder diese Änderung ab: Es wird nichts mehr geschrieben."
+
+#: help/text.py
+msgid ""
 "   – <b>AppImage, by itself:</b> with \"Install updates automatically\" picked in\n"
 "     Preferences → System, TuxTalk installs a new version and restarts into it, once\n"
 "     you haven't dictated for two minutes and no TuxTalk window is open."

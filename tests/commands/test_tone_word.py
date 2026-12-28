@@ -103,6 +103,9 @@ class _FakeAI:
     def is_ready(self):
         return self.ready
 
+    def starting(self):
+        return False
+
     def edit(self, text, instruction, keep_lines, load_wait=None):
         self.asked.append((text, instruction))
         return self.answer
@@ -223,6 +226,14 @@ def test_a_tone_while_the_ai_is_paused_is_typed_as_spoken_and_says_so(dictate, m
     from tuxtalk.service import live_settings as live
     monkeypatch.setattr(live, "ai_paused", True)
     events = dictate("see you thursday, make that friendlier", None)
+    assert events == ["tone_paused", ("typed", "see you thursday ")]
+
+
+def test_an_ai_paused_while_the_tone_waits_for_it_is_said_to_be_paused(dictate, monkeypatch):
+    from tuxtalk.service import live_settings as live
+    ai = _FakeAI(None)
+    monkeypatch.setattr(ai, "edit", lambda *a, **k: monkeypatch.setattr(live, "ai_paused", True))
+    events = dictate("see you thursday, make that friendlier", ai)
     assert events == ["tone_paused", ("typed", "see you thursday ")]
 
 

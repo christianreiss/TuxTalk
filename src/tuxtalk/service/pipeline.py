@@ -142,7 +142,7 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
     # Words said into a password field stay out of the log, transcripts
     # logged or not: the engine's raw text is logged before that is known.
     with words_hidden_if(message.password_known), \
-            ai_server.giving_up_when(lambda: message.cancelled):
+            ai_server.giving_up_when(message):
         try:
             # Once before the engine hears it, once after: a phrase can be
             # queued or transcribed when Esc cancels its recording.
@@ -1057,7 +1057,10 @@ def stop_recording(
             # A voice edit is never one of the mouse grid's words, so it
             # closes the grid as every other dictation does (_ran_as_command).
             mouse_grid.close("a voice edit")
-            with ai_server.giving_up_when(lambda: message.cancelled):
+            # A dictation queued behind the edit mustn't sit out its wait for
+            # the AI: Esc would cancel that one, not the edit.
+            with ai_server.giving_up_when(message,
+                                          lambda: dictation_worker.unfinished() > 1):
                 voice_edit.transcribe_and_edit(frames, rec_sr, beeps_on, language,
                                                injection_mode, message, where)
         _finish(message, edit)

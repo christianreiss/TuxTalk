@@ -216,8 +216,9 @@ def warm_up_messages():
 class CorrectionEngine:
     """The local AI, asked to fix self-corrections and to rewrite selected
     text (voice editing). One server answers both: *server*, which has
-    ask(messages, max_tokens, timeout, what, load_wait), wake(), is_ready(),
-    starting(), start() and stop() (ai_server.AIServer, made with warm_up_messages)."""
+    ask(messages, max_tokens, timeout, what, load_wait), wake(),
+    wait_for_model(limit), is_ready(), starting(), start() and stop()
+    (ai_server.AIServer, made with warm_up_messages)."""
 
     def __init__(self, server):
         self.server = server
@@ -239,6 +240,10 @@ class CorrectionEngine:
     def wake(self) -> None:
         """Load a resting model ahead of a request that is sure to come."""
         self.server.wake()
+
+    def wait_for_model(self, limit: float) -> bool:
+        """Wait for a resting model, at most *limit* seconds; whether it's there."""
+        return self.server.wait_for_model(limit)
 
     def correct(self, sentence: str, timeout: float = 6.0):
         """The model's cleaned version of *sentence*, or None on any problem."""

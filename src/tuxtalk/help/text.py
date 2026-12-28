@@ -412,6 +412,8 @@ def _key_lines(hold, paste_key, prefs_key, is_flatpak):
     """The lines that name a key of the user's, or are left out without it:
     Paste Last's and the Preferences shortcut's, and Esc's (the Flatpak's
     shortcuts portal never hears Esc). The keys come markup-escaped."""
+    ai_esc = "" if is_flatpak else " " + tr(
+        "<b>Esc</b> during a wait cancels that dictation or edit: nothing more is typed.")
     esc_tip = "" if is_flatpak else tr(
         "### Changed your mind as you let go\n"
         "Press <b>Esc</b> right after you let go of <b>{hold}</b>: nothing more is typed,\n"
@@ -427,7 +429,7 @@ def _key_lines(hold, paste_key, prefs_key, is_flatpak):
         "paste_line": (tr("<b>{key}</b> types your last dictation again, and").format(
             key=paste_key) + "\n    " if paste_key else ""),
         "prefs_open": _prefs_open(prefs_key),
-        "esc_tip": esc_tip}
+        "esc_tip": esc_tip, "ai_esc": ai_esc}
 
 
 def _ai_values():
