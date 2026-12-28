@@ -491,7 +491,7 @@ class SystemTab(Tab):
             # & or < that make Pango reject the whole label.
             error = GLib.markup_escape_text(str(result.get("error", tr("Unknown error"))))
             self.update_status_label.set_markup(
-                "<span color='red'>" + tr("Check failed: {error}").format(error=error) + "</span>")
+                colored("bad", tr("Check failed: {error}").format(error=error)))
             return
 
         has_update = result.get("update_available", False)
@@ -633,8 +633,8 @@ class SystemTab(Tab):
     def _show_update_failed(self, message):
         """Say in Update Status that the update didn't go in, and why."""
         self.update_status_label.set_markup(
-            "<span color='red'>" + tr("Update failed: {error}").format(
-                error=GLib.markup_escape_text(str(message))) + "</span>\n"
+            colored("bad", tr("Update failed: {error}").format(
+                error=GLib.markup_escape_text(str(message)))) + "\n"
             + tr("Please try again or download manually from GitHub."))
 
     def _on_view_release_clicked(self, button):

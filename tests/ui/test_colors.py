@@ -102,6 +102,7 @@ def test_open_preferences_follow_the_desktop_with_the_changes_made_in_them(
     dark_or_light(first)
     prefs = prefs_window(model="tiny", device="cpu")
     prefs.update_config("beeps", not prefs.config["beeps"])
+    prefs.system_tab._handle_update_result({"success": False, "error": "no network"}, Gtk.Button())
     assert _unreadable(prefs.window) == []
     behind = shown_on(prefs.window).to_string()
     dark_or_light(then)
