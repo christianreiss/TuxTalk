@@ -36,7 +36,14 @@ from tuxtalk.text import (
 from tuxtalk.service import live_settings as live
 from tuxtalk.service import recording_state as rs
 from tuxtalk.audio.beeps import READY_BEEP
-from tuxtalk.text.chunk_text import boundary_mark, engine_period, word_count, words_in_context
+from tuxtalk.text.chunk_text import (
+    boundary_mark,
+    engine_mark,
+    engine_period,
+    small_first_word,
+    word_count,
+    words_in_context,
+)
 from tuxtalk.commands.key_commands import log_held_back, split_key_command
 from tuxtalk.logger import error_without_words, setup_logger
 from tuxtalk.desktop.window_classes import app_kind, why_no_automatic_enter
@@ -141,6 +148,23 @@ WHOLE_SENTENCE_S = 30.0
 
 def context_samples() -> int:
     return int(CONTEXT_S * engine.SAMPLE_RATE)
+
+
+def keep_heard_last(message, raw: str, audio_f32) -> None:
+    """*message* ended on the words *raw*, heard in *audio_f32*: keep their
+    end, a copy, for the next dictation (Message.heard_last), and the
+    language their spoken marks were in, which may be another by then."""
+    if engine.is_parakeet():
+        message.heard_last = {"mark": engine_mark(raw), "raw": raw,
+                              "command_language": live.command_language,
+                              "audio": audio_f32[-context_samples():].copy()}
+
+
+def heard_small(raw: str) -> str:
+    """The word *raw* starts with where the engine heard the middle of a
+    sentence (chunk_text.small_first_word); "" otherwise, and on Whisper,
+    whose small letters weren't measured."""
+    return small_first_word(raw) if engine.is_parakeet() else ""
 
 
 def corrects_across_pause(raw: str, chunk_role, message) -> bool:
@@ -273,13 +297,14 @@ def resolve_boundary(message, audio_f32, language, injection_mode, raw="",
         rs.state.continue_mid_sentence = False
         message.sentence_audio = []     # its sentence ended there
         return raw
-    mark, joint = _heard_in_context(pending, audio_f32, language)
+    found, joint = heard_in_context(pending, audio_f32, language)
+    mark = _mark_not_heard(pending["mark"], raw) if found is None else found
     enter = (raw and len(raw.split()) <= ENTER_IN_CONTEXT_MAX_WORDS
              and not _key_said(raw) and _key_said(joint) == "ENTER")
     if enter:
         # The sentence ends here, as it would after "press enter" said
         # clearly (flush_boundary): its mark, and no space to send.
-        mark = mark or ("." if auto_period else "")
+        mark = _mark_at_the_end(mark, auto_period)
     # A period put here for "press enter", where the engine heard no mark, is ours.
     may_change = pending.get("may_change", False) or not pending["mark"]
     mark = heard_whole_mark(message, mark, None, language, may_change)
@@ -396,22 +421,35 @@ def end_sentence(text: str, raw: str, message, last_audio, language) -> str:
     return core[:-1] + mark + text[len(core):]
 
 
-def _heard_in_context(pending: dict, audio_f32, language):
-    """(the mark between the held-back phrase and this one, what the engine
-    heard of both together). The mark is the held-back one when the engine,
-    hearing both, judges nothing different or can't be asked."""
-    mark, joint = pending["mark"], ""
+def heard_in_context(pending: dict, audio_f32, language):
+    """(the mark between the held-back phrase and this one, "" for none,
+    what the engine heard of both together). The mark is None where that
+    doesn't tell: the engine can't be asked, or heard other words."""
+    found, joint = None, ""
     try:
         gap = np.zeros(int(JOINT_GAP_S * engine.SAMPLE_RATE), dtype=np.float32)
         joint = engine.transcribe(np.concatenate(
             [pending["audio"], gap, audio_f32[:context_samples()]]), language) or ""
         found = boundary_mark(pending["raw"], joint)
         logger.info(f"Chunk boundary: {pending['mark']!r} alone, {found!r} in context")
-        if found is not None:
-            mark = found
     except Exception as e:
         logger.warning(f"Couldn't hear the chunk boundary in context: {type(e).__name__}")
-    return mark, joint
+    return found, joint
+
+
+def _mark_not_heard(held: str, raw: str) -> str:
+    """The mark between two phrases that hearing them together didn't tell:
+    the one the engine ended the first with (*held*), but no period before a
+    phrase (*raw*) it heard as the middle of a sentence (heard_small)."""
+    return "" if held == "." and heard_small(raw) else held
+
+
+def _mark_at_the_end(mark: str, auto_period: bool) -> str:
+    """The mark ending a sentence nothing follows: *mark*, with the
+    auto-period for none, or for a comma Parakeet put at the pause, as at
+    the end of a whole dictation."""
+    unfinished = not mark or mark == "," and engine.is_parakeet()
+    return "." if auto_period and unfinished else mark
 
 
 def _short_phrase_in_context(raw: str, before: str, joint: str) -> str:
@@ -452,7 +490,7 @@ def flush_boundary(message, auto_period: bool, auto_space: bool, injection_mode:
         return  # the end of this sentence isn't in the window that has focus
     acting = focused_window.acts_as(now[0])
     kind = app_kind(acting) if live.adapt_to_app else ""
-    mark = heard_whole_mark(message, pending["mark"] or ("." if auto_period and not kind else ""),
+    mark = heard_whole_mark(message, _mark_at_the_end(pending["mark"], auto_period and not kind),
                             None, language, pending.get("may_change", False))
     if message.cancelled:
         return  # Esc while the engine heard the whole sentence
@@ -466,6 +504,7 @@ def flush_boundary(message, auto_period: bool, auto_space: bool, injection_mode:
         if around is not None:
             tail = sentence_fit.fit_end(tail, around[1])
     _type_boundary(message, pending, tail, injection_mode)
+    keep_heard_last(message, pending["raw"], pending["audio"])
 
 
 def start_afresh(message, ended=True) -> None:

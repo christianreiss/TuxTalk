@@ -171,7 +171,7 @@ def plan_line_breaks(text: str, one_paste: bool) -> list[str]:
 
 
 def inject_text(text: str, injection_mode: str, one_block: bool = False, into=None,
-                message=None, fitted_for=None, replacing: bool = False) -> str:
+                message=None, fitted_for=None, replacing: bool = False, still_there=None) -> str:
     """Insert *text* into the active app (deliver_text), then remember the
     window it landed in, for undo, "fix that word" and select and move.
     *into*, a look taken earlier, is the only window it may go into: "moved"
@@ -182,8 +182,8 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
     *fitted_for*: the window (a look) whose cursor *text* was fitted to: its
     keys go only there, all into one window, and a line break in it not into
     a terminal panel (_KeptTo); "elsewhere" or "terminal_panel" when they can't by
-    the first, and nothing went in.
-    """
+    the first, and nothing went in. *still_there*(): whether the cursor is
+    where *text* belongs, asked right before the first key; "moved" if not."""
     before = focused_window.destination()
     if message is not None and before.password:
         message.password_seen = True    # the full check found it, whatever comes of the words
@@ -196,7 +196,8 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         # (keyboard_output.send_keys), and so is the password field.
         kept = _KeptTo(fitted_for, before[:2], text) if fitted_for else None
         with (keyboard_output.delivering(into, before[:2], replacing),
-              keyboard_output.only_where(kept, still=kept and kept.still)):
+              keyboard_output.only_where(kept, still=kept and kept.still),
+              keyboard_output.only_at_text(still_there)):
             if into is not None:
                 focused_window.claim_into(into, before, replacing)
             outcome = deliver_text(text, injection_mode, one_block, where=before)
@@ -223,7 +224,7 @@ def inject_text(text: str, injection_mode: str, one_block: bool = False, into=No
         # dictation before stays the last.
         if outcome not in GAVE_UP_UNTYPED and not (outcome == "password_field"
                                                     and before.password):
-            rs.state.last_message = message
+            last_dictation.becomes_last(message)
         message.add(outcome, landed)
     return outcome
 
@@ -376,6 +377,21 @@ def erase_typed(text: str, what: str = "Correction across a pause", read_in=None
         # the text typed next continues the sentence as before.
         rs.state.last_inserted_text, rs.state.nav_context = "", None
     return Erased(where, True) if deleted else None
+
+
+def erase_before_mark(tail: str, read_in, as_read):
+    """Backspace over *tail*, the end of the text before the cursor as read
+    in the window *read_in* (a look), for the mark that goes in its place:
+    erase_typed's answer, or None with text selected, or where the app
+    doesn't say. The first Backspace would delete the selection instead:
+    typing replaces it. *as_read*(), whether the text at the cursor is still
+    the one read, is asked last, right before the first Backspace: what the
+    user typed while the selection and the password field were asked about
+    would go instead of *tail*."""
+    if not tail or focused_window.has_selection() is not False:
+        return None
+    with keyboard_output.only_at_text(as_read):
+        return erase_typed(tail, "Fitting the mark", read_in=read_in)
 
 
 def press_key_now(key: str, why: str, claim=None) -> bool:

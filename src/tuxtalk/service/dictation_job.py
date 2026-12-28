@@ -59,6 +59,18 @@ class AsSaid(NamedTuple):
     made_for: tuple
 
 
+class StopTakenBack(NamedTuple):
+    """The last dictation's full stop and the space after it (*text*),
+    backspaced for words that carry its sentence on (sentence_join) in the
+    window *where* (a look), the only one they may go into; *typed*, that
+    dictation as undo knew it, with them; and *around*, the text on either
+    side of the cursor before they went."""
+    text: str
+    where: tuple
+    typed: str
+    around: tuple[str, str]
+
+
 class Words(NamedTuple):
     """A dictation's words shaped for typing, and what goes with them."""
     text: str
@@ -71,4 +83,5 @@ class Words(NamedTuple):
     held_back: str          # the word ("and") the automatic Enter was held back on, or ""
     cut_off: str            # the word ("and") they were cut off on: what's said next carries on
     as_said: AsSaid | None = None   # the words before fitting changed them
-    erased_in: tuple | None = None  # the window taken_back went from: the only one they may go into
+    erased_in: tuple | None = None  # the window text made way in: the only one they may go into
+    onto: StopTakenBack | None = None   # where they carry the last dictation's sentence on
