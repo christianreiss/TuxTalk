@@ -18,6 +18,7 @@ repaint unrelated windows.
 """
 
 import re
+import time
 
 import pytest
 from conftest import unscoped_selectors
@@ -250,15 +251,20 @@ def test_the_focus_is_marked_once_and_a_found_setting_stays_outlined(prefs_windo
 
 
 def _picture(window):
-    """The bytes of *window* as it's drawn now."""
+    """The bytes of *window* as it's drawn now. GTK draws nothing until it has
+    laid the window out, in a frame that can come after its last event."""
     import cairo
-    from gi.repository import Gtk
-    while Gtk.events_pending():
-        Gtk.main_iteration()
-    surface = cairo.ImageSurface(cairo.FORMAT_RGB24, window.get_allocated_width(),
-                                 window.get_allocated_height())
-    window.draw(cairo.Context(surface))
-    return bytes(surface.get_data())
+    from gtk_keys import settle
+    deadline = time.monotonic() + 5
+    while True:
+        settle()
+        surface = cairo.ImageSurface(cairo.FORMAT_RGB24, window.get_allocated_width(),
+                                     window.get_allocated_height())
+        window.draw(cairo.Context(surface))
+        drawn_now = bytes(surface.get_data())
+        if any(drawn_now):
+            return drawn_now
+        assert time.monotonic() < deadline, "the window was never drawn"
 
 
 def _all_widgets(widget):
