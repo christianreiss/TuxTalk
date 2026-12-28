@@ -14,7 +14,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, GLib, GObject, Gtk
 
-from tuxtalk.ui.style import add_sheet
+from tuxtalk.ui.style import add_sheet, toplevels
 
 # colors.css's names for words, without their tt_.
 _NAMES = ("dim", "good", "warning", "bad", "link")
@@ -80,7 +80,7 @@ class _ColoredWords:
 
     def _recolor(self):
         """Write today's numbers into every label."""
-        for window in Gtk.Window.list_toplevels():
+        for window in toplevels():
             for label in _labels(window):
                 markup = label.get_label()
                 recolored = SPAN.sub(self._todays, markup)

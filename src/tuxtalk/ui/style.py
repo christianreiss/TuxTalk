@@ -14,6 +14,7 @@ written twice gets fixed in one copy and forgotten in the other.
 """
 
 import ctypes
+import gc
 import math
 
 import gi
@@ -352,6 +353,21 @@ def desktop_accent_rgb():
     Preferences' swatch shows for it."""
     found, rgba = Gtk.Label().get_style_context().lookup_color("theme_selected_bg_color")
     return (rgba.red, rgba.green, rgba.blue) if found else FALLBACK_ACCENT
+
+
+def toplevels():
+    """Gtk.Window.list_toplevels(), with Python's garbage collector paused
+    while PyGObject turns it into Python objects. The list doesn't hold its
+    windows, and a collection meanwhile (of a closed menu, say) can free one
+    still in it, which ends the process (pygobject#544). Once each has its
+    Python object, that object keeps it alive."""
+    was_on = gc.isenabled()
+    gc.disable()
+    try:
+        return Gtk.Window.list_toplevels()
+    finally:
+        if was_on:
+            gc.enable()
 
 
 def apply_dropdown_list_style():

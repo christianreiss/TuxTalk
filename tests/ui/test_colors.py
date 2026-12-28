@@ -1,5 +1,7 @@
 """TuxTalk's windows take their colours from the desktop's theme, can be read
 in it whether it's light or dark, and change with it while they're open."""
+import gc
+
 import gi
 import pytest
 
@@ -139,6 +141,26 @@ def test_links_in_release_notes_follow_too(dark_or_light, first, then):
     dark_or_light(then)
     link = notes.view.get_buffer().get_tag_table().lookup(next(iter(notes.links)))
     assert contrast(link.props.foreground_rgba, named("tt_card")) >= 4.5
+    window.destroy()
+
+
+def test_python_collects_no_garbage_while_the_open_windows_are_listed(dark_or_light, monkeypatch):
+    """A collection there can free a window still in the list, a closed menu
+    say, and the tray or the service was gone when the desktop turned dark."""
+    collecting, list_windows = [], Gtk.Window.list_toplevels
+    window = Gtk.Window()
+    label = Gtk.Label()
+    window.add(label)
+    dark_or_light("Adwaita")
+    label.set_markup(colors.colored("warning", "Can't type yet"))
+    window.show_all()
+    monkeypatch.setattr(Gtk.Window, "list_toplevels",
+                        lambda: collecting.append(gc.isenabled()) or list_windows())
+    before = label.get_label()
+    dark_or_light("Adwaita Dark")
+    assert label.get_label() != before
+    assert collecting and not any(collecting)
+    assert gc.isenabled()
     window.destroy()
 
 
