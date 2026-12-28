@@ -16,6 +16,8 @@
 #
 # The .rpm is signed with TuxTalk's package-signing key (packaging/rpm-signing.sh),
 # so dnf can tell it's ours; the build stops if the key isn't on this computer.
+# This fork doesn't have that key: TUXTALK_UNSIGNED=1 ./scripts/build-rpm.sh builds
+# an unsigned one, which dnf installs when it's given the file itself.
 #
 # Requires: fpm (gem install --user-install fpm), rpmbuild (rpm-build package)
 # and rpmsign (rpm-sign package).
@@ -30,7 +32,7 @@ source "$PROJECT_DIR/packaging/stage-from-appimage.sh"
 # shellcheck source=packaging/rpm-signing.sh
 source "$PROJECT_DIR/packaging/rpm-signing.sh"
 require_fpm
-require_signing_key rpmsign
+[ -n "$TUXTALK_UNSIGNED" ] || require_signing_key rpmsign
 if ! command -v rpmbuild >/dev/null 2>&1; then
     echo "❌ rpmbuild not found. Install it with:  sudo dnf install rpm-build"
     exit 1
@@ -52,13 +54,9 @@ mkdir -p "$STAGE/usr/share/licenses/tuxtalk"
 cp "$LIC_SRC/tuxtalk/LICENSE" "$LIC_SRC/tuxtalk/THIRD_PARTY_LICENSES.md" \
     "$STAGE/usr/share/licenses/tuxtalk/"
 
-# Automatic updates (packaging/dnf-update): a timer that has dnf update TuxTalk,
-# installed turned off, with its repository and the key it checks against. Only in
-# the .rpm: apt and zypper have no TuxTalk repository to read.
-install -Dm644 -t "$STAGE/usr/lib/systemd/system" \
-    packaging/dnf-update/tuxtalk-update.service packaging/dnf-update/tuxtalk-update.timer
-install -Dm644 -t "$STAGE/opt/talktype/dnf-update" \
-    packaging/dnf-update/tuxtalk-update.repo docs/rpm/RPM-GPG-KEY-tuxtalk
+# Without the timer for automatic updates (packaging/dnf-update), so Preferences
+# doesn't offer them: it reads the original's repository, and dnf would put the
+# original in place of this fork's build.
 
 POSTINST="$WORK/postinst.sh"
 finish_stage "$STAGE" "$POSTINST"
@@ -93,10 +91,11 @@ offline, on the processor or an NVIDIA, AMD or Intel graphics card." \
     opt usr
 
 # Signed before its checksum is taken, since signing rewrites the file.
-echo "🔏 Signing with the TuxTalk package-signing key..."
+[ -n "$TUXTALK_UNSIGNED" ] || echo "🔏 Signing with the TuxTalk package-signing key..."
 # A package that fails either step is removed, so an unsigned one can't be uploaded.
-if ! rpmsign --addsign --define "_gpg_name $RPM_SIGNING_KEY" "$RPM_FILE" </dev/null ||
-   ! check_rpm_signed "$RPM_FILE" "$PROJECT_DIR/docs/rpm/RPM-GPG-KEY-tuxtalk"; then
+if [ -z "$TUXTALK_UNSIGNED" ] && {
+   ! rpmsign --addsign --define "_gpg_name $RPM_SIGNING_KEY" "$RPM_FILE" </dev/null ||
+   ! check_rpm_signed "$RPM_FILE" "$PROJECT_DIR/docs/rpm/RPM-GPG-KEY-tuxtalk"; }; then
     rm -f "$RPM_FILE"
     echo "❌ $RPM_BASENAME couldn't be signed, or doesn't check out against" \
          "docs/rpm/RPM-GPG-KEY-tuxtalk. Removed it." >&2

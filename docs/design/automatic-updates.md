@@ -13,7 +13,7 @@ installs have it, and what it trusts. The code is `install/auto_update.py`
 | Install | Automatic | How |
 |---|---|---|
 | AppImage in `~/AppImages` | yes | TuxTalk downloads it, checks it and swaps its own file, as Download & Install does |
-| .rpm with dnf (Fedora, RHEL) | yes | dnf, from TuxTalk's signed repository, run by a systemd timer |
+| .rpm with dnf (Fedora, RHEL) | yes, but not this fork's | dnf, from TuxTalk's signed repository, run by a systemd timer |
 | .rpm with zypper (openSUSE) | no | zypper can't read that repository: it ignores the index's `xml:base` and looks for the package on the website |
 | .deb | no | there is no apt repository, so nothing root could check a package against |
 | AUR, Flatpak, appimg, source | no | their own tools update them |
@@ -22,6 +22,9 @@ A package goes in as root. Without a password that is safe only where root
 checks it against something the user can't change, and `SHA256SUMS.txt`,
 which TuxTalk's own updater goes by, isn't signed. Where automatic updates
 can't be had, the choice isn't offered.
+
+This fork's .rpm leaves the timer out (`scripts/build-rpm.sh`): the repository
+it reads is the original's, and dnf would replace the fork's build with it.
 
 ## What the AppImage trusts
 

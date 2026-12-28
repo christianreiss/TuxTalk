@@ -16,6 +16,10 @@ original and how to go back to it.
   original TuxTalk never replaces this build. Until the fork has a release,
   the check says you're up to date.
 
+- The .rpm doesn't install updates automatically: dnf would read the
+  original's repository. Check for Updates still installs one with your
+  password. The .rpm isn't signed, since the key is the original's.
+
 ## [0.30.0] - 2026-12-23
 
 - A quiet voice, from a microphone too far away or turned far down, is less

@@ -389,8 +389,6 @@ def _update_block(is_flatpak):
         "   – <b>.deb / .rpm:</b> click \"Download &amp; Install\". It downloads the new\n"
         "     package and installs it through your system package manager (you'll be\n"
         "     asked for your password once), then offers to restart.\n"
-        "   – <b>Fedora / RHEL with TuxTalk's dnf repository:</b> <tt>sudo dnf upgrade</tt>\n"
-        "     brings it with your other updates; \"Download &amp; Install\" works too.\n"
         "   – <b>AppImage:</b> click \"Download &amp; Install\". It swaps in the new version\n"
         "     and restarts automatically. One installed with appimg updates through\n"
         "     appimg instead: Check for Updates shows the command.\n"
@@ -405,12 +403,6 @@ def _update_block(is_flatpak):
         "   – <b>AppImage, by itself:</b> with \"Install updates automatically\" picked in\n"
         "     Preferences → System, TuxTalk installs a new version and restarts into it, once\n"
         "     you haven't dictated for two minutes and no TuxTalk window is open."
-    ) + "\n" + tr(
-        "   – <b>.rpm on Fedora or RHEL, by itself:</b> the same choice has dnf install\n"
-        "     TuxTalk's new versions, checked against its signature. TuxTalk restarts when\n"
-        "     you pause dictating, or asks after ten minutes. To go back to an older version,\n"
-        "     or if TuxTalk doesn't open, turn it off in a terminal first:\n"
-        "     <tt>sudo systemctl disable --now tuxtalk-update.timer</tt>"
     ) + "\n" + tr(
         "   – <b>AppImage, an update that fails to start:</b> when TuxTalk can't come up in the\n"
         "     version it just restarted into, the one before it comes back and says so.")

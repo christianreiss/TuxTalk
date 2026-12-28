@@ -7,7 +7,6 @@ project, with stand-ins for fpm and rpmbuild that record the tree they were
 handed, and for the signing tools, so what each package would install is
 checked, not the scripts' text.
 """
-import configparser
 import hashlib
 import itertools
 import os
@@ -297,45 +296,26 @@ def _listing(tree, license_folder):
     return listed
 
 
-# What automatic updates need, which only dnf can do (packaging/dnf-update).
-DNF_UPDATE = ("opt/talktype/dnf-update", "usr/lib")
-
-
 def test_the_deb_and_the_rpm_install_the_same_tree(project):
     """Staged by one script, so nothing drifts between them (the copies
-    had begun to: a dependency, a comment, the order of two steps). Only
-    the .rpm has what dnf's automatic updates need."""
+    had begun to: a dependency, a comment, the order of two steps)."""
     record = project[2]
     trees = {}
     for script, licenses in (("scripts/build-deb.sh", "usr/share/doc"),
                              ("scripts/build-rpm.sh", "usr/share/licenses")):
         assert _build(project, script).returncode == 0
-        for part in DNF_UPDATE:
-            assert (record / "tree" / part).exists() is ("rpm" in script)
-            shutil.rmtree(record / "tree" / part, ignore_errors=True)
         trees[script] = _listing(record / "tree", licenses)
         shutil.rmtree(record / "tree")
     assert trees["scripts/build-deb.sh"] == trees["scripts/build-rpm.sh"]
     assert "opt/talktype/AppRun" in trees["scripts/build-deb.sh"]
 
 
-def test_the_rpm_brings_automatic_updates_turned_off(project):
-    """The timer, the service and the repository it reads, with the key the
-    packages are signed with. No link in timers.target.wants and nothing in
-    the after-install script: turning them on is the user's choice."""
+def test_the_rpm_never_updates_to_the_original_by_itself(project):
+    """The timer that has dnf update TuxTalk reads the original's repository:
+    this fork's .rpm brings neither, and Preferences doesn't offer it then."""
     assert _build(project, "scripts/build-rpm.sh").returncode == 0
-    tree = project[2] / "tree"
-    units = tree / "usr/lib/systemd/system"
-    assert {unit.name for unit in units.iterdir()} == {"tuxtalk-update.service",
-                                                       "tuxtalk-update.timer"}
-    command = re.search(r"^ExecStart=(.*)$", (units / "tuxtalk-update.service").read_text(), re.M)
-    folder = re.search(r"--setopt=reposdir=/(\S+)", command[1])[1]
-    repo = configparser.ConfigParser()
-    repo.read(next((tree / folder).glob("*.repo")))
-    key = tree / repo["tuxtalk-update"]["gpgkey"].removeprefix("file:///")
-    assert key.read_bytes() == (ROOT / "docs/rpm/RPM-GPG-KEY-tuxtalk").read_bytes()
-    assert stat.S_IMODE(key.stat().st_mode) == 0o644
-    assert "enable" not in (project[2] / "postinst.sh").read_text()
+    brought = {path.name for path in (project[2] / "tree").rglob("*")}
+    assert not brought & {file.name for file in (ROOT / "packaging/dnf-update").iterdir()}
 
 
 @pytest.mark.parametrize("script", ["scripts/build-deb.sh", "scripts/build-rpm.sh"])
@@ -376,6 +356,14 @@ def test_without_the_signing_key_no_rpm_is_built(project):
     built = _build(project, "scripts/build-rpm.sh", TUXTALK_NO_KEY="1")
     assert built.returncode != 0 and "package-signing key" in built.stderr
     assert not list(project[0].glob("*.rpm"))
+
+
+def test_an_unsigned_rpm_is_built_without_the_key_when_asked_for(project):
+    """This fork's, which doesn't have the original's key."""
+    built = _build(project, "scripts/build-rpm.sh", TUXTALK_NO_KEY="1", TUXTALK_UNSIGNED="1")
+    assert built.returncode == 0, built.stderr
+    assert (project[0] / f"tuxtalk-{VERSION}-1.x86_64.rpm").is_file()
+    assert not (project[2] / "rpmsign-args").exists()
 
 
 @pytest.mark.parametrize("failure", ["TUXTALK_SIGN_FAILS", "TUXTALK_BAD_SIGNATURE"])

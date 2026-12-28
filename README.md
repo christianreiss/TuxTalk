@@ -203,7 +203,9 @@ sudo apt install ./tuxtalk_*_amd64.deb
 
 ### Fedora / RHEL (dnf repository)
 
-Add TuxTalk's repository once, and its updates come with your other dnf updates:
+**Not for this fork's build:** this repository has the original TuxTalk, and dnf
+would put its next version in place of this one. For the original, add it once,
+and its updates come with your other dnf updates:
 
 ```bash
 sudo curl -fo /etc/yum.repos.d/tuxtalk.repo https://tuxtalk.app/rpm/tuxtalk.repo
@@ -215,16 +217,6 @@ fingerprint is `7FC0 3E38 47D0 B22A 8DA8 E46B 7ECD 85C5 B5AD 1597`. From then
 on dnf checks that every TuxTalk package and the repository's index were signed
 with it. The packages themselves are downloaded from the GitHub release.
 
-TuxTalk can also have dnf update it by itself, apart from your other updates and
-checked against the same key, with or without this repository added: pick
-Install updates automatically in Preferences → System. To go back to an older
-version, or if TuxTalk doesn't open, turn that off first, or the newest version
-is back within the hour:
-
-```bash
-sudo systemctl disable --now tuxtalk-update.timer
-```
-
 ### Fedora / RHEL / openSUSE (.rpm)
 
 Or download `tuxtalk-*.x86_64.rpm` from [Releases](https://github.com/christianreiss/TuxTalk/releases):
@@ -233,19 +225,12 @@ Or download `tuxtalk-*.x86_64.rpm` from [Releases](https://github.com/christianr
 sudo dnf install ./tuxtalk-*.x86_64.rpm
 ```
 
-On openSUSE, import the key first, so zypper can check the package is ours
-(the repository above doesn't work with zypper, which can't fetch a package
-from another site than its index):
+This fork's .rpm isn't signed: check it against the release's `SHA256SUMS.txt`
+with `sha256sum`. On openSUSE, zypper has to be told to take it:
 
 ```bash
-sudo rpm --import https://tuxtalk.app/rpm/RPM-GPG-KEY-tuxtalk
-sudo zypper install ./tuxtalk-*.x86_64.rpm
+sudo zypper install --allow-unsigned-rpm ./tuxtalk-*.x86_64.rpm
 ```
-
-On openSUSE, Check for Updates in TuxTalk 0.27 or earlier stops once with
-"public key is not available", whichever version it updates to: that older
-updater can't add the key. Run the `rpm --import` line above, then Check for
-Updates again. From 0.28 on, TuxTalk adds the key itself.
 
 Both packages install to `/opt/talktype` (the folder kept its old name so
 upgrades from TalkType replace files in place), add a `tuxtalk` command and an
@@ -490,7 +475,7 @@ Want your own shortcut, or a script? Run `tuxtalk --toggle` (or `--start`, `--st
 - **Tells you why when it can't type.** If a dictation can't be typed into the window, TuxTalk says why and what fixes it.
 - **Private.** Everything runs on your computer, and what you dictate is never written to a log unless you turn that on for troubleshooting. Keystroke Typing (No Clipboard) keeps it off the clipboard too.
 - **GNOME extension.** A native panel menu on GNOME that also draws the recording indicator, sharp on a scaled screen, and sets the clipboard itself, so pasting doesn't flash a window. A tray icon everywhere else.
-- **Updates the right way.** Through your package manager for the .deb and .rpm (dnf's repository on Fedora), in place for the AppImage (or with appimg update if appimg installed it), through your AUR helper on Arch, and with pip for a source install (Check for Updates shows the command). When a package manager updates TuxTalk while it runs, TuxTalk offers to restart into the new version. The AppImage, and the .rpm on Fedora and RHEL, can also update by themselves while you aren't dictating: pick Install updates automatically in Preferences, System.
+- **Updates the right way.** Through your package manager for the .deb and .rpm, in place for the AppImage (or with appimg update if appimg installed it), through your AUR helper on Arch, and with pip for a source install (Check for Updates shows the command). When a package manager updates TuxTalk while it runs, TuxTalk offers to restart into the new version. The AppImage can also update by itself while you aren't dictating: pick Install updates automatically in Preferences, System.
 
 ---
 
