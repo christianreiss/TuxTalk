@@ -381,6 +381,7 @@ TuxTalk tells you why in a notification:
   • <i>I didn't catch what to change</i>: it heard no instruction. Hold the keys while you talk.
   • <i>The AI is still starting</i>: right after turning it on or starting TuxTalk, wait
     a few seconds.
+  • <i>The AI is paused</i>: choose <b>Resume the AI</b> in the TuxTalk menu.
   • <i>No change</i>: the text may already read that way ("make it formal" on a
     sentence that's formal already). Try other words.
   • <i>You switched windows</i>: the rewrite wasn't typed; it's in Recent Dictations.

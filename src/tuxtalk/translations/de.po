@@ -2308,6 +2308,14 @@ msgstr "Aktivierungswort pausieren (hört zu)"
 msgid "Pause Wake Word (waiting: {state})"
 msgstr "Aktivierungswort pausieren (wartet: {state})"
 
+#: tray/extension_words.py tray/items.py tray/menu.py tray/menu_window.py
+msgid "Pause the AI"
+msgstr "KI pausieren"
+
+#: tray/extension_words.py tray/items.py
+msgid "Resume the AI (paused)"
+msgstr "KI fortsetzen (pausiert)"
+
 #: tray/extension_words.py tray/menu_window.py tray/menu.py
 msgid "Recent Dictations"
 msgstr "Letzte Diktate"
@@ -7085,6 +7093,10 @@ msgstr ""
 "genau so geschrieben, wie Sie sie gesagt haben.\n"
 "\n"
 "Braucht einen einmaligen Download von etwa {size} und rund {memory} Arbeitsspeicher, solange sie eingeschaltet ist."
+
+#: prefs/text.py
+msgid "Pause the AI in the TuxTalk menu frees that memory for a while, for a game."
+msgstr "KI pausieren im TuxTalk-Menü gibt diesen Speicher für eine Weile frei, etwa für ein Spiel."
 
 #: prefs/text.py
 #, python-brace-format

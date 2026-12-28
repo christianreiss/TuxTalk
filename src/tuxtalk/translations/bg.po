@@ -2308,6 +2308,14 @@ msgstr "Пауза на думата за активиране (слуша)"
 msgid "Pause Wake Word (waiting: {state})"
 msgstr "Пауза на думата за активиране (чака: {state})"
 
+#: tray/extension_words.py tray/items.py tray/menu.py tray/menu_window.py
+msgid "Pause the AI"
+msgstr "Пауза на ИИ"
+
+#: tray/extension_words.py tray/items.py
+msgid "Resume the AI (paused)"
+msgstr "Продължаване на ИИ (на пауза)"
+
 #: tray/extension_words.py tray/menu_window.py tray/menu.py
 msgid "Recent Dictations"
 msgstr "Скорошни диктовки"
@@ -7078,6 +7086,10 @@ msgstr ""
 "въвеждат точно както са казани.\n"
 "\n"
 "Нужно е еднократно изтегляне от около {size} и около {memory} памет, докато е включен."
+
+#: prefs/text.py
+msgid "Pause the AI in the TuxTalk menu frees that memory for a while, for a game."
+msgstr "Пауза на ИИ в менюто на TuxTalk освобождава тази памет за известно време, например за игра."
 
 #: prefs/text.py
 #, python-brace-format

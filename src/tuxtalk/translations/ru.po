@@ -2314,6 +2314,14 @@ msgstr "Приостановить слово активации (слушает
 msgid "Pause Wake Word (waiting: {state})"
 msgstr "Приостановить слово активации (ожидание: {state})"
 
+#: tray/extension_words.py tray/items.py tray/menu.py tray/menu_window.py
+msgid "Pause the AI"
+msgstr "Приостановить ИИ"
+
+#: tray/extension_words.py tray/items.py
+msgid "Resume the AI (paused)"
+msgstr "Возобновить ИИ (приостановлен)"
+
 #: tray/extension_words.py tray/menu_window.py tray/menu.py
 msgid "Recent Dictations"
 msgstr "Недавние диктовки"
@@ -7092,6 +7100,10 @@ msgstr ""
 "печатаются точно так, как сказаны.\n"
 "\n"
 "Нужна разовая загрузка около {size} и примерно {memory} памяти, пока он включён."
+
+#: prefs/text.py
+msgid "Pause the AI in the TuxTalk menu frees that memory for a while, for a game."
+msgstr "«Приостановить ИИ» в меню TuxTalk на время освобождает эту память, например для игры."
 
 #: prefs/text.py
 #, python-brace-format
