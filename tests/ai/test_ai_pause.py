@@ -186,3 +186,40 @@ def test_a_pause_that_cant_be_kept_leaves_the_menu_offering_it(monkeypatch, capl
     ai_pause.toggle(cfg)
     assert ai_pause.state(cfg) == "on"
     assert "Could not pause the AI" in caplog.text
+
+
+# --- over D-Bus, for the GNOME extension's item ------------------------------------------
+
+def _bus_service(app):
+    """The D-Bus service in front of *app*, with no bus; what's asked of the
+    app runs at once."""
+    from tuxtalk.tray import dbus_service
+    svc = dbus_service.TuxTalkDBusService.__new__(dbus_service.TuxTalkDBusService)
+    svc.app, svc.running_engine, svc.wake_state, svc.claimed_hotkeys = app, None, "off", []
+    svc._dispatch = lambda method, *args: getattr(svc.app, method)(*args)
+    return svc
+
+
+@pytest.mark.parametrize("holder", ["tray", "service"])
+def test_the_extension_pauses_the_ai_with_or_without_the_tray(monkeypatch, holder):
+    """With no tray running the dictation service answers the extension."""
+    from tuxtalk import config
+    from tuxtalk.service.dbus import AppInstance
+    from tuxtalk.tray import tray
+    from tuxtalk.tray.dbus_app import TrayAppInstance
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
+    cfg = Settings(ai_corrections=True)
+    monkeypatch.setattr(config, "load_config", lambda: cfg)
+    if holder == "tray":
+        menu_tray = types.SimpleNamespace(_quitting=False, update_menu_display=lambda: None,
+                                          is_service_running=lambda: True)
+        menu_tray.toggle_ai_pause = lambda: tray.DictationTray.toggle_ai_pause(menu_tray)
+        app = TrayAppInstance(menu_tray)
+    else:
+        app = AppInstance(cfg, None, None, None)
+    svc = _bus_service(app)
+    shown = [svc.GetStatus()["ai"]]
+    for _click in range(2):
+        svc.ToggleAiPause()
+        shown.append(svc.GetStatus()["ai"])
+    assert shown == ["on", "paused", "on"]

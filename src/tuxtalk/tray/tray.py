@@ -21,6 +21,7 @@ import warnings
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk import MIGRATION_LOG, config
+from tuxtalk.ai import pause as ai_pause
 from tuxtalk.ui import style as ui_style
 from tuxtalk.install import (installation, menu_cache, rename_migration, update_offers,
                              update_ui, upgrade_watch)
@@ -460,6 +461,12 @@ class DictationTray(ServiceLifecycle, Presets):
             logger.info("Wake word pause ignored: the dictation service isn't ready")
             return
         self._signal_toggle(pid, signal.SIGUSR2)
+
+    def toggle_ai_pause(self, _widget=None):
+        """Pause the local AI or resume it (ai/pause.py): the dictation
+        service stops or starts its engine within a second or two."""
+        ai_pause.toggle(config.load_config())
+        self.update_menu_display()
 
     def _release_desktop_hotkeys(self):
         """Give the hotkeys back to the desktop if no service is holding them,

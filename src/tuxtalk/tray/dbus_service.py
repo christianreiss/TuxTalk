@@ -11,6 +11,7 @@ import dbus
 import dbus.service
 import dbus.mainloop.glib
 
+from tuxtalk.ai import pause as ai_pause
 from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.tray import extension_words
 from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
@@ -250,6 +251,7 @@ class TuxTalkDBusService(dbus.service.Object):
                 getattr(self.app.config, 'auto_timeout_enabled', False))
             status['auto_timeout_minutes'] = int(
                 getattr(self.app.config, 'auto_timeout_minutes', 0))
+            status['ai'] = ai_pause.state(self.app.config)
 
         # The hotkeys the extension grabs while the service runs. An explicit
         # signature, or an empty list could not be sent as a variant.
@@ -276,6 +278,11 @@ class TuxTalkDBusService(dbus.service.Object):
     def ToggleWakeMute(self):
         """Pause the wake word, or resume it (the menus' wake word item)."""
         self._dispatch('toggle_wake_mute')
+
+    @dbus.service.method(DBUS_INTERFACE)
+    def ToggleAiPause(self):
+        """Pause the local AI, or resume it (the menus' item for it)."""
+        self._dispatch('toggle_ai_pause')
 
     @dbus.service.method(DBUS_INTERFACE)
     def StopRecording(self):

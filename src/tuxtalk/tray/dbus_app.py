@@ -68,6 +68,10 @@ class TrayAppInstance:
         """Pause the wake word or resume it (the GNOME extension's item)."""
         self._unless_quitting(self.tray.toggle_wake_mute)
 
+    def toggle_ai_pause(self):
+        """Pause the local AI or resume it (the GNOME extension's item)."""
+        self._unless_quitting(self.tray.toggle_ai_pause)
+
     @property
     def quitting(self):
         """Quit began: D-Bus actions are refused (dbus_service)."""
