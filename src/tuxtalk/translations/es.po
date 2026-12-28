@@ -1826,6 +1826,10 @@ msgid "Voice editing's AI is still starting. Try again in a few seconds."
 msgstr "La IA de la edición por voz aún está arrancando. Vuelve a intentarlo en unos segundos."
 
 #: commands/edit_notices.py
+msgid "The AI is paused, so nothing was changed. Choose Resume the AI in the TuxTalk menu, then try again."
+msgstr "La IA está en pausa, así que no se cambió nada. Elige Reanudar la IA en el menú de TuxTalk y vuelve a intentarlo."
+
+#: commands/edit_notices.py
 msgid "Select the text to change first. Then hold Shift, press your dictation key with it, and say how to change it."
 msgstr "Selecciona primero el texto que quieres cambiar. Luego mantén Mayús, pulsa a la vez tu tecla de dictado y di cómo cambiarlo."
 
@@ -1926,6 +1930,10 @@ msgid "TuxTalk couldn't change the tone, so your words are typed as you said the
 msgstr "TuxTalk no pudo cambiar el tono, así que tus palabras se escriben tal como las dijiste."
 
 #: commands/edit_notices.py
+msgid "The AI is paused, so your words are typed as you said them. To change the tone, choose Resume the AI in the TuxTalk menu first."
+msgstr "La IA está en pausa, así que tus palabras se escriben tal como las dijiste. Para cambiar el tono, elige antes Reanudar la IA en el menú de TuxTalk."
+
+#: commands/edit_notices.py
 msgid "The tone wasn't changed: the rewrite changed a number or a “not”, or added too much, so your text stays as it was."
 msgstr "No se cambió el tono: la nueva versión cambiaba un número o un «no», o añadía demasiado, así que tu texto se queda como estaba."
 
@@ -1936,6 +1944,10 @@ msgstr "Activa la IA de edición en Preferencias"
 #: commands/edit_notices.py
 msgid "The AI is still starting"
 msgstr "La IA aún está arrancando"
+
+#: commands/edit_notices.py
+msgid "AI paused, resume it in the menu"
+msgstr "IA en pausa, reanúdala en el menú"
 
 #: commands/edit_notices.py
 msgid "Select some text first"
@@ -2028,6 +2040,10 @@ msgstr "Ya enviado. Toca la tecla antes"
 #: commands/edit_notices.py
 msgid "Tone not changed, typed as said"
 msgstr "Tono sin cambiar, escrito tal cual"
+
+#: commands/edit_notices.py
+msgid "The AI is paused, typed as said"
+msgstr "IA en pausa, escrito tal cual"
 
 #: commands/edit_notices.py
 msgid "Tone not changed, your text kept"

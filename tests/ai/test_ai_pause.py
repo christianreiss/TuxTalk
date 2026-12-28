@@ -1,0 +1,188 @@
+"""The AI paused from TuxTalk's menu (ai/pause.py): its engine ends, so a game
+gets the graphics memory, and stays ended until it's resumed, whatever else
+changes meanwhile. The engine here is a stand-in for llama-server that
+answers as it does and uses no graphics card."""
+import os
+import sys
+import time
+import types
+
+import pytest
+
+from tuxtalk.ai import download as ai_download, pause as ai_pause
+from tuxtalk.config import Settings
+from tuxtalk.service import dictation_text, dictation_worker, live_settings as live
+from tuxtalk.service import tick as service_tick
+
+LLAMA_SERVER = """#!{python}
+import http.server, json, sys
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self._answer({{"status": "ok"}})
+
+    def do_POST(self):
+        self.rfile.read(int(self.headers["Content-Length"]))
+        self._answer({{"choices": [{{"message": {{"content": "Order three boxes."}}}}]}})
+
+    def _answer(self, body):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(json.dumps(body).encode())
+
+    def log_message(self, *args):
+        pass
+
+port = int(sys.argv[sys.argv.index("--port") + 1])
+http.server.HTTPServer(("127.0.0.1", port), Handler).serve_forever()
+"""
+
+
+def _until(condition, seconds=20):
+    """Whether *condition*() comes true within *seconds*."""
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        if condition():
+            return True
+        time.sleep(0.02)
+    return False
+
+
+def _tick():
+    """One pass of the dictation service's loop, its once-a-second look at
+    the settings due."""
+    cfg = types.SimpleNamespace(auto_timeout_enabled=False, auto_timeout_minutes=5)
+    service_tick.tick(cfg, service_tick.ServiceState(cfg))
+
+
+@pytest.fixture
+def service(tmp_path, monkeypatch):
+    """The dictation service's settings and AI engine, with the stand-in
+    downloaded as llama-server; nothing is on yet."""
+    binary = tmp_path / "llama-server"
+    binary.write_text(LLAMA_SERVER.format(python=sys.executable))
+    binary.chmod(0o755)
+    monkeypatch.setattr(ai_download, "server_binary", lambda: str(binary))
+    monkeypatch.setattr(ai_download, "model_path", lambda setting=None: f"/m/{setting}.gguf")
+    monkeypatch.setattr(live, "ai_engine", None)
+    monkeypatch.setattr(live, "ai_paused", False)
+    monkeypatch.setattr(live, "config_file_changed", lambda: False)
+    yield live
+    if live.ai_engine is not None:
+        live.ai_engine.stop()
+
+
+def _engine_process():
+    return live.ai_engine.server._proc
+
+
+def test_pausing_ends_the_engine_and_resuming_starts_it_again(service):
+    """The process has to go: its memory, on the graphics card or not, is
+    free only then."""
+    cfg = Settings(ai_corrections=True)
+    live.apply(cfg)
+    assert _until(live.ai_engine.is_ready)
+    process = _engine_process()
+
+    ai_pause.toggle(cfg)
+    _tick()
+    assert live.ai_engine is None and live.ai_paused
+    assert _until(lambda: process.poll() is not None, seconds=6)
+
+    ai_pause.toggle(cfg)
+    _tick()
+    assert not live.ai_paused
+    assert _until(live.ai_engine.is_ready)
+    assert _engine_process().pid != process.pid
+
+
+def test_a_dictation_under_way_keeps_the_ai_until_its_typed(service, monkeypatch):
+    cfg = Settings(ai_corrections=True)
+    live.apply(cfg)
+    engine = live.ai_engine
+    ai_pause.toggle(cfg)
+    monkeypatch.setattr(dictation_worker, "idle", lambda: False)
+    _tick()
+    assert live.ai_engine is engine and _engine_process().poll() is None
+    monkeypatch.setattr(dictation_worker, "idle", lambda: True)
+    _tick()
+    assert live.ai_engine is None
+
+
+def test_while_paused_a_self_correction_is_typed_as_said(service):
+    cfg = Settings(ai_corrections=True, remove_fillers=True)
+    ai_pause.toggle(cfg)
+    live.apply(cfg)
+    assert dictation_text.clean_up("Um, order two boxes, no wait, three boxes.", True, live) \
+        == "Order two boxes, no wait, three boxes."
+
+
+@pytest.mark.parametrize("changed", [
+    {"voice_editing": True},                    # the other option turned on
+    {"ai_corrections": False, "voice_editing": True},
+    {"ai_model": "small"},                      # another model picked, and downloaded
+    {"model": "tiny", "auto_timeout_minutes": 2},           # Battery saver
+])
+def test_a_changed_setting_doesnt_resume_the_ai(service, changed):
+    """Taking the memory back in the middle of a game is what the pause is
+    there to stop."""
+    cfg = Settings(ai_corrections=True)
+    live.apply(cfg)
+    ai_pause.toggle(cfg)
+    _tick()
+    live.apply(Settings(**{"ai_corrections": True, **changed}))
+    _tick()
+    assert live.ai_engine is None and live.ai_paused
+
+
+def test_a_restarted_service_leaves_the_ai_paused(service, monkeypatch):
+    """A Performance preset or an update restarts it: the settings are
+    applied, the speech model loads, then the AI would start."""
+    cfg = Settings(ai_corrections=True)
+    ai_pause.toggle(cfg)
+    live.apply(cfg, start_ai=False)
+    live.start_ai()
+    assert live.ai_engine is None and live.ai_paused
+
+
+def test_turned_off_while_paused_the_ai_stays_off_when_resumed(service):
+    cfg = Settings(ai_corrections=True)
+    live.apply(cfg)
+    ai_pause.toggle(cfg)
+    _tick()
+    live.apply(Settings())
+    os.remove(ai_pause.path())
+    _tick()
+    assert live.ai_engine is None and not live.ai_paused
+
+
+@pytest.mark.parametrize("settings, downloaded, shown", [
+    ({}, True, "off"),
+    ({"ai_corrections": True}, True, "on"),
+    ({"voice_editing": True}, True, "on"),
+    ({"ai_corrections": True}, False, "off"),   # a backup loaded on another computer
+])
+def test_the_menus_offer_the_pause_only_while_the_ai_can_run(monkeypatch, settings, downloaded,
+                                                             shown):
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: downloaded)
+    cfg = Settings(**settings)
+    assert ai_pause.state(cfg) == shown
+    ai_pause.toggle(cfg)
+    assert ai_pause.state(cfg) == ("paused" if shown == "on" else shown)
+    # Nothing left behind to surprise whoever turns the AI on later.
+    assert ai_pause.is_paused() == (shown == "on")
+    ai_pause.toggle(cfg)
+    assert ai_pause.state(cfg) == shown
+
+
+def test_a_pause_that_cant_be_kept_leaves_the_menu_offering_it(monkeypatch, caplog):
+    """No private runtime folder: the menu mustn't say paused with the AI
+    still running."""
+    def no_folder():
+        raise OSError("not private")
+    monkeypatch.setattr(ai_pause, "runtime_dir", no_folder)
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
+    cfg = Settings(ai_corrections=True)
+    ai_pause.toggle(cfg)
+    assert ai_pause.state(cfg) == "on"
+    assert "Could not pause the AI" in caplog.text

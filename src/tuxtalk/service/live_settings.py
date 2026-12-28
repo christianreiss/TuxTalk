@@ -7,6 +7,7 @@ import threading
 
 from tuxtalk import config as config_module
 from tuxtalk import custom_words
+from tuxtalk.ai import pause as ai_pause
 from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk import languages
@@ -102,6 +103,9 @@ auto_languages = ()
 ai_engine = None
 ai_corrections = False
 voice_editing = False
+# Whether the menu paused the AI (ai/pause.py), as the engine last followed
+# it: there's none then, and a voice edit says why.
+ai_paused = False
 # Told when the engine starts and ends each request, for the indicator's AI
 # working look (ai_working.AIWorking.busy); app.main sets it.
 on_ai_busy = None
@@ -192,16 +196,25 @@ def start_ai():
     _apply_ai(settings.ai_model, ai_corrections or voice_editing)
 
 
+def follow_ai_pause() -> None:
+    """Stop the AI engine once the menu paused it, or start it again once it
+    was resumed (ai/pause.py)."""
+    if ai_pause.is_paused() != ai_paused:
+        _apply_ai(settings.ai_model, ai_corrections or voice_editing)
+
+
 # The model file the running AI engine was started with (ai_download.model_path).
 _ai_model_file = None
 
 
 def _apply_ai(model_setting, want_ai):
-    """Start, stop or restart the AI engine: on when *want_ai*, on the model
-    *model_setting* picks (ai_download.chosen), started again when that is
-    another file than the one it runs."""
-    global ai_engine, _ai_model_file
+    """Start, stop or restart the AI engine: on when *want_ai* and the menu
+    hasn't paused it, on the model *model_setting* picks (ai_download.chosen),
+    started again when that is another file than the one it runs."""
+    global ai_engine, _ai_model_file, ai_paused
     from tuxtalk.ai import download as ai_download
+    ai_paused = ai_pause.is_paused()
+    want_ai = want_ai and not ai_paused
     model_file = ai_download.model_path(model_setting)
     if ai_engine is not None and (not want_ai or model_file != _ai_model_file):
         stopping, ai_engine = ai_engine, None

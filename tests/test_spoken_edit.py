@@ -452,6 +452,15 @@ def test_edit_that_with_the_ai_not_ready_lets_go_of_its_selection(edit_env, edit
     assert edit_env["typed"] == [] and edit_env["notices"]
 
 
+def test_edit_that_while_the_ai_is_paused_says_how_to_resume_it(edit_env, edit_that, monkeypatch):
+    """Not "turn it on in Preferences": it's on there."""
+    monkeypatch.setattr(live, "ai_engine", None)
+    monkeypatch.setattr(live, "ai_paused", True)
+    assert edit_that() == [SELECT_DICTATED, LET_GO_OF_IT]
+    assert edit_env["typed"] == []
+    assert "Resume the AI in the TuxTalk menu" in edit_env["notices"][0]
+
+
 def test_edit_that_the_ai_left_as_it_was_lets_go_of_its_selection(edit_env, edit_that):
     edit_env["engine"].answer = DICTATED.rstrip()
     assert edit_that() == [SELECT_DICTATED, LET_GO_OF_IT]

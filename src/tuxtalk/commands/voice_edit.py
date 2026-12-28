@@ -443,7 +443,8 @@ def restyle(text: str, instruction: str, beeps_on: bool):
     if len(plain) > ai_cleanup.MAX_EDIT_CHARS:
         why = "too long"
     elif ai is None or not ai.is_ready():
-        why = "the AI is off" if ai is None else "the AI is still starting"
+        why = ("the AI is paused" if live.ai_paused else
+               "the AI is off" if ai is None else "the AI is still starting")
     else:
         result = ai.edit(plain, instruction,
                          keep_lines=voice_edit_rules.keeps_lines(instruction))
@@ -455,7 +456,7 @@ def restyle(text: str, instruction: str, beeps_on: bool):
             why, result = "the rewrite lost a number or a \"not\", or added too much", None
     if result is None:
         logger.info(f"Tone not changed ({why}); typing the words as spoken")
-        notices.edit_problem("tone_not_changed", beeps_on)
+        notices.edit_problem("tone_paused" if live.ai_paused else "tone_not_changed", beeps_on)
         return None
     logger.info("Tone changed before typing")
     return result.replace("\n", LINE_BREAK)
@@ -474,7 +475,7 @@ def _apply_steps(selected, steps, beeps_on):
             logger.info("Voice edit done in code, without the AI"
                         + (f" ({live.loggable(step)})" if len(steps) > 1 else ""))
         elif ai is None:
-            notices.edit_problem("not_installed", beeps_on)
+            notices.edit_problem("paused" if live.ai_paused else "not_installed", beeps_on)
             return None
         elif not ai.is_ready():
             notices.edit_problem("not_ready", beeps_on)
