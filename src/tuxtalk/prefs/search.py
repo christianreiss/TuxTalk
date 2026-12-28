@@ -145,8 +145,7 @@ def _read(container, place, labels, found):
     dividing line: a fold's subheadings end with the fold."""
     for child in _in_order(container):
         if _heading(child, "section-title"):
-            # The title's words without its icon (prefs_tab.section_title).
-            place = place._replace(section=child.get_accessible().get_name(), subheading="")
+            place = place._replace(section=child.get_text(), subheading="")
         elif _heading(child, "subheading"):
             place = place._replace(subheading=child.get_text())
         elif isinstance(child, Gtk.Separator):
@@ -177,7 +176,7 @@ def index(notebook):
         page = notebook.get_nth_page(number)
         labels = {w.get_mnemonic_widget(): w for w in _all(page)
                   if isinstance(w, Gtk.Label) and w.get_mnemonic_widget() is not None}
-        _read(page, _Place(notebook.get_menu_label_text(page), number), labels, found)
+        _read(page, _Place(notebook.get_tab_label_text(page), number), labels, found)
     return found
 
 

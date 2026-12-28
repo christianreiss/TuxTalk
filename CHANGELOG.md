@@ -280,6 +280,9 @@ before 0.15.0, so older entries use that name.
   the version before it comes back and says so, instead of no TuxTalk at all.
   This starts with 0.30, so it covers the updates after it.
 
+- The tabs and section titles in Preferences are plain words now, without
+  the emoji in front of them.
+
 ## [0.29.0] - 2026-12-21
 
 - TuxTalk's windows come in French, German and Spanish, following the
