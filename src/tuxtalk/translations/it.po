@@ -4215,22 +4215,22 @@ msgstr "Controlla la connessione a Internet e prova a riattivare l'opzione."
 #: prefs/ai.py
 #, python-brace-format
 msgid ""
-"This downloads an AI model ({model}, {size}). It is a one-time download, and the AI needs about {memory} of memory while it's on.\n"
+"This downloads an AI model ({model}, {size}). It is a one-time download, and the AI needs about {memory} of memory while in use.\n"
 "\n"
 "Everything runs on this computer. Your dictation is never sent anywhere."
 msgstr ""
-"Questo scarica un modello di IA ({model}, {size}). È un download unico, e l'IA usa circa {memory} di memoria mentre è attiva.\n"
+"Questo scarica un modello di IA ({model}, {size}). È un download unico, e l'IA usa circa {memory} di memoria mentre è in uso.\n"
 "\n"
 "Tutto funziona su questo computer. La tua dettatura non viene mai inviata da nessuna parte."
 
 #: prefs/ai.py
 #, python-brace-format
 msgid ""
-"This downloads an AI model ({model}, {size}) and the llama.cpp engine that runs it ({engine_size}). It is a one-time download, and the AI needs about {memory} of memory while it's on.\n"
+"This downloads an AI model ({model}, {size}) and the llama.cpp engine that runs it ({engine_size}). It is a one-time download, and the AI needs about {memory} of memory while in use.\n"
 "\n"
 "Everything runs on this computer. Your dictation is never sent anywhere."
 msgstr ""
-"Questo scarica un modello di IA ({model}, {size}) e il motore llama.cpp che lo fa funzionare ({engine_size}). È un download unico, e l'IA usa circa {memory} di memoria mentre è attiva.\n"
+"Questo scarica un modello di IA ({model}, {size}) e il motore llama.cpp che lo fa funzionare ({engine_size}). È un download unico, e l'IA usa circa {memory} di memoria mentre è in uso.\n"
 "\n"
 "Tutto funziona su questo computer. La tua dettatura non viene mai inviata da nessuna parte."
 
@@ -7046,7 +7046,7 @@ msgid ""
 "checked: if it changed anything besides the correction, your words are\n"
 "typed exactly as spoken instead.\n"
 "\n"
-"Needs a one-time download of about {size} and roughly {memory} of memory while on."
+"Needs a one-time download of about {size} and roughly {memory} of memory while in use."
 msgstr ""
 "Quando ti correggi a metà frase («no wait», «I mean», «scratch that»),\n"
 "l'IA tiene solo ciò che intendevi.\n"
@@ -7056,7 +7056,7 @@ msgstr ""
 "controllata: se ha cambiato altro oltre alla correzione, le tue parole vengono\n"
 "scritte esattamente come le hai dette.\n"
 "\n"
-"Serve un download unico di circa {size} e più o meno {memory} di memoria quando è attiva."
+"Serve un download unico di circa {size} e più o meno {memory} di memoria mentre è in uso."
 
 #: prefs/text.py
 #, python-brace-format
@@ -7065,13 +7065,13 @@ msgstr "«at 3, no wait, 4» diventa «at 4». Gira sul tuo computer, niente vie
 
 #: prefs/text.py
 #, python-brace-format
-msgid "A better AI model is ready: it keeps your meaning far better when it rewrites. One-time download of {size}; the old one is deleted after. It needs about {memory} of memory while on."
-msgstr "È pronto un modello di IA migliore: mantiene molto meglio il senso quando riscrive. Download unico di {size}; quello vecchio viene poi eliminato. Usa circa {memory} di memoria quando è attivo."
+msgid "A better AI model is ready: it keeps your meaning far better when it rewrites. One-time download of {size}; the old one is deleted after. It needs about {memory} of memory while in use."
+msgstr "È pronto un modello di IA migliore: mantiene molto meglio il senso quando riscrive. Download unico di {size}; quello vecchio viene poi eliminato. Usa circa {memory} di memoria mentre è in uso."
 
 #: prefs/text.py
 #, python-brace-format
-msgid "A lighter AI model for this computer: about {memory} of memory while on, though it makes more mistakes when it rewrites. One-time download of {size}; the larger one is deleted after."
-msgstr "Un modello di IA più leggero per questo computer: circa {memory} di memoria quando è attivo, ma sbaglia di più quando riscrive. Download unico di {size}; quello più grande viene poi eliminato."
+msgid "A lighter AI model for this computer: about {memory} of memory while in use, though it makes more mistakes when it rewrites. One-time download of {size}; the larger one is deleted after."
+msgstr "Un modello di IA più leggero per questo computer: circa {memory} di memoria mentre è in uso, ma sbaglia di più quando riscrive. Download unico di {size}; quello più grande viene poi eliminato."
 
 #: prefs/text.py
 #, python-brace-format
@@ -8938,11 +8938,11 @@ msgstr "Un'IA migliore per TuxTalk"
 #: tray/startup_notices.py
 #, python-brace-format
 msgid ""
-"TuxTalk's AI now uses a bigger model that keeps your meaning far better when it fixes a self-correction or rewrites your text. It's a one-time download of {size}, and the old model is deleted afterwards. It needs about {memory} of memory while it's on.\n"
+"TuxTalk's AI now uses a bigger model that keeps your meaning far better when it fixes a self-correction or rewrites your text. It's a one-time download of {size}, and the old model is deleted afterwards. It needs about {memory} of memory while in use.\n"
 "\n"
 "Until then the one you have keeps working. Later, it's in Preferences, Text."
 msgstr ""
-"L'IA di TuxTalk ora usa un modello più grande che mantiene molto meglio il senso quando corregge un ripensamento o riscrive il testo. È un download unico di {size}, e il vecchio modello viene poi eliminato. Usa circa {memory} di memoria quando è attiva.\n"
+"L'IA di TuxTalk ora usa un modello più grande che mantiene molto meglio il senso quando corregge un ripensamento o riscrive il testo. È un download unico di {size}, e il vecchio modello viene poi eliminato. Usa circa {memory} di memoria mentre è in uso.\n"
 "\n"
 "Fino ad allora quello che hai continua a funzionare. Più tardi, lo trovi in Preferenze, Testo."
 
@@ -8953,11 +8953,11 @@ msgstr "Un'IA più leggera per questo computer"
 #: tray/startup_notices.py
 #, python-brace-format
 msgid ""
-"TuxTalk's AI needs about {other_memory} of memory while it's on, a lot for this computer, and it can slow dictation down. A smaller model needs about {memory}, though it makes more mistakes when it rewrites text. It's a one-time download of {size}, and the larger model is deleted afterwards.\n"
+"TuxTalk's AI needs about {other_memory} of memory while in use, a lot for this computer, and it can slow dictation down. A smaller model needs about {memory}, though it makes more mistakes when it rewrites text. It's a one-time download of {size}, and the larger model is deleted afterwards.\n"
 "\n"
 "Until then the one you have keeps working. Later, it's the Download button in Preferences, Text. To keep the larger one, pick it in Fine-tuning, AI model."
 msgstr ""
-"L'IA di TuxTalk usa circa {other_memory} di memoria quando è attiva, tanta per questo computer, e può rallentare la dettatura. Un modello più piccolo usa circa {memory}, ma sbaglia di più quando riscrive il testo. È un download unico di {size}, e il modello più grande viene poi eliminato.\n"
+"L'IA di TuxTalk usa circa {other_memory} di memoria mentre è in uso, tanta per questo computer, e può rallentare la dettatura. Un modello più piccolo usa circa {memory}, ma sbaglia di più quando riscrive il testo. È un download unico di {size}, e il modello più grande viene poi eliminato.\n"
 "\n"
 "Fino ad allora quello che hai continua a funzionare. Più tardi, è il pulsante Scarica in Preferenze, Testo. Per tenere quello più grande, sceglilo in Regolazioni fini, modello di IA."
 

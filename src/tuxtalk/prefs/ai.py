@@ -86,12 +86,12 @@ class AiSwitch(Tab):
         model = ai_model(self.config)
         if ai_download.engine_installed():
             text = tr("This downloads an AI model ({model}, {size}). It is a one-time download, "
-                      "and the AI needs about {memory} of memory while it's on.\n\n"
+                      "and the AI needs about {memory} of memory while in use.\n\n"
                       "Everything runs on this computer. Your dictation is never sent anywhere.")
         else:
             text = tr("This downloads an AI model ({model}, {size}) and the llama.cpp engine "
                       "that runs it ({engine_size}). It is a one-time download, and the AI "
-                      "needs about {memory} of memory while it's on.\n\n"
+                      "needs about {memory} of memory while in use.\n\n"
                       "Everything runs on this computer. Your dictation is never sent anywhere.")
         return show_message(
             self.window, Gtk.MessageType.QUESTION, question,

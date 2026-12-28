@@ -119,7 +119,8 @@ class TextTab(Tab):
             "Only sentences with a correction phrase are sent to it, and its answer is\n"
             "checked: if it changed anything besides the correction, your words are\n"
             "typed exactly as spoken instead.\n\n"
-            "Needs a one-time download of about {size} and roughly {memory} of memory while on.")
+            "Needs a one-time download of about {size} and roughly {memory} of memory "
+            "while in use.")
             .format(size=model.download_size_text, memory=model.memory_text))
         row = setting(grid, row, check, tr(
             "\u201cat 3, no wait, 4\u201d becomes \u201cat 4\u201d. Runs on your computer, "
@@ -141,9 +142,11 @@ class TextTab(Tab):
         if model is ai_download.MODELS[ai_download.LARGE]:
             text = tr("A better AI model is ready: it keeps your meaning far better when it "
                       "rewrites. One-time download of {size}; the old one is deleted after. It "
-                      "needs about {memory} of memory while on.")
+                      "needs about {memory} of memory while "
+                      "in use.")
         else:
-            text = tr("A lighter AI model for this computer: about {memory} of memory while on, "
+            text = tr("A lighter AI model for this computer: about {memory} of memory "
+                      "while in use, "
                       "though it makes more mistakes when it rewrites. One-time download of "
                       "{size}; the larger one is deleted after.")
         label.set_text(text.format(size=model.size_text, memory=model.memory_text))
