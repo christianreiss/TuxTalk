@@ -5,6 +5,13 @@ before 0.15.0, so older entries use that name.
 
 ## [0.30.0] - 2026-12-23
 
+- The TuxTalk menu has Pause the AI while self-corrections with AI or voice
+  editing is on: one click gives back the 1.5 or 3 GB the AI holds, most of
+  it on your graphics card if you have one, for a game or other heavy work,
+  and Resume the AI brings it back. Until then a self-correction is typed as
+  you said it, and Preferences, a tone word and an edit by voice say that the
+  AI is paused. On GNOME, the TuxTalk extension has it from version 36.
+
 - In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
   file's name opens it: TuxTalk types the name, which selects it there,
   and presses Enter, only once it's sure nothing else is selected. The

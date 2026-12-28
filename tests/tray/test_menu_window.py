@@ -243,7 +243,10 @@ def _fake_tray(running=True):
         show_voice_commands=rec("voice"),
         show_help=rec("help"), show_about_dialog=rec("about"),
         check_for_updates_clicked=rec("updates"), quit_app=rec("quit"),
-        menu=types.SimpleNamespace(engine_item=Gtk.MenuItem(label="Parakeet on the processor")))
+        menu=types.SimpleNamespace(engine_item=Gtk.MenuItem(label="Parakeet on the processor"),
+                                   ai_item=Gtk.MenuItem(label="Pause the AI")))
+    tray.toggle_ai_pause = lambda: (calls.append("ai"),
+                                    tray.menu.ai_item.set_label("Resume the AI (paused)"))
     return tray
 
 
@@ -257,7 +260,7 @@ def _menu_window(**kw):
 def _buttons(win):
     from gtk_text import widgets
     return [w for w in widgets(win.window)
-            if isinstance(w, Gtk.Button) and not isinstance(w, Gtk.Switch)]
+            if isinstance(w, Gtk.Button) and not isinstance(w, Gtk.Switch) and w.get_visible()]
 
 
 def _texts(win):
@@ -269,6 +272,22 @@ def test_menu_window_has_the_tray_menu_in_order():
     _tray, win = _menu_window()
     try:
         assert [b.get_label() for b in _buttons(win)] == MENU_ORDER
+    finally:
+        win.window.destroy()
+
+
+def test_the_menu_window_pauses_the_ai_as_the_tray_does():
+    """On GNOME without the extension this window is the only menu."""
+    tray, win = _menu_window()
+    try:
+        assert not win.ai_button.get_visible()          # nothing uses the AI
+        tray.menu.ai_item.show()
+        win.refresh()
+        text = win.ai_button.get_child()
+        assert win.ai_button.get_visible() and text.get_text() == "Pause the AI"
+        win.ai_button.clicked()
+        assert tray.calls == ["ai"] and text.get_text() == "Resume the AI (paused)"
+        assert text.get_xalign() == 0                   # still lined up with the others
     finally:
         win.window.destroy()
 

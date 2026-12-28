@@ -33,6 +33,7 @@ const TuxTalkIface = `
     <!-- Actions -->
     <method name="StartService"/>
     <method name="ToggleWakeMute"/>
+    <method name="ToggleAiPause"/>
     <method name="StopService"/>
     <method name="RestartService"/>
     <method name="SetFocusedWindow">
@@ -494,6 +495,15 @@ function wakeItemLabel(wakeState, t) {
     return t('Pause Wake Word (waiting: {state})').replace('{state}', wakeState);
 }
 
+// The AI item's words for the local AI's state (GetStatus 'ai'), named for
+// what a click does; null when there's no AI to pause. The same words as the
+// tray's (tray/items.py's ai_item_label).
+function aiItemLabel(aiState, t) {
+    if (aiState === 'off')
+        return null;
+    return aiState === 'paused' ? t('Resume the AI (paused)') : t('Pause the AI');
+}
+
 // Panel indicator for TuxTalk
 const TuxTalkIndicator = GObject.registerClass(
 class TuxTalkIndicator extends PanelMenu.Button {
@@ -516,6 +526,9 @@ class TuxTalkIndicator extends PanelMenu.Button {
         // What the wake word listener does (GetStatus 'wake', WakeStateChanged):
         // 'off', 'listening', or why it waits.
         this._wakeState = 'off';
+        // The local AI (GetStatus 'ai'): 'on' while a feature uses it,
+        // 'paused' from the menu, else 'off'.
+        this._aiState = 'off';
         // English text -> the desktop's language, from the tray (GetStatus
         // 'words', tray/extension_words.py); empty in English or from an older tray.
         this._words = {};
@@ -793,6 +806,10 @@ class TuxTalkIndicator extends PanelMenu.Button {
         this._wakeItem = this.menu.addAction('Pause Wake Word',
             () => this._proxy?.ToggleWakeMuteRemote());
         this._wakeItem.visible = false;
+        // Shown only while a feature uses the AI (_updateMenu).
+        this._aiItem = this.menu.addAction('Pause the AI',
+            () => this._proxy?.ToggleAiPauseRemote());
+        this._aiItem.visible = false;
 
         // Recent dictations. Refilled each time the panel menu opens, since
         // the list changes after every dictation. Mirrors the tray submenu.
@@ -801,6 +818,8 @@ class TuxTalkIndicator extends PanelMenu.Button {
         this.menu.addMenuItem(this._historySubMenu);
         this.menu.connect('open-state-changed', (_menu, open) => {
             if (open) {
+                // The AI turned on in Preferences or paused sends no signal.
+                this._updateStatus();
                 this._refreshHistoryMenu();
                 this._refreshPresets();
             }
@@ -1028,6 +1047,8 @@ class TuxTalkIndicator extends PanelMenu.Button {
             this._engineText = status.engine ? status.engine.deep_unpack() : '';
             // Absent from a TuxTalk older than 0.29, which has no wake word.
             this._wakeState = status.wake ? status.wake.deep_unpack() : 'off';
+            // Absent from a TuxTalk older than 0.30, which can't pause the AI.
+            this._aiState = status.ai ? status.ai.deep_unpack() : 'off';
             // Absent from a TuxTalk older than 0.14.1, which grabs nothing.
             this._hotkeys = status.hotkeys ? status.hotkeys.deep_unpack() : [];
             // Absent in English, and from a TuxTalk older than 0.29.
@@ -1137,11 +1158,15 @@ class TuxTalkIndicator extends PanelMenu.Button {
         this._serviceItem.setToggleState(this._isServiceRunning);
         this._updatingToggle = false;
 
-        const wakeLabel = this._isServiceRunning
-            ? wakeItemLabel(this._wakeState, text => this._t(text)) : null;
-        this._wakeItem.visible = wakeLabel !== null;
-        if (wakeLabel !== null)
-            this._wakeItem.label.text = wakeLabel;
+        const t = text => this._t(text);
+        const wakeLabel = this._isServiceRunning ? wakeItemLabel(this._wakeState, t) : null;
+        // The AI's also with dictation off: a pause lasts, and this ends it.
+        const aiLabel = aiItemLabel(this._aiState, t);
+        for (const [item, label] of [[this._wakeItem, wakeLabel], [this._aiItem, aiLabel]]) {
+            item.visible = label !== null;
+            if (label !== null)
+                item.label.text = label;
+        }
 
         // Disable menu items if D-Bus is unavailable
         this._serviceItem.setSensitive(this._dbusAvailable);

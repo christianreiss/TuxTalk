@@ -92,6 +92,10 @@ class MenuWindow:
         box.pack_start(row, False, False, 0)
 
         t = tray
+        # Shown only while the tray's item is (refresh), so never by show_all.
+        self.ai_button = self._button(tr("Pause the AI"), self._toggle_ai_pause)
+        self.ai_button.set_no_show_all(True)
+        box.pack_start(self.ai_button, False, False, 0)
         for item in [
             (tr("Recent Dictations"), self._popup_history),
             (tr("Fix a Word..."), lambda _b: t.show_fix_word_dialog(0)),
@@ -186,10 +190,16 @@ class MenuWindow:
         self.tray.menu.fill_performance(menu)
         self._show_popup(button, menu)
 
+    def _toggle_ai_pause(self, _button):
+        """Pause or resume the AI, the button saying so at once."""
+        self.tray.toggle_ai_pause()
+        self.refresh()
+
     # ----- keeping it current -----
 
     def refresh(self):
-        """Switch and status from the tray; runs every second while open."""
+        """Switch, status and the AI's button from the tray; runs every
+        second while open."""
         try:
             running = self._shown_state(bool(self.tray.is_service_running()))
             self._updating = True
@@ -198,6 +208,9 @@ class MenuWindow:
             self.status_label.set_markup(
                 "<b>" + (tr("Dictation is on") if running else tr("Dictation is off")) + "</b>")
             self.engine_label.set_text(self.tray.menu.engine_item.get_label())
+            # On the button's own label: set_label would make a centred one.
+            self.ai_button.get_child().set_text(self.tray.menu.ai_item.get_label())
+            self.ai_button.set_visible(self.tray.menu.ai_item.get_visible())
         except Exception as e:      # the timer keeps going: the next second may work
             self._updating = False
             if self._failures.failed("refresh", e):

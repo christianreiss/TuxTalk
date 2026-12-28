@@ -50,6 +50,12 @@ def test_cpu_finds_the_processor_cards(entries):
     assert found and all("processor" in (e.title + e.note + e.text).lower() for e in found)
 
 
+@pytest.mark.parametrize("query", ["vram", "graphics memory", "game"])
+def test_someone_about_to_play_a_game_finds_how_to_free_the_card(entries, query):
+    found = help_search.search(entries, query)
+    assert ("Problems", "", "Free graphics memory for a game") in _titles(found[:3])
+
+
 def test_a_voice_command_is_found_on_the_commands_tab(entries):
     found = help_search.search(entries, "press tab")
     assert any(e.tab == help_text.COMMANDS_TITLE for e in found)

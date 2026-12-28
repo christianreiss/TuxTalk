@@ -19,6 +19,8 @@ def words() -> dict:
         "Resume Wake Word (paused)": tr("Resume Wake Word (paused)"),
         "Pause Wake Word (listening)": tr("Pause Wake Word (listening)"),
         "Pause Wake Word (waiting: {state})": tr("Pause Wake Word (waiting: {state})"),
+        "Pause the AI": tr("Pause the AI"),
+        "Resume the AI (paused)": tr("Resume the AI (paused)"),
         "Recent Dictations": tr("Recent Dictations"),
         "Fix a Word...": tr("Fix a Word..."),
         "Transcribe a File...": tr("Transcribe a File..."),

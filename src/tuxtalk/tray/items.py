@@ -1,11 +1,12 @@
-"""Pieces of the tray's menu: the Dictation on/off item, the wake word
-item's words, and the icon-name lookup and the relabelling the menu's items
-share."""
+"""Pieces of the tray's menu: the Dictation on/off item, the words of the
+wake word's and the AI's items, and the icon-name lookup and the relabelling
+the menu's items share."""
 import gi
 
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
+from tuxtalk.ai import pause as ai_pause  # noqa: E402
 from tuxtalk.i18n import tr  # noqa: E402
 
 
@@ -24,6 +25,15 @@ def relabel(item, label):
         item.set_label(label)
 
 
+def show_labelled(item, label):
+    """Show menu *item* as *label*, or hide it when that is None, sending
+    the desktop only what changed."""
+    if label:
+        relabel(item, label)
+    if item.get_visible() != bool(label):
+        item.set_visible(bool(label))
+
+
 def wake_item_label(wake_state):
     """The wake word item's words for *wake_state* (wake_listener.state),
     named for what a click does, as the Dictation item is, with what it's
@@ -36,6 +46,15 @@ def wake_item_label(wake_state):
     if wake_state == "listening":
         return tr("Pause Wake Word (listening)")
     return tr("Pause Wake Word (waiting: {state})").format(state=wake_state)
+
+
+def ai_item_label(ai_state):
+    """The AI item's words for *ai_state* (ai_pause.state), named for what a
+    click does; None when there's no AI to pause. The GNOME extension's
+    aiItemLabel says the same."""
+    if ai_state == ai_pause.OFF:
+        return None
+    return tr("Resume the AI (paused)") if ai_state == ai_pause.PAUSED else tr("Pause the AI")
 
 
 class DictationItem(Gtk.ImageMenuItem):

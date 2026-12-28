@@ -359,6 +359,7 @@ TuxTalk has TWO user interfaces that must stay synchronized:
 ```
 Dictation on/off (toggle)
 Pause Wake Word              (only while the wake word is on)
+Pause the AI                 (only while a feature that uses the AI is on)
 Recent Dictations ▸
 Fix a Word...
 Transcribe a File...
