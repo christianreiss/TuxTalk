@@ -7,6 +7,7 @@ desktop. Registered as a plugin in conftest.py.
 import ctypes
 import json
 import os
+import select
 import shutil
 import struct
 import subprocess
@@ -439,6 +440,19 @@ def x11_flags():
     return ()
 
 
+def stop_xvfb(server):
+    """End the Xvfb process *server*. A signal that comes just before it goes
+    to sleep is noticed only at its next timer, up to ten minutes later, so
+    it's sent again until the server is gone. Not wait(timeout), which uses
+    time.sleep: a test may have put its own in that place."""
+    gone = os.pidfd_open(server.pid)
+    server.terminate()
+    while not select.select([gone], [], [], 1)[0]:
+        server.terminate()
+    os.close(gone)
+    server.wait()
+
+
 @pytest.fixture
 def x11(monkeypatch, x11_flags):
     """A private X server on an X11 Xfce session; DISPLAY points at it.
@@ -456,8 +470,7 @@ def x11(monkeypatch, x11_flags):
         monkeypatch.setenv("DISPLAY", f":{f.readline().strip()}")
     set_desktop(monkeypatch, "XFCE", "x11")
     yield
-    server.terminate()
-    server.wait()
+    stop_xvfb(server)
 
 
 # The requests a window manager says it supports (EWMH's _NET_SUPPORTED) have

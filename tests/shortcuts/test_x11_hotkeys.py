@@ -17,7 +17,7 @@ import time
 
 import pytest
 
-from desktop_fakes import hotkey_settings as _cfg
+from desktop_fakes import hotkey_settings as _cfg, stop_xvfb
 from tuxtalk.desktop import xcb_ctypes
 from tuxtalk.shortcuts import x11_hotkeys as xh
 
@@ -50,8 +50,7 @@ def xserver(monkeypatch):
     monkeypatch.delenv("FLATPAK_ID", raising=False)
     monkeypatch.setattr(xh, "_x", None)
     yield display
-    server.terminate()
-    server.wait()
+    stop_xvfb(server)
     if xh._x is not None:
         # The server is gone, so the reader thread has stopped waiting on
         # the connection and it can be freed.
