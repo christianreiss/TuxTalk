@@ -1,6 +1,7 @@
 """TuxTalk's windows take their colours from the desktop's theme, can be read
 in it whether it's light or dark, and change with it while they're open."""
 import gc
+from collections import Counter
 
 import gi
 import pytest
@@ -164,6 +165,41 @@ def test_python_collects_no_garbage_while_the_open_windows_are_listed(dark_or_li
     window.destroy()
 
 
+def _pixels(window):
+    """Every pixel of the Gtk.OffscreenWindow *window*, as (red, green, blue)."""
+    picture = window.get_pixbuf()
+    pixels, stride, step = picture.get_pixels(), picture.get_rowstride(), picture.get_n_channels()
+    return [[tuple(pixels[at:at + 3])
+             for at in range(y * stride, y * stride + picture.get_width() * step, step)]
+            for y in range(picture.get_height())]
+
+
+def _rgba(pixel):
+    return Gdk.RGBA(*(part / 255 for part in pixel), 1)
+
+
+@pytest.mark.parametrize("desktop", ["Adwaita", "Adwaita Dark"])
+def test_the_hint_in_an_empty_text_box_can_be_read(dark_or_light, desktop):
+    dark_or_light(desktop)
+    window = Gtk.OffscreenWindow()
+    # The focus is on the button: a box with it shows no hint.
+    row = Gtk.Box()
+    row.add(Gtk.Button(label="x"))
+    box = Gtk.Entry(placeholder_text="MMMM")
+    row.add(box)
+    window.add(row)
+    # Large, so that most of a letter isn't blended into what's behind it.
+    with theme("entry { font-size: 40px; }", KDE_COLORS):
+        window.show_all()
+        drawn_again()
+        place = box.get_allocation()
+        inside = [color for line in _pixels(window)[place.y + 6:place.y + place.height - 6]
+                  for color in line[place.x + 6:place.x + place.width - 6]]
+    (behind, _count), (hint, _count) = Counter(inside).most_common(2)
+    assert contrast(_rgba(hint), _rgba(behind)) >= 4.5
+    window.destroy()
+
+
 def test_colored_words_are_plain_without_a_screen(monkeypatch):
     monkeypatch.setattr(colors.Gdk.Screen, "get_default", lambda: None)
     monkeypatch.setattr(colors, "_words", colors._ColoredWords())
@@ -198,10 +234,6 @@ def test_the_level_meters_lights_can_be_told_from_the_dark_ones(dark_or_light, d
     window.show_all()
     meter.set_value(0.5)
     drawn_again()
-    picture = window.get_pixbuf()
-    pixels, stride = picture.get_pixels(), picture.get_rowstride()
-    lit, unlit = (Gdk.RGBA(*(pixels[at + part] / 255 for part in range(3)), 1)
-                  for at in (10 * stride + picture.get_n_channels() * x
-                             for x in (20, picture.get_width() - 20)))
-    assert contrast(lit, unlit) >= 3
+    line = _pixels(window)[10]
+    assert contrast(_rgba(line[20]), _rgba(line[-20])) >= 3
     window.destroy()
