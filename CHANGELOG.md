@@ -283,6 +283,11 @@ before 0.15.0, so older entries use that name.
 - The tabs and section titles in Preferences are plain words now, without
   the emoji in front of them.
 
+- In Preferences, Help and Voice Commands, the control the keyboard is on has
+  a blue ring, also on KDE's Breeze theme, where it looked like every other
+  one. The button Enter presses, such as OK, has a light edge. Tab
+  scrolls far enough that the "more below" fade doesn't hide it.
+
 ## [0.29.0] - 2026-12-21
 
 - TuxTalk's windows come in French, German and Spanish, following the
