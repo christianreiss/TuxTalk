@@ -19,7 +19,7 @@ from tuxtalk.ui.colors import colored
 
 logger = setup_logger(__name__)
 
-ISSUE_URL = "https://github.com/ronb1964/TuxTalk/issues/new"
+ISSUE_URL = "https://github.com/christianreiss/TuxTalk/issues/new"
 
 # The bug form's desktop and display dropdowns (.github/ISSUE_TEMPLATE),
 # by desktop_detect's and XDG_SESSION_TYPE's names.

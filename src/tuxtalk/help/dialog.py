@@ -217,7 +217,7 @@ def _buttons(window):
     is passive, there whichever section is open: Help never asks for
     feedback on its own; this is only for people who go looking."""
     feedback_link = Gtk.LinkButton.new_with_label(
-        FEEDBACK_URL, tr("Questions or feedback? Leave a note on TuxTalk Discussions"))
+        FEEDBACK_URL, tr("Questions or feedback? Open an issue on GitHub"))
     web_links.follow_links(feedback_link)
     feedback_link.set_halign(Gtk.Align.START)
     feedback_link.set_margin_top(6)

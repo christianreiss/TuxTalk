@@ -35,8 +35,8 @@ from tuxtalk.engines.whisper_vulkan import ENGINE_SIZE_TEXT
 
 # Where the Help window's feedback link goes; the Setup Complete screen
 # points to the same page.
-FEEDBACK_URL = "https://github.com/ronb1964/TuxTalk/discussions"
-ISSUES_URL = "https://github.com/ronb1964/TuxTalk/issues"
+FEEDBACK_URL = "https://github.com/christianreiss/TuxTalk/issues"
+ISSUES_URL = FEEDBACK_URL
 # A link in Help that opens Report a Problem instead of a web page.
 REPORT_LINK = "tuxtalk:report"
 # The section that opens with a Report a Problem button (help_dialog), and

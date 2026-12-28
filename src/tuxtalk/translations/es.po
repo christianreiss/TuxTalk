@@ -2742,8 +2742,8 @@ msgid "Search Help"
 msgstr "Buscar en la ayuda"
 
 #: help/dialog.py
-msgid "Questions or feedback? Leave a note on TuxTalk Discussions"
-msgstr "¿Preguntas o comentarios? Deja una nota en las Discussions de TuxTalk"
+msgid "Questions or feedback? Open an issue on GitHub"
+msgstr "¿Preguntas o comentarios? Abre una incidencia en GitHub"
 
 #: help/dialog.py
 msgid "TuxTalk Help"
@@ -5436,8 +5436,8 @@ msgid "Send feedback"
 msgstr "Enviar comentarios"
 
 #: prefs/labs.py
-msgid "Tell us how the Labs features work for you (TuxTalk Discussions on GitHub)"
-msgstr "Cuéntanos cómo te funcionan las funciones de Labs (TuxTalk Discussions en GitHub, en inglés)"
+msgid "Tell us how the Labs features work for you (an issue on GitHub)"
+msgstr "Cuéntanos cómo te funcionan las funciones de Labs (una incidencia en GitHub, en inglés)"
 
 #: prefs/language.py
 msgid ""
@@ -8969,8 +8969,8 @@ msgstr "2. Habla"
 
 #: first_run/setup_complete_dialog.py
 #, python-brace-format
-msgid "Once you've tried it out, I'd love to hear how it's working for you, good or bad. Leave a note on the <a href=\"{url}\">TuxTalk Discussions page</a>."
-msgstr "Cuando lo hayas probado, me encantaría saber cómo te funciona, para bien o para mal. Deja un mensaje en la <a href=\"{url}\">página de Discussions de TuxTalk</a> (en inglés)."
+msgid "Once you've tried it out, I'd love to hear how it's working for you, good or bad. Write it in an <a href=\"{url}\">issue on GitHub</a>."
+msgstr "Cuando lo hayas probado, me encantaría saber cómo te funciona, para bien o para mal. Escríbelo en una <a href=\"{url}\">incidencia en GitHub</a> (en inglés)."
 
 #: first_run/setup_complete_dialog.py
 msgid "<b>Log out and back in</b> to start the GNOME extension (TuxTalk in the top bar)."
@@ -9965,8 +9965,8 @@ msgstr "{what} de la carpeta de descargas compartida se guarda en <tt>{folder}</
 
 #: install/uninstall.py
 #, python-brace-format
-msgid "Ask in <a href=\"{url}\">Discussions</a> and we'll help you remove the rest."
-msgstr "Pregunta en <a href=\"{url}\">Discussions</a> (en inglés) y te ayudaremos a quitar el resto."
+msgid "Ask in an <a href=\"{url}\">issue on GitHub</a> and we'll help you remove the rest."
+msgstr "Pregunta en una <a href=\"{url}\">incidencia en GitHub</a> (en inglés) y te ayudaremos a quitar el resto."
 
 #: install/uninstall.py
 #, python-brace-format
@@ -10501,17 +10501,17 @@ msgid "Hold your dictation key, say the command, let go. Voice commands are in G
 msgstr "Mantén tu tecla de dictado, di el comando, suelta. Los comandos de voz están en alemán e inglés: cada fila muestra primero las palabras en alemán, y las inglesas que siguen funcionan igual. Unas pocas filas son solo en inglés, y lo indican."
 
 #: help/voice_commands_dialog.py
-msgid "Hold your dictation key, say the command, let go. Voice commands are in Spanish and English: rows with Spanish words show them first, and the English ones work just the same. Spanish is a first try, written without a Spanish speaker yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub."
-msgstr "Mantén tu tecla de dictado, di el comando, suelta. Los comandos de voz están en español e inglés: las filas con palabras en español las muestran primero, y las inglesas funcionan igual. El español es un primer intento, escrito aún sin un hablante nativo, y tiene casi toda la puntuación, saltos de línea, Intro y Tab; el resto es solo en inglés por ahora. Si una palabra suena mal, dilo en la Discussion #60 del GitHub de TuxTalk."
+msgid "Hold your dictation key, say the command, let go. Voice commands are in Spanish and English: rows with Spanish words show them first, and the English ones work just the same. Spanish is a first try, written without a Spanish speaker yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in an issue on this build's GitHub."
+msgstr "Mantén tu tecla de dictado, di el comando, suelta. Los comandos de voz están en español e inglés: las filas con palabras en español las muestran primero, y las inglesas funcionan igual. El español es un primer intento, escrito aún sin un hablante nativo, y tiene casi toda la puntuación, saltos de línea, Intro y Tab; el resto es solo en inglés por ahora. Si una palabra suena mal, dilo en una incidencia en el GitHub de esta versión."
 
 #: help/voice_commands_dialog.py
-msgid "Hold your dictation key, say the command, let go. Voice commands are in French and English: rows with French words show them first, and the English ones work just the same. French is a first try, from a French speaker's list, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #75 on TuxTalk's GitHub."
-msgstr "Mantén tu tecla de dictado, di el comando, suelta. Los comandos de voz están en francés e inglés: las filas con palabras en francés las muestran primero, y las inglesas funcionan igual. El francés es un primer intento, a partir de la lista de un hablante nativo, y tiene casi toda la puntuación, saltos de línea, Intro y Tab; el resto es solo en inglés por ahora. Si una palabra suena mal, dilo en la Discussion #75 del GitHub de TuxTalk."
+msgid "Hold your dictation key, say the command, let go. Voice commands are in French and English: rows with French words show them first, and the English ones work just the same. French is a first try, from a French speaker's list, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in an issue on this build's GitHub."
+msgstr "Mantén tu tecla de dictado, di el comando, suelta. Los comandos de voz están en francés e inglés: las filas con palabras en francés las muestran primero, y las inglesas funcionan igual. El francés es un primer intento, a partir de la lista de un hablante nativo, y tiene casi toda la puntuación, saltos de línea, Intro y Tab; el resto es solo en inglés por ahora. Si una palabra suena mal, dilo en una incidencia en el GitHub de esta versión."
 
 #: help/voice_commands_dialog.py
 #, python-brace-format
-msgid "Hold your dictation key, say the command, let go. Voice commands are in {language} and English: rows with words in {language} show them first, and the English ones work just the same. {language} is a first try, written without a speaker of it yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussions on TuxTalk's GitHub."
-msgstr "Mantén tu tecla de dictado, di el comando, suelta. Los comandos de voz están en {language} e inglés: las filas con palabras en {language} las muestran primero, y las inglesas funcionan igual. {language} es un primer intento, escrito aún sin un hablante nativo, y tiene casi toda la puntuación, saltos de línea, Intro y Tab; el resto es solo en inglés por ahora. Si una palabra suena mal, dilo en las Discussions del GitHub de TuxTalk."
+msgid "Hold your dictation key, say the command, let go. Voice commands are in {language} and English: rows with words in {language} show them first, and the English ones work just the same. {language} is a first try, written without a speaker of it yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in an issue on this build's GitHub."
+msgstr "Mantén tu tecla de dictado, di el comando, suelta. Los comandos de voz están en {language} e inglés: las filas con palabras en {language} las muestran primero, y las inglesas funcionan igual. {language} es un primer intento, escrito aún sin un hablante nativo, y tiene casi toda la puntuación, saltos de línea, Intro y Tab; el resto es solo en inglés por ahora. Si una palabra suena mal, dilo en una incidencia en el GitHub de esta versión."
 
 #: help/voice_commands_dialog.py
 msgid "<b>Snippets</b>: say a short phrase, get the full text. Add your own in <b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it exactly as written."

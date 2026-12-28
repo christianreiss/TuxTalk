@@ -50,13 +50,13 @@ INTRO_SPANISH = tr("Hold your dictation key, say the command, let go. Voice comm
                    "English ones work just the same. Spanish is a first try, written without a "
                    "Spanish speaker yet, and has most punctuation, line breaks, Enter and Tab; "
                    "the rest are English only for now. If a word sounds wrong, say so in "
-                   "Discussion #60 on TuxTalk's GitHub.")
+                   "an issue on this build's GitHub.")
 INTRO_FRENCH = tr("Hold your dictation key, say the command, let go. Voice commands are in "
                   "French and English: rows with French words show them first, and the "
                   "English ones work just the same. French is a first try, from a French "
                   "speaker's list, and has most punctuation, line breaks, Enter and Tab; the "
                   "rest are English only for now. If a word sounds wrong, say so in "
-                  "Discussion #75 on TuxTalk's GitHub.")
+                  "an issue on this build's GitHub.")
 # The later first tries, all written the same way so far: one text, the
 # language named in it. A language added to the setting has it at once.
 INTRO_FIRST_TRY = tr("Hold your dictation key, say the command, let go. Voice commands are in "
@@ -64,7 +64,7 @@ INTRO_FIRST_TRY = tr("Hold your dictation key, say the command, let go. Voice co
                      "and the English ones work just the same. {language} is a first try, "
                      "written without a speaker of it yet, and has most punctuation, line breaks, "
                      "Enter and Tab; the rest are English only for now. If a word sounds wrong, "
-                     "say so in Discussions on TuxTalk's GitHub.")
+                     "say so in an issue on this build's GitHub.")
 INTROS = {**{lang: INTRO_FIRST_TRY.format(language=languages.language_name(lang))
              for lang in COMMAND_LANGUAGES if lang != "en"},
           "de": INTRO_GERMAN, "es": INTRO_SPANISH, "fr": INTRO_FRENCH}

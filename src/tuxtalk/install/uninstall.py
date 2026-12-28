@@ -190,7 +190,7 @@ REMOVE_COMMANDS = {"deb": "sudo apt remove", "rpm": "sudo dnf remove"}
 # AppImages start with, and no package tells pacman so.
 PACMAN_REMOVE = {"system": "pacman -Rs", "aur": "pacman -R"}
 
-FEEDBACK_URL = "https://github.com/ronb1964/TuxTalk/discussions"
+FEEDBACK_URL = "https://github.com/christianreiss/TuxTalk/issues"
 
 
 @dataclass
@@ -1044,7 +1044,7 @@ def done_text(plan, delete_personal, delete_shared, result):
         parts.append(kept.format(what=what[0].upper() + what[1:],
                                  folder=GLib.markup_escape_text(tilde(plan.hub, plan.home))))
     if result.not_removed:
-        parts.append(tr('Ask in <a href="{url}">Discussions</a> and we\'ll help you remove '
+        parts.append(tr('Ask in an <a href="{url}">issue on GitHub</a> and we\'ll help you remove '
                         'the rest.').format(url=FEEDBACK_URL))
     else:
         parts.append(tr('If TuxTalk didn\'t work out for you, <a href="{url}">tell us '

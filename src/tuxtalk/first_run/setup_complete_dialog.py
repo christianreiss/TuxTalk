@@ -169,9 +169,9 @@ def _notes(vbox, extension_installed):
     # later. The link opens in the user's default browser (follow_links).
     vbox.pack_start(_note(
         '<span>' + tr('Once you\'ve tried it out, I\'d love to hear how it\'s '
-                      'working for you, good or bad. Leave a note on the '
-                      '<a href="{url}">TuxTalk Discussions page</a>.').format(
-            url="https://github.com/ronb1964/TuxTalk/discussions") + '</span>', width=55),
+                      'working for you, good or bad. Write it in an '
+                      '<a href="{url}">issue on GitHub</a>.').format(
+            url="https://github.com/christianreiss/TuxTalk/issues") + '</span>', width=55),
         False, False, 0)
     if extension_installed:
         vbox.pack_start(_note(
@@ -360,7 +360,7 @@ def show_setup_complete_dialog(appimage_installed=False, launcher_created=False,
         practice.set_margin_top(10)
         content.pack_start(practice, False, False, 0)
     content.pack_start(button_box, False, False, 0)
-    # Left to GTK, the focus went to the Discussions link in the scrolling
+    # Left to GTK, the focus went to the GitHub link in the scrolling
     # part, and on a short screen the window opened scrolled down to it with
     # "Setup Complete!" cut off, as Welcome did.
     dialog.set_focus(main_button)

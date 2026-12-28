@@ -20,6 +20,9 @@ original and how to go back to it.
   original's repository. Check for Updates still installs one with your
   password. The .rpm isn't signed, since the key is the original's.
 
+- Report a Problem and every feedback link go to this fork's issues on
+  GitHub, not to the original's Discussions.
+
 ## [0.30.0] - 2026-12-23
 
 - A quiet voice, from a microphone too far away or turned far down, is less

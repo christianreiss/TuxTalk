@@ -9,7 +9,7 @@ SITE = "https://tuxtalk.app/"
 def test_software_centers_show_the_website_and_the_code():
     appdata = (ROOT / "io.github.ronb1964.TuxTalk.appdata.xml").read_text()
     assert f'<url type="homepage">{SITE}</url>' in appdata
-    assert '<url type="vcs-browser">https://github.com/ronb1964/TuxTalk</url>' in appdata
+    assert '<url type="vcs-browser">https://github.com/christianreiss/TuxTalk</url>' in appdata
 
 
 def test_deb_and_rpm_name_the_website():
@@ -23,4 +23,4 @@ def test_about_window_links_the_website_before_github(about_window):
     links = [(w.get_uri(), w.get_label()) for w in widgets(about_window)
              if isinstance(w, Gtk.LinkButton)]
     assert links[:2] == [(SITE, "Website"),
-                         ("https://github.com/ronb1964/TuxTalk", "GitHub Repository")]
+                         ("https://github.com/christianreiss/TuxTalk", "GitHub Repository")]

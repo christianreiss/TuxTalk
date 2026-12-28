@@ -70,7 +70,7 @@ fpm -s dir -t rpm \
     -n tuxtalk \
     -v "$VERSION" \
     --architecture x86_64 \
-    --maintainer "Ron Brand <ronb1964@gmail.com>" \
+    --maintainer "christianreiss <https://github.com/christianreiss/TuxTalk/issues>" \
     --url "https://tuxtalk.app/" \
     --description "TuxTalk (formerly TalkType) — voice dictation for Linux.
 Hold a hotkey, speak, and your words are typed into any application. Runs fully

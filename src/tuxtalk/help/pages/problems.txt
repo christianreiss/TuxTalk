@@ -223,7 +223,6 @@ the Flatpak or where TuxTalk types through wtype, which look at the window once 
     what helps find it: your system, your settings, and the end of TuxTalk's log
     and of its hotkey helper's.
     You see all of it first, then copy it, save it, or open a GitHub issue with it.
-  • <b>Report bugs:</b> <a href="{ISSUES_URL}">TuxTalk issues on GitHub</a>
-  • <b>Questions, ideas, or just how it's working for you:</b>
-    <a href="{FEEDBACK_URL}">TuxTalk Discussions</a>
+  • <b>Bugs, questions, ideas, or just how it's working for you:</b>
+    <a href="{ISSUES_URL}">this build's issues on GitHub</a>
   • <b>Log file:</b> {log_path}

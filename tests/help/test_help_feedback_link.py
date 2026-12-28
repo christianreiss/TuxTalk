@@ -24,10 +24,10 @@ def dialog(monkeypatch):
     shown[0].destroy()
 
 
-def test_help_has_a_feedback_link_to_discussions(dialog):
+def test_help_has_a_feedback_link_to_this_forks_issues(dialog):
     links = [w for w in widgets(dialog) if isinstance(w, Gtk.LinkButton)]
     assert [l.get_uri() for l in links] == [help_dialog.FEEDBACK_URL]
-    assert help_dialog.FEEDBACK_URL == "https://github.com/ronb1964/TuxTalk/discussions"
+    assert help_dialog.FEEDBACK_URL == "https://github.com/christianreiss/TuxTalk/issues"
 
 
 def test_the_link_is_outside_the_sections_so_every_section_shows_it(dialog):
@@ -38,7 +38,7 @@ def test_the_link_is_outside_the_sections_so_every_section_shows_it(dialog):
 
 def test_troubleshooting_links_are_links(dialog):
     markup = " ".join(w.get_label() or "" for w in widgets(dialog) if isinstance(w, Gtk.Label))
-    assert '<a href="https://github.com/ronb1964/TuxTalk/issues"' in markup
+    assert '<a href="https://github.com/christianreiss/TuxTalk/issues"' in markup
     assert f'<a href="{help_dialog.FEEDBACK_URL}"' in markup
 
 

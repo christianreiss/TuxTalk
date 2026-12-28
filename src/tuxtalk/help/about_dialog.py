@@ -165,7 +165,7 @@ def _links(content):
     links_box.set_halign(Gtk.Align.CENTER)
     links_box.set_margin_top(10)
     for uri, label in (("https://tuxtalk.app/", tr("Website")),
-                       ("https://github.com/ronb1964/TuxTalk", tr("GitHub Repository")),
+                       ("https://github.com/christianreiss/TuxTalk", tr("GitHub Repository")),
                        (update_checker.get_releases_url(), tr("View Full Changelog"))):
         link = Gtk.LinkButton.new_with_label(uri, label)
         follow_links(link)

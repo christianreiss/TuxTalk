@@ -1,8 +1,2 @@
-blank_issues_enabled: false
-contact_links:
-  - name: Request a feature
-    url: https://github.com/ronb1964/TuxTalk/discussions/new?category=feature-requests
-    about: Ask for something TuxTalk doesn't do yet, or upvote someone else's request
-  - name: Questions & Discussion
-    url: https://github.com/ronb1964/TuxTalk/discussions
-    about: Ask questions or talk about TuxTalk
+# Ideas and questions are issues here too: this fork has no Discussions.
+blank_issues_enabled: true

@@ -163,7 +163,7 @@ def test_the_bug_form_opens_with_what_tuxtalk_knows(monkeypatch):
     monkeypatch.setenv("XDG_SESSION_TYPE", "wayland")
     url = problem_report_window.issue_url()
     fields = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(url).query))
-    assert url.startswith("https://github.com/ronb1964/TuxTalk/issues/new?")
+    assert url.startswith("https://github.com/christianreiss/TuxTalk/issues/new?")
     assert fields["template"] == "bug_report.yml"
     assert (fields["desktop"], fields["display"], fields["distro"]) == (
         "KDE Plasma", "Wayland", "Nobara Linux 44")

@@ -2748,8 +2748,8 @@ msgid "Search Help"
 msgstr "Поиск по справке"
 
 #: help/dialog.py
-msgid "Questions or feedback? Leave a note on TuxTalk Discussions"
-msgstr "Вопросы или отзывы? Оставьте сообщение в Discussions TuxTalk"
+msgid "Questions or feedback? Open an issue on GitHub"
+msgstr "Вопросы или отзывы? Откройте issue на GitHub"
 
 #: help/dialog.py
 msgid "TuxTalk Help"
@@ -5448,8 +5448,8 @@ msgid "Send feedback"
 msgstr "Отправить отзыв"
 
 #: prefs/labs.py
-msgid "Tell us how the Labs features work for you (TuxTalk Discussions on GitHub)"
-msgstr "Расскажите, как у вас работают функции Labs (TuxTalk Discussions на GitHub, по-английски)"
+msgid "Tell us how the Labs features work for you (an issue on GitHub)"
+msgstr "Расскажите, как у вас работают функции Labs (issue на GitHub, по-английски)"
 
 #: prefs/language.py
 msgid ""
@@ -8988,8 +8988,8 @@ msgstr "2. Говорите"
 
 #: first_run/setup_complete_dialog.py
 #, python-brace-format
-msgid "Once you've tried it out, I'd love to hear how it's working for you, good or bad. Leave a note on the <a href=\"{url}\">TuxTalk Discussions page</a>."
-msgstr "Когда попробуете, мне очень интересно узнать, как он у вас работает, хорошо или плохо. Оставьте заметку на <a href=\"{url}\">странице Discussions TuxTalk</a> (по-английски)."
+msgid "Once you've tried it out, I'd love to hear how it's working for you, good or bad. Write it in an <a href=\"{url}\">issue on GitHub</a>."
+msgstr "Когда попробуете, мне очень интересно узнать, как он у вас работает, хорошо или плохо. Напишите об этом в <a href=\"{url}\">issue на GitHub</a> (по-английски)."
 
 #: first_run/setup_complete_dialog.py
 msgid "<b>Log out and back in</b> to start the GNOME extension (TuxTalk in the top bar)."
@@ -9986,8 +9986,8 @@ msgstr "{what} из общей папки загрузок сохранена в
 
 #: install/uninstall.py
 #, python-brace-format
-msgid "Ask in <a href=\"{url}\">Discussions</a> and we'll help you remove the rest."
-msgstr "Спросите в <a href=\"{url}\">Discussions</a> (по-английски), и мы поможем удалить остальное."
+msgid "Ask in an <a href=\"{url}\">issue on GitHub</a> and we'll help you remove the rest."
+msgstr "Спросите в <a href=\"{url}\">issue на GitHub</a> (по-английски), и мы поможем удалить остальное."
 
 #: install/uninstall.py
 #, python-brace-format
@@ -10525,17 +10525,17 @@ msgid "Hold your dictation key, say the command, let go. Voice commands are in G
 msgstr "Удерживайте клавишу диктовки, скажите команду, отпустите. Голосовые команды — на немецком и английском: в каждой строке сначала немецкие слова, а английские после них работают точно так же. Несколько строк только на английском, и это указано."
 
 #: help/voice_commands_dialog.py
-msgid "Hold your dictation key, say the command, let go. Voice commands are in Spanish and English: rows with Spanish words show them first, and the English ones work just the same. Spanish is a first try, written without a Spanish speaker yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub."
-msgstr "Удерживайте клавишу диктовки, скажите команду, отпустите. Голосовые команды — на испанском и английском: строки с испанскими словами показывают их первыми, а английские работают точно так же. Испанский — первая проба, пока написанная без носителя языка; в нём есть большинство знаков препинания, переводы строки, Enter и Tab, остальное пока только на английском. Если слово звучит неправильно, напишите об этом в Discussion #60 на GitHub TuxTalk."
+msgid "Hold your dictation key, say the command, let go. Voice commands are in Spanish and English: rows with Spanish words show them first, and the English ones work just the same. Spanish is a first try, written without a Spanish speaker yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in an issue on this build's GitHub."
+msgstr "Удерживайте клавишу диктовки, скажите команду, отпустите. Голосовые команды — на испанском и английском: строки с испанскими словами показывают их первыми, а английские работают точно так же. Испанский — первая проба, пока написанная без носителя языка; в нём есть большинство знаков препинания, переводы строки, Enter и Tab, остальное пока только на английском. Если слово звучит неправильно, напишите об этом в issue на GitHub этой сборки."
 
 #: help/voice_commands_dialog.py
-msgid "Hold your dictation key, say the command, let go. Voice commands are in French and English: rows with French words show them first, and the English ones work just the same. French is a first try, from a French speaker's list, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #75 on TuxTalk's GitHub."
-msgstr "Удерживайте клавишу диктовки, скажите команду, отпустите. Голосовые команды — на французском и английском: строки с французскими словами показывают их первыми, а английские работают точно так же. Французский — первая проба, по списку носителя языка; в нём есть большинство знаков препинания, переводы строки, Enter и Tab, остальное пока только на английском. Если слово звучит неправильно, напишите об этом в Discussion #75 на GitHub TuxTalk."
+msgid "Hold your dictation key, say the command, let go. Voice commands are in French and English: rows with French words show them first, and the English ones work just the same. French is a first try, from a French speaker's list, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in an issue on this build's GitHub."
+msgstr "Удерживайте клавишу диктовки, скажите команду, отпустите. Голосовые команды — на французском и английском: строки с французскими словами показывают их первыми, а английские работают точно так же. Французский — первая проба, по списку носителя языка; в нём есть большинство знаков препинания, переводы строки, Enter и Tab, остальное пока только на английском. Если слово звучит неправильно, напишите об этом в issue на GitHub этой сборки."
 
 #: help/voice_commands_dialog.py
 #, python-brace-format
-msgid "Hold your dictation key, say the command, let go. Voice commands are in {language} and English: rows with words in {language} show them first, and the English ones work just the same. {language} is a first try, written without a speaker of it yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussions on TuxTalk's GitHub."
-msgstr "Удерживайте клавишу диктовки, скажите команду, отпустите. Голосовые команды — на английском и на выбранном языке ({language}): строки со словами на этом языке ({language}) показывают их первыми, а английские работают точно так же. {language} — первая проба, пока написанная без носителя языка; в ней есть большинство знаков препинания, переводы строки, Enter и Tab, остальное пока только на английском. Если слово звучит неправильно, напишите об этом в Discussions на GitHub TuxTalk."
+msgid "Hold your dictation key, say the command, let go. Voice commands are in {language} and English: rows with words in {language} show them first, and the English ones work just the same. {language} is a first try, written without a speaker of it yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in an issue on this build's GitHub."
+msgstr "Удерживайте клавишу диктовки, скажите команду, отпустите. Голосовые команды — на английском и на выбранном языке ({language}): строки со словами на этом языке ({language}) показывают их первыми, а английские работают точно так же. {language} — первая проба, пока написанная без носителя языка; в ней есть большинство знаков препинания, переводы строки, Enter и Tab, остальное пока только на английском. Если слово звучит неправильно, напишите об этом в issue на GitHub этой сборки."
 
 #: help/voice_commands_dialog.py
 msgid "<b>Snippets</b>: say a short phrase, get the full text. Add your own in <b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it exactly as written."

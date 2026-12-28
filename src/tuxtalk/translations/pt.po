@@ -2742,8 +2742,8 @@ msgid "Search Help"
 msgstr "Pesquisar na ajuda"
 
 #: help/dialog.py
-msgid "Questions or feedback? Leave a note on TuxTalk Discussions"
-msgstr "Dúvidas ou comentários? Deixe um recado nas Discussions do TuxTalk"
+msgid "Questions or feedback? Open an issue on GitHub"
+msgstr "Dúvidas ou comentários? Abra uma issue no GitHub"
 
 #: help/dialog.py
 msgid "TuxTalk Help"
@@ -5438,8 +5438,8 @@ msgid "Send feedback"
 msgstr "Enviar comentário"
 
 #: prefs/labs.py
-msgid "Tell us how the Labs features work for you (TuxTalk Discussions on GitHub)"
-msgstr "Conte como os recursos do Labs funcionam para você (TuxTalk Discussions no GitHub, em inglês)"
+msgid "Tell us how the Labs features work for you (an issue on GitHub)"
+msgstr "Conte como os recursos do Labs funcionam para você (uma issue no GitHub, em inglês)"
 
 #: prefs/language.py
 msgid ""
@@ -8971,8 +8971,8 @@ msgstr "2. Fale"
 
 #: first_run/setup_complete_dialog.py
 #, python-brace-format
-msgid "Once you've tried it out, I'd love to hear how it's working for you, good or bad. Leave a note on the <a href=\"{url}\">TuxTalk Discussions page</a>."
-msgstr "Depois de experimentar, eu adoraria saber como está funcionando para você, bem ou mal. Deixe um recado na <a href=\"{url}\">página Discussions do TuxTalk</a> (em inglês)."
+msgid "Once you've tried it out, I'd love to hear how it's working for you, good or bad. Write it in an <a href=\"{url}\">issue on GitHub</a>."
+msgstr "Depois de experimentar, eu adoraria saber como está funcionando para você, bem ou mal. Escreva em uma <a href=\"{url}\">issue no GitHub</a> (em inglês)."
 
 #: first_run/setup_complete_dialog.py
 msgid "<b>Log out and back in</b> to start the GNOME extension (TuxTalk in the top bar)."
@@ -9967,8 +9967,8 @@ msgstr "{what} na pasta de downloads compartilhada fica guardado em <tt>{folder}
 
 #: install/uninstall.py
 #, python-brace-format
-msgid "Ask in <a href=\"{url}\">Discussions</a> and we'll help you remove the rest."
-msgstr "Pergunte nas <a href=\"{url}\">Discussions</a> (em inglês) e vamos ajudar você a remover o resto."
+msgid "Ask in an <a href=\"{url}\">issue on GitHub</a> and we'll help you remove the rest."
+msgstr "Pergunte em uma <a href=\"{url}\">issue no GitHub</a> (em inglês) e vamos ajudar você a remover o resto."
 
 #: install/uninstall.py
 #, python-brace-format
@@ -10503,17 +10503,17 @@ msgid "Hold your dictation key, say the command, let go. Voice commands are in G
 msgstr "Segure sua tecla de ditado, diga o comando, solte. Os comandos de voz estão em alemão e inglês: cada linha mostra primeiro as palavras em alemão, e as em inglês depois delas funcionam igual. Algumas linhas são só em inglês, e dizem isso."
 
 #: help/voice_commands_dialog.py
-msgid "Hold your dictation key, say the command, let go. Voice commands are in Spanish and English: rows with Spanish words show them first, and the English ones work just the same. Spanish is a first try, written without a Spanish speaker yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #60 on TuxTalk's GitHub."
-msgstr "Segure sua tecla de ditado, diga o comando, solte. Os comandos de voz estão em espanhol e inglês: as linhas com palavras em espanhol as mostram primeiro, e as em inglês funcionam igual. O espanhol é uma primeira tentativa, escrita ainda sem um falante de espanhol, e tem a maior parte da pontuação, quebras de linha, Enter e Tab; o resto por enquanto é só em inglês. Se uma palavra soar errada, diga na Discussion #60 no GitHub do TuxTalk."
+msgid "Hold your dictation key, say the command, let go. Voice commands are in Spanish and English: rows with Spanish words show them first, and the English ones work just the same. Spanish is a first try, written without a Spanish speaker yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in an issue on this build's GitHub."
+msgstr "Segure sua tecla de ditado, diga o comando, solte. Os comandos de voz estão em espanhol e inglês: as linhas com palavras em espanhol as mostram primeiro, e as em inglês funcionam igual. O espanhol é uma primeira tentativa, escrita ainda sem um falante de espanhol, e tem a maior parte da pontuação, quebras de linha, Enter e Tab; o resto por enquanto é só em inglês. Se uma palavra soar errada, diga em uma issue no GitHub desta versão."
 
 #: help/voice_commands_dialog.py
-msgid "Hold your dictation key, say the command, let go. Voice commands are in French and English: rows with French words show them first, and the English ones work just the same. French is a first try, from a French speaker's list, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussion #75 on TuxTalk's GitHub."
-msgstr "Segure sua tecla de ditado, diga o comando, solte. Os comandos de voz estão em francês e inglês: as linhas com palavras em francês as mostram primeiro, e as em inglês funcionam igual. O francês é uma primeira tentativa, a partir da lista de um falante de francês, e tem a maior parte da pontuação, quebras de linha, Enter e Tab; o resto por enquanto é só em inglês. Se uma palavra soar errada, diga na Discussion #75 no GitHub do TuxTalk."
+msgid "Hold your dictation key, say the command, let go. Voice commands are in French and English: rows with French words show them first, and the English ones work just the same. French is a first try, from a French speaker's list, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in an issue on this build's GitHub."
+msgstr "Segure sua tecla de ditado, diga o comando, solte. Os comandos de voz estão em francês e inglês: as linhas com palavras em francês as mostram primeiro, e as em inglês funcionam igual. O francês é uma primeira tentativa, a partir da lista de um falante de francês, e tem a maior parte da pontuação, quebras de linha, Enter e Tab; o resto por enquanto é só em inglês. Se uma palavra soar errada, diga em uma issue no GitHub desta versão."
 
 #: help/voice_commands_dialog.py
 #, python-brace-format
-msgid "Hold your dictation key, say the command, let go. Voice commands are in {language} and English: rows with words in {language} show them first, and the English ones work just the same. {language} is a first try, written without a speaker of it yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in Discussions on TuxTalk's GitHub."
-msgstr "Segure sua tecla de ditado, diga o comando, solte. Os comandos de voz estão em inglês e no idioma escolhido ({language}): as linhas com palavras nesse idioma ({language}) as mostram primeiro, e as em inglês funcionam igual. {language}: é uma primeira tentativa, escrita ainda sem um falante nativo, e tem a maior parte da pontuação, quebras de linha, Enter e Tab; o resto por enquanto é só em inglês. Se uma palavra soar errada, diga nas Discussions no GitHub do TuxTalk."
+msgid "Hold your dictation key, say the command, let go. Voice commands are in {language} and English: rows with words in {language} show them first, and the English ones work just the same. {language} is a first try, written without a speaker of it yet, and has most punctuation, line breaks, Enter and Tab; the rest are English only for now. If a word sounds wrong, say so in an issue on this build's GitHub."
+msgstr "Segure sua tecla de ditado, diga o comando, solte. Os comandos de voz estão em inglês e no idioma escolhido ({language}): as linhas com palavras nesse idioma ({language}) as mostram primeiro, e as em inglês funcionam igual. {language}: é uma primeira tentativa, escrita ainda sem um falante nativo, e tem a maior parte da pontuação, quebras de linha, Enter e Tab; o resto por enquanto é só em inglês. Se uma palavra soar errada, diga em uma issue no GitHub desta versão."
 
 #: help/voice_commands_dialog.py
 msgid "<b>Snippets</b>: say a short phrase, get the full text. Add your own in <b>Preferences → Words</b>; wrap the text in <b>\"quotes\"</b> to type it exactly as written."

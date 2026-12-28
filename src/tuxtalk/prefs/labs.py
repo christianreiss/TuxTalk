@@ -192,6 +192,6 @@ class LabsTab(Tab):
         labs_feedback = Gtk.LinkButton.new_with_label(help_dialog.FEEDBACK_URL, tr("Send feedback"))
         follow_links(labs_feedback)
         labs_feedback.set_tooltip_text(tr("Tell us how the Labs features work for you "
-                                          "(TuxTalk Discussions on GitHub)"))
+                                          "(an issue on GitHub)"))
         labs_links.pack_start(labs_feedback, False, False, 0)
         page.pack_start(labs_links, False, False, 0)
