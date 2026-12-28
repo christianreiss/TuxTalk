@@ -3,7 +3,7 @@
 All notable changes to TuxTalk are documented here. It was called TalkType
 before 0.15.0, so older entries use that name.
 
-## [0.30.0+chris.1] - not released
+## [0.30.0+chris.1] - 2026-12-28
 
 This is a build of a fork of TuxTalk. FORK.md says what differs from the
 original and how to go back to it.
