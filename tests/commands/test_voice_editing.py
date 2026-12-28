@@ -158,8 +158,9 @@ def test_off_by_default():
     assert config.Settings().voice_editing is False
 
 
-def test_voice_editing_alone_starts_the_engine_but_not_self_corrections(no_engine):
+def test_voice_editing_alone_starts_the_engine_but_not_self_corrections(no_engine, ai_settled):
     live.apply(config.Settings(voice_editing=True))
+    ai_settled()
     assert FakeEngine.started == 1
     assert live.voice_editing is True and live.ai_corrections is False
 

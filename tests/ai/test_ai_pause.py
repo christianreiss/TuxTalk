@@ -16,7 +16,7 @@ from tuxtalk.service import dictation_text, dictation_worker, live_settings as l
 from tuxtalk.service import tick as service_tick
 
 LLAMA_SERVER = """#!{python}
-import http.server, json, sys
+import http.server, json, os, signal, sys, time
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
@@ -34,6 +34,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+def end(*_signal):
+    time.sleep(float(os.environ.get("ENDS_AFTER_S", 0)))
+    os._exit(0)
+
+signal.signal(signal.SIGTERM, end)
 port = int(sys.argv[sys.argv.index("--port") + 1])
 http.server.HTTPServer(("127.0.0.1", port), Handler).serve_forever()
 """
@@ -74,7 +79,10 @@ def service(tmp_path, monkeypatch):
 
 
 def _engine_process():
-    return live.ai_engine.server._proc
+    """The engine's process, once its turn to start has come."""
+    server = live.ai_engine.server
+    assert _until(lambda: server._proc is not None)
+    return server._proc
 
 
 def test_pausing_ends_the_engine_and_resuming_starts_it_again(service):
@@ -95,6 +103,38 @@ def test_pausing_ends_the_engine_and_resuming_starts_it_again(service):
     assert not live.ai_paused
     assert _until(live.ai_engine.is_ready)
     assert _engine_process().pid != process.pid
+
+
+def test_a_quick_resume_starts_the_ai_only_once_the_old_one_is_gone(service, monkeypatch):
+    """llama-server puts on the graphics card what fits as it starts: beside
+    the old one, still holding its 3 GB, that can be none of it."""
+    monkeypatch.setenv("ENDS_AFTER_S", "1")
+    cfg = Settings(ai_corrections=True)
+    live.apply(cfg)
+    assert _until(live.ai_engine.is_ready)
+    old = _engine_process()
+    for _pause_and_resume in range(2):
+        ai_pause.toggle(cfg)
+        _tick()
+    new = _engine_process()
+    assert old.poll() is not None and new.pid != old.pid
+    assert _until(live.ai_engine.is_ready)
+
+
+def test_paused_again_before_it_started_the_ai_never_starts(service, monkeypatch, ai_settled):
+    monkeypatch.setenv("ENDS_AFTER_S", "1")
+    cfg = Settings(ai_corrections=True)
+    live.apply(cfg)
+    assert _until(live.ai_engine.is_ready)
+    ai_pause.toggle(cfg)
+    _tick()
+    ai_pause.toggle(cfg)
+    _tick()
+    resumed = live.ai_engine
+    ai_pause.toggle(cfg)
+    _tick()
+    ai_settled()
+    assert live.ai_engine is None and resumed.server._proc is None
 
 
 def test_a_dictation_under_way_keeps_the_ai_until_its_typed(service, monkeypatch):
