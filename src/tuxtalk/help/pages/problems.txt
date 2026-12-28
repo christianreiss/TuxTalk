@@ -115,9 +115,10 @@ a ~ or something like ^[[19~ before the words:
 
 ### Free graphics memory for a game
 The AI behind self-corrections and voice editing holds about {AI_MEMORY_TEXT} of memory
-while it's on, most of it on your graphics card (VRAM) if you have one. Before a game, or
-other work that needs the card, choose <b>Pause the AI</b> in the TuxTalk menu: that memory
-is free a few seconds later. <b>Resume the AI</b>, in the same place, brings it back.
+while in use and for 5 minutes after, most of it on your graphics card (VRAM) if you have
+one. Before a game, or other work that needs the card, choose <b>Pause the AI</b> in the
+TuxTalk menu: that memory is free a few seconds later. <b>Resume the AI</b>, in the same
+place, brings it back.
   • Dictation goes on. A self-correction is typed the way you said it, and an edit by
     voice or a tone word that needs the AI says that it's paused.
   • The AI stays paused until you resume it or log out, even when TuxTalk restarts. Your

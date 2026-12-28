@@ -45,6 +45,7 @@ from tuxtalk.text import (
     spoken_quotes,
     word_cases,
 )
+from tuxtalk.ai import server as ai_server
 from tuxtalk.pointer import mouse_grid
 from tuxtalk.service import live_settings as live
 from tuxtalk.ui import notify as notify_module
@@ -140,7 +141,8 @@ def transcribe_and_inject(frames, rec_sr, beeps_on, smart_quotes, notify_on,
     unheard = None      # the audio while the engine has it: kept if it fails there
     # Words said into a password field stay out of the log, transcripts
     # logged or not: the engine's raw text is logged before that is known.
-    with words_hidden_if(message.password_known):
+    with words_hidden_if(message.password_known), \
+            ai_server.giving_up_when(lambda: message.cancelled):
         try:
             # Once before the engine hears it, once after: a phrase can be
             # queued or transcribed when Esc cancels its recording.
@@ -1055,8 +1057,9 @@ def stop_recording(
             # A voice edit is never one of the mouse grid's words, so it
             # closes the grid as every other dictation does (_ran_as_command).
             mouse_grid.close("a voice edit")
-            voice_edit.transcribe_and_edit(frames, rec_sr, beeps_on, language,
-                                           injection_mode, message, where)
+            with ai_server.giving_up_when(lambda: message.cancelled):
+                voice_edit.transcribe_and_edit(frames, rec_sr, beeps_on, language,
+                                               injection_mode, message, where)
         _finish(message, edit)
         return
     # Type at pause: the rest is the recording's last phrase, typed after

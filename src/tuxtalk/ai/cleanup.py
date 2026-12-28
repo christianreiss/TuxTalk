@@ -178,6 +178,11 @@ def opens_with_correction(before: str, sentence: str) -> bool:
 # --- The engine, asked for both features ------------------------------------
 
 _WARM_UP = "Order two boxes, no wait, three boxes."
+# How long a request waits for a model the server let go (ai_server): the
+# words of a dictation not typed yet look lost after about 10 s, while
+# someone who asked for an edit is watching it, and Esc ends either wait.
+LOAD_WAIT_S = 10
+EDIT_LOAD_WAIT_S = 60
 # Answers that mean the model had nothing to give.
 _NOT_AN_ANSWER = {"", "none", "null", "n/a", "nothing", "empty"}
 
@@ -211,8 +216,8 @@ def warm_up_messages():
 class CorrectionEngine:
     """The local AI, asked to fix self-corrections and to rewrite selected
     text (voice editing). One server answers both: *server*, which has
-    ask(messages, max_tokens, timeout, what), is_ready(), starting(), start()
-    and stop() (ai_server.AIServer, made with warm_up_messages)."""
+    ask(messages, max_tokens, timeout, what, load_wait), wake(), is_ready(),
+    starting(), start() and stop() (ai_server.AIServer, made with warm_up_messages)."""
 
     def __init__(self, server):
         self.server = server
@@ -231,22 +236,28 @@ class CorrectionEngine:
     def starting(self) -> bool:
         return self.server.starting()
 
+    def wake(self) -> None:
+        """Load a resting model ahead of a request that is sure to come."""
+        self.server.wake()
+
     def correct(self, sentence: str, timeout: float = 6.0):
         """The model's cleaned version of *sentence*, or None on any problem."""
         return self.server.ask(_correction_messages(sentence), 200, timeout,
-                               what="AI cleanup")
+                               what="AI cleanup", load_wait=LOAD_WAIT_S)
 
-    def edit(self, text: str, instruction: str, *, keep_lines: bool):
+    def edit(self, text: str, instruction: str, *, keep_lines: bool,
+             load_wait: float = EDIT_LOAD_WAIT_S):
         """*text* rewritten as *instruction* says (voice editing), or None on
         any problem or before the engine is ready. With *keep_lines*, for an
         edit that shouldn't change the lines (voice_edit_rules.keeps_lines),
         an answer that merged, split or dropped lines is redone one line at a
         time, each answer on one line (a single line's is joined at once):
         a tone's rewrite with a line break nobody said would be Enter in a
-        terminal or a chat box."""
+        terminal or a chat box. *load_wait*: how long to wait for a resting
+        model."""
         if not self.is_ready():
             return None
-        result = self._edit_once(text, instruction)
+        result = self._edit_once(text, instruction, load_wait)
         if not (keep_lines and result is not None and _line_count(result)
                 and _line_count(result) != _line_count(text)):
             return result
@@ -254,9 +265,9 @@ class CorrectionEngine:
             logger.info("Voice edit: the AI split the line; joined")
             return _on_one_line(result)
         logger.info("Voice edit: the AI changed the lines; editing line by line")
-        return self._edit_by_line(text, instruction)
+        return self._edit_by_line(text, instruction, load_wait)
 
-    def _edit_by_line(self, text: str, instruction: str):
+    def _edit_by_line(self, text: str, instruction: str, load_wait: float):
         """Each line edited on its own; blank lines and indentation kept. None
         if any line fails: half an edit must never replace the selection."""
         out = []
@@ -265,13 +276,13 @@ class CorrectionEngine:
             if not body:
                 out.append(line)
                 continue
-            edited = self._edit_once(body, instruction)
+            edited = self._edit_once(body, instruction, load_wait)
             if edited is None:
                 return None
             out.append(line[:len(line) - len(line.lstrip())] + _on_one_line(edited))
         return "\n".join(out)
 
-    def _edit_once(self, text: str, instruction: str):
+    def _edit_once(self, text: str, instruction: str, load_wait: float):
         """One voice edit: *text* rewritten by *instruction*, or None when the
         AI didn't answer or answered with nothing to use."""
         messages = [{"role": "system", "content": EDIT_SYSTEM}]
@@ -283,7 +294,7 @@ class CorrectionEngine:
         # and time for it on a processor.
         max_tokens = min(2000, len(text) // 2 + 400)
         answer = self.server.ask(messages, max_tokens, timeout=max(20.0, len(text) / 50),
-                                 what="voice edit")
+                                 what="voice edit", load_wait=load_wait)
         if answer is not None and answer.strip(" .").lower() in _NOT_AN_ANSWER:
             # The model's way of saying it has nothing ("delete this" can get
             # "None."), which must not replace the selection.

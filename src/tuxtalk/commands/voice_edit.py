@@ -446,8 +446,10 @@ def restyle(text: str, instruction: str, beeps_on: bool):
         why = ("the AI is paused" if live.ai_paused else
                "the AI is off" if ai is None else "the AI is still starting")
     else:
+        # The words wait to be typed: no longer than a correction's would.
         result = ai.edit(plain, instruction,
-                         keep_lines=voice_edit_rules.keeps_lines(instruction))
+                         keep_lines=voice_edit_rules.keeps_lines(instruction),
+                         load_wait=ai_cleanup.LOAD_WAIT_S)
         if result is not None:
             result = _as_typed(result)
         if result is None or _same_words(plain, result) or "SHIFT_ENTER" in result:

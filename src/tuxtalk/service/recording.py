@@ -372,6 +372,15 @@ def _open_on_second_try(rec, beeps_on: bool, notify_on: bool, input_device_idx,
     return True
 
 
+def _wake_models(edit_mode: bool) -> None:
+    """The speech model Power Saving let go, then, for a voice edit, the AI's.
+    In this order: the AI takes what graphics memory is left (#62). A
+    correction is only known once it's heard, so it waits for the AI then."""
+    engine.wake(fresh=True)
+    if edit_mode and live.ai_engine is not None:
+        live.ai_engine.wake()
+
+
 def start_recording(beeps_on: bool, notify_on: bool, input_device_idx,
                     from_toggle: bool = False, edit_mode: bool = False,
                     held_send: bool = False):
@@ -402,9 +411,9 @@ def start_recording(beeps_on: bool, notify_on: bool, input_device_idx,
         _not_answering(rec, beeps_on, still_stuck=True)
         return None
     _restart_requested = False
-    if engine.model is None:
-        # Power Saving let the model go: load it while the user talks.
-        threading.Thread(target=engine.wake, kwargs={"fresh": True}, daemon=True,
+    if engine.model is None or (edit_mode and live.ai_engine is not None):
+        # Load what rests while the user talks.
+        threading.Thread(target=_wake_models, args=(edit_mode,), daemon=True,
                          name="tt-wake-model").start()
     input_device_idx = microphones.follow_system_default(input_device_idx)
     try:

@@ -380,10 +380,10 @@ MODEL_OFFERS = {
               tr("TuxTalk's AI now uses a bigger model that keeps your meaning far better when it "
                  "fixes a self-correction or rewrites your text. It's a one-time download of "
                  "{size}, and the old model is deleted afterwards. It needs about {memory} of "
-                 "memory while it's on.\n\n"
+                 "memory while in use.\n\n"
                  "Until then the one you have keeps working. Later, it's in Preferences, Text.")),
     "small": (tr("A lighter AI for this computer"),
-              tr("TuxTalk's AI needs about {other_memory} of memory while it's on, a lot for this "
+              tr("TuxTalk's AI needs about {other_memory} of memory while in use, a lot for this "
                  "computer, and it can slow dictation down. A smaller model needs about {memory}, "
                  "though it makes more mistakes when it rewrites text. It's a one-time download "
                  "of {size}, and the larger model is deleted afterwards.\n\n"
