@@ -1,8 +1,4 @@
-"""The update check says what went wrong, not always "check your internet".
-
-When GitHub answered 404 (the repository was renamed on release day), Check
-for Updates told an online user to check their internet connection.
-"""
+"""The update check says what went wrong, not always "check your internet"."""
 import threading
 import urllib.error
 
@@ -23,9 +19,22 @@ def test_no_network_says_check_your_connection(monkeypatch):
 
 
 def test_a_github_error_is_not_blamed_on_the_connection(monkeypatch):
-    _fail_with(monkeypatch, urllib.error.HTTPError(uc.GITHUB_API_URL, 404, "Not Found", {}, None))
+    _fail_with(monkeypatch,
+               urllib.error.HTTPError(uc.GITHUB_API_URL, 502, "Bad Gateway", {}, None))
     error = uc.check_for_updates()["error"]
-    assert "internet connection" not in error and "404" in error
+    assert "internet connection" not in error and "502" in error
+
+
+def test_a_repository_without_a_release_yet_has_nothing_newer(monkeypatch):
+    """This fork's, until its first release: TuxTalk and the GNOME extension
+    are up to date, and the check hasn't failed."""
+    _fail_with(monkeypatch, urllib.error.HTTPError(uc.GITHUB_API_URL, 404, "Not Found", {}, None))
+    monkeypatch.setattr(uc, "get_extension_version", lambda: 36)
+    result = uc.check_for_updates()
+    assert result["success"] and result["error"] is None
+    assert not result["update_available"] and not result["extension_update"]
+    assert result["latest_version"] == result["current_version"]
+    assert result["extension_latest"] == 36
 
 
 def test_a_rate_limit_says_try_later(monkeypatch):

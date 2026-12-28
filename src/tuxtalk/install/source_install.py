@@ -24,8 +24,8 @@ from typing import Optional
 from tuxtalk.home_paths import shell_path
 
 VENV_NAME = "venv"
-ARCHIVE_URL = "https://github.com/ronb1964/TuxTalk/archive/refs/tags/v{version}.tar.gz"
-CONSTRAINTS_URL = ("https://raw.githubusercontent.com/ronb1964/TuxTalk/v{version}/"
+ARCHIVE_URL = "https://github.com/christianreiss/TuxTalk/archive/refs/tags/v{version}.tar.gz"
+CONSTRAINTS_URL = ("https://raw.githubusercontent.com/christianreiss/TuxTalk/v{version}/"
                    "packaging/source-install-constraints.txt")
 
 

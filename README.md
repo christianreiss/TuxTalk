@@ -195,7 +195,7 @@ helps other Arch users find it — one click if you're logged in.
 
 ### Debian / Ubuntu / Linux Mint (.deb)
 
-Download `tuxtalk_*_amd64.deb` from [Releases](https://github.com/ronb1964/TuxTalk/releases):
+Download `tuxtalk_*_amd64.deb` from [Releases](https://github.com/christianreiss/TuxTalk/releases):
 
 ```bash
 sudo apt install ./tuxtalk_*_amd64.deb
@@ -227,7 +227,7 @@ sudo systemctl disable --now tuxtalk-update.timer
 
 ### Fedora / RHEL / openSUSE (.rpm)
 
-Or download `tuxtalk-*.x86_64.rpm` from [Releases](https://github.com/ronb1964/TuxTalk/releases):
+Or download `tuxtalk-*.x86_64.rpm` from [Releases](https://github.com/christianreiss/TuxTalk/releases):
 
 ```bash
 sudo dnf install ./tuxtalk-*.x86_64.rpm
@@ -257,7 +257,7 @@ so it can't update or uninstall itself there.
 
 ### AppImage (All Distros)
 
-Download the latest AppImage from [Releases](https://github.com/ronb1964/TuxTalk/releases):
+Download the latest AppImage from [Releases](https://github.com/christianreiss/TuxTalk/releases):
 
 ```bash
 chmod +x TuxTalk-v*.AppImage
@@ -309,7 +309,7 @@ For a distro without a TuxTalk package, or if you'd just rather. You need Python
 3. Install this release into it. The constraints file pins the libraries to the versions I tested. Two aren't pinned, evdev and typing-extensions. Those are left to your distro, so evdev is whichever evdev package you installed in step 1. Everything pinned has a ready-made wheel, so nothing gets compiled.
 
    ```bash
-   ~/.local/share/TuxTalk/venv/bin/python -m pip install -c https://raw.githubusercontent.com/ronb1964/TuxTalk/v0.30.0+chris.1/packaging/source-install-constraints.txt https://github.com/ronb1964/TuxTalk/archive/refs/tags/v0.30.0+chris.1.tar.gz
+   ~/.local/share/TuxTalk/venv/bin/python -m pip install -c https://raw.githubusercontent.com/christianreiss/TuxTalk/v0.30.0+chris.1/packaging/source-install-constraints.txt https://github.com/christianreiss/TuxTalk/archive/refs/tags/v0.30.0+chris.1.tar.gz
    ```
 
 4. Link the command and start it once.

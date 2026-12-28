@@ -10,7 +10,7 @@ from tuxtalk.install import update_checker as uc
 
 RELEASE = {
     "tag_name": "v0.15.0", "name": "TuxTalk 0.15.0", "body": "", "published_at": "",
-    "html_url": "https://github.com/ronb1964/TuxTalk/releases/tag/v0.15.0",
+    "html_url": "https://github.com/christianreiss/TuxTalk/releases/tag/v0.15.0",
     "assets": [
         {"name": "TuxTalk-v0.15.0-x86_64.AppImage", "browser_download_url": "A"},
         {"name": "TuxTalk-v0.15.0-x86_64.AppImage.zsync", "browser_download_url": "Z"},

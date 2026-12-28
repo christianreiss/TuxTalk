@@ -234,9 +234,9 @@ def test_a_source_install_is_shown_the_install_command_and_told_to_quit_first(mo
     assert (g["update_method"], g["can_auto_update"]) == ("manual", False)
     assert g["command"] == (
         "/home/ann/.local/share/TuxTalk/venv/bin/python -m pip install -c "
-        "https://raw.githubusercontent.com/ronb1964/TuxTalk/v0.21.0/packaging/"
+        "https://raw.githubusercontent.com/christianreiss/TuxTalk/v0.21.0/packaging/"
         "source-install-constraints.txt "
-        "https://github.com/ronb1964/TuxTalk/archive/refs/tags/v0.21.0.tar.gz")
+        "https://github.com/christianreiss/TuxTalk/archive/refs/tags/v0.21.0.tar.gz")
     assert "Quit TuxTalk, run this in a terminal, then open TuxTalk again" in g["message"]
 
 

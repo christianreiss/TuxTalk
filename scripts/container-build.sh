@@ -539,7 +539,7 @@ APPIMAGETOOL="$TOOLS_DIR/squashfs-root/AppRun"
 # appimagetool writes next to the AppImage (zsyncmake, from the zsync package).
 # AppImageHub's test warned about its absence (AppImage/appimage.github.io#4598).
 # TuxTalk's own "Check for Updates" doesn't use this; it is for outside tools.
-UPDATE_INFO="gh-releases-zsync|ronb1964|TuxTalk|latest|TuxTalk-*x86_64.AppImage.zsync"
+UPDATE_INFO="gh-releases-zsync|christianreiss|TuxTalk|latest|TuxTalk-*x86_64.AppImage.zsync"
 ZSYNC_FILE="TuxTalk-v${VERSION}-x86_64.AppImage.zsync"
 rm -f "$ZSYNC_FILE"
 

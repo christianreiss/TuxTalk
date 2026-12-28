@@ -14,9 +14,9 @@ def test_the_update_command_installs_the_new_release_into_the_running_venv():
     assert source_install.update_command(
         "0.21.0", prefix="/home/ann/.local/share/TuxTalk/venv", home="/home/ann") == (
         "~/.local/share/TuxTalk/venv/bin/python -m pip install -c "
-        "https://raw.githubusercontent.com/ronb1964/TuxTalk/v0.21.0/packaging/"
+        "https://raw.githubusercontent.com/christianreiss/TuxTalk/v0.21.0/packaging/"
         "source-install-constraints.txt "
-        "https://github.com/ronb1964/TuxTalk/archive/refs/tags/v0.21.0.tar.gz")
+        "https://github.com/christianreiss/TuxTalk/archive/refs/tags/v0.21.0.tar.gz")
 
 
 def test_a_venv_somewhere_else_is_named_as_it_is():

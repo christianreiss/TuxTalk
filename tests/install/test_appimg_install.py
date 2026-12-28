@@ -109,7 +109,7 @@ def test_check_for_updates_sends_the_update_through_appimg(home):
     assert guidance["update_method"] == "manual"
     assert "appimg" in guidance["message"]
     # No update source: appimg is given TuxTalk's releases first.
-    assert guidance["command"] == ("appimg update-source tuxtalk github:ronb1964/TuxTalk"
+    assert guidance["command"] == ("appimg update-source tuxtalk github:christianreiss/TuxTalk"
                                    " && appimg update tuxtalk")
     assert "appimg" in prefs_system.how_it_updates_text("appimage")
 

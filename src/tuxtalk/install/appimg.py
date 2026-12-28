@@ -23,7 +23,7 @@ _SLUG_SHAPE = re.compile(r"[a-z0-9][a-z0-9._-]*", re.IGNORECASE)
 # else a source set by hand ("manual" when it has none).
 _UPDATE_INFO = "X-AppImg-UpdateInfo"
 _UPDATE_SOURCE = "X-AppImg-UpdateSource"
-REPO_SOURCE = "github:ronb1964/TuxTalk"
+REPO_SOURCE = "github:christianreiss/TuxTalk"
 
 
 def _main_group(text: str) -> Dict[str, str]:

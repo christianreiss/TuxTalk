@@ -19,10 +19,13 @@ from tuxtalk.logger import setup_logger
 logger = setup_logger(__name__)
 
 # GitHub API endpoint for latest release
-GITHUB_API_URL = "https://api.github.com/repos/ronb1964/TuxTalk/releases/latest"
+GITHUB_API_URL = "https://api.github.com/repos/christianreiss/TuxTalk/releases/latest"
 
 # GitHub raw content URL for fetching extension metadata from a specific tag
-GITHUB_RAW_URL = "https://raw.githubusercontent.com/ronb1964/TuxTalk"
+GITHUB_RAW_URL = "https://raw.githubusercontent.com/christianreiss/TuxTalk"
+
+# GitHub's answer for the latest release of a repository that has none.
+NO_RELEASE = 404
 
 
 def get_current_version() -> str:
@@ -114,7 +117,7 @@ def fetch_release_by_tag(tag: str) -> Optional[dict]:
     if not tag.startswith("v"):
         tag = f"v{tag}"
 
-    url = f"https://api.github.com/repos/ronb1964/TuxTalk/releases/tags/{tag}"
+    url = f"https://api.github.com/repos/christianreiss/TuxTalk/releases/tags/{tag}"
 
     try:
         request = urllib.request.Request(
@@ -145,7 +148,7 @@ def fetch_release_by_tag(tag: str) -> Optional[dict]:
 
 def get_releases_url() -> str:
     """Get the URL to the GitHub releases page."""
-    return "https://github.com/ronb1964/TuxTalk/releases"
+    return "https://github.com/christianreiss/TuxTalk/releases"
 
 
 # Why this thread's last fetch_latest_release() failed: ("network" | "http" |
@@ -219,6 +222,8 @@ def fetch_latest_release() -> Optional[dict]:
         _fetch_error.reason = ("http", e.code)
         if e.code == 403:
             logger.warning("GitHub API rate limit exceeded. Try again later.")
+        elif e.code == NO_RELEASE:
+            logger.info("This build has no release on GitHub yet")
         else:
             logger.warning(f"GitHub API error: {e.code} {e.reason}")
         return None
@@ -253,7 +258,12 @@ def check_for_updates() -> dict:
 
     release = fetch_latest_release()
     if not release:
-        result["error"] = _fetch_failure_message()
+        if getattr(_fetch_error, "reason", None) == ("http", NO_RELEASE):
+            # Nothing newer is out, for this TuxTalk or its extension.
+            result.update(success=True, latest_version=result["current_version"],
+                          extension_latest=result["extension_current"])
+        else:
+            result["error"] = _fetch_failure_message()
         return result
 
     result["release"] = release

@@ -23,7 +23,7 @@ EXTENSION_UUID = 'talktype@ronb1964.github.io'
 # Every release since 0.15.0 also publishes it as talktype-gnome-extension.zip,
 # for TalkType installs, which look for that name.
 EXTENSION_ZIP_NAME = 'tuxtalk-gnome-extension.zip'
-_LATEST_RELEASE = 'https://github.com/ronb1964/TuxTalk/releases/latest/download'
+_LATEST_RELEASE = 'https://github.com/christianreiss/TuxTalk/releases/latest/download'
 EXTENSION_DOWNLOAD_URL = f'{_LATEST_RELEASE}/{EXTENSION_ZIP_NAME}'
 # The release publishes SHA256SUMS.txt alongside the zip. The extension
 # contains JavaScript that runs in GNOME Shell, so verifying the download

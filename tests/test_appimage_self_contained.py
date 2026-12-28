@@ -44,7 +44,7 @@ def test_portaudio_fallback_is_bundled_off_the_library_path():
 def test_update_information_is_embedded_and_its_zsync_is_released():
     """AppImageHub checks for update information (AppImage/appimage.github.io#4598)."""
     assert '-u "$UPDATE_INFO"' in BUILD
-    assert "gh-releases-zsync|ronb1964|TuxTalk|latest|TuxTalk-*x86_64.AppImage.zsync" in BUILD
+    assert "gh-releases-zsync|christianreiss|TuxTalk|latest|TuxTalk-*x86_64.AppImage.zsync" in BUILD
     release_md = (ROOT / "RELEASE.md").read_text()
     assert "TuxTalk-vX.X.X-x86_64.AppImage.zsync" in release_md, (
         "the release steps must upload the .zsync the update information points at")

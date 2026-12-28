@@ -40,7 +40,7 @@ def test_a_desktop_without_the_portal_gets_the_stop_screen(xfce_welcome, opened)
     assert xfce_welcome.hotkey_unsupported
     assert xfce_welcome.required_pulse_box in xfce_welcome._pulse_targets()
     find(xfce_welcome.dialog, Gtk.Button, "⬇  Open the Downloads Page").clicked()
-    assert opened == ["https://github.com/ronb1964/TuxTalk/releases"]
+    assert opened == ["https://github.com/christianreiss/TuxTalk/releases"]
 
 
 @pytest.fixture

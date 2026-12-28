@@ -27,7 +27,7 @@ _DESKTOP_NAMES = {
     "XFCE": "XFCE", "CINNAMON": "Cinnamon", "X-CINNAMON": "Cinnamon",
     "MATE": "MATE",
 }
-_DOWNLOADS_PAGE = "https://github.com/ronb1964/TuxTalk/releases"
+_DOWNLOADS_PAGE = "https://github.com/christianreiss/TuxTalk/releases"
 
 
 def _how_to_set(kind):

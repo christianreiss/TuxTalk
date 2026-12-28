@@ -11,6 +11,11 @@ original and how to go back to it.
 - The version is 0.30.0+chris.1, in About and to dnf: it counts as newer
   than 0.30.0 and older than 0.30.1.
 
+- Check for Updates, automatic updates of the AppImage, the GNOME extension
+  and the release notes in About read this fork's releases on GitHub, so the
+  original TuxTalk never replaces this build. Until the fork has a release,
+  the check says you're up to date.
+
 ## [0.30.0] - 2026-12-23
 
 - A quiet voice, from a microphone too far away or turned far down, is less
