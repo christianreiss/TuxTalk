@@ -366,8 +366,17 @@ FALLBACK_ACCENT = (0x4c / 255, 0xaf / 255, 0x50 / 255)
 def desktop_accent_rgb():
     """The desktop theme's accent color as (r, g, b) in 0..1: what the
     recording indicator paints in "System accent" mode, and what
-    Preferences' swatch shows for it."""
-    found, rgba = Gtk.Label().get_style_context().lookup_color("theme_selected_bg_color")
+    Preferences' swatch shows for it. The light variant's, on a dark desktop
+    too: the indicator is drawn on dark, where the dark blue that Adwaita has
+    under white text in its dark variant is hard to see."""
+    settings = Gtk.Settings.get_default()
+    if settings is None:        # no screen
+        return FALLBACK_ACCENT
+    style = Gtk.Label().get_style_context()
+    # Over the variant there is now, but under the user's own colours and KDE's.
+    light = Gtk.CssProvider.get_named(settings.get_property("gtk-theme-name"), None)
+    style.add_provider(light, Gtk.STYLE_PROVIDER_PRIORITY_SETTINGS + 1)
+    found, rgba = style.lookup_color("theme_selected_bg_color")
     return (rgba.red, rgba.green, rgba.blue) if found else FALLBACK_ACCENT
 
 

@@ -240,6 +240,18 @@ def test_a_theme_that_names_no_colours_keeps_its_own_look(theme_without_names):
     window.destroy()
 
 
+def test_the_indicators_system_accent_is_as_bright_on_a_dark_desktop(dark_or_light):
+    """Adwaita's dark variant has a dark blue, for white words on it, which
+    was hard to see on the dark the indicator is drawn on."""
+    dark_or_light("Adwaita")
+    accent = ui_style.desktop_accent_rgb()
+    dark_or_light("Adwaita Dark")
+    assert named("theme_selected_bg_color").to_string() != Gdk.RGBA(*accent, 1).to_string()
+    assert ui_style.desktop_accent_rgb() == accent
+    with theme("@define-color theme_selected_bg_color #ff0000;", KDE_COLORS):
+        assert ui_style.desktop_accent_rgb() == (1, 0, 0)
+
+
 def test_the_download_windows_button_text_and_state_can_be_read(dark_or_light):
     from tuxtalk.ui.download_progress_dialog import DownloadTask, UnifiedDownloadDialog
     dark_or_light("Adwaita Dark")
