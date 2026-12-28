@@ -4226,6 +4226,10 @@ msgid "The AI download did not finish"
 msgstr "O download da IA não terminou"
 
 #: prefs/ai.py
+msgid "The AI is paused. To use it again, choose Resume the AI in the TuxTalk menu."
+msgstr "A IA está pausada. Para usá-la de novo, escolha Retomar a IA no menu do TuxTalk."
+
+#: prefs/ai.py
 msgid "Check your internet connection and try turning the option on again."
 msgstr "Confira sua conexão com a internet e tente ligar a opção de novo."
 

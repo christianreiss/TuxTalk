@@ -4235,6 +4235,10 @@ msgid "The AI download did not finish"
 msgstr "Загрузка ИИ не завершилась"
 
 #: prefs/ai.py
+msgid "The AI is paused. To use it again, choose Resume the AI in the TuxTalk menu."
+msgstr "ИИ приостановлен. Чтобы снова им пользоваться, выберите «Возобновить ИИ» в меню TuxTalk."
+
+#: prefs/ai.py
 msgid "Check your internet connection and try turning the option on again."
 msgstr "Проверьте подключение к интернету и попробуйте включить параметр снова."
 

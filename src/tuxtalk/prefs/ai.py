@@ -1,16 +1,23 @@
 """The tickboxes that turn on Preferences' features running on the local AI:
 self-corrections (Text tab) and voice editing (Labs). One download serves
 both, so the first box ticked downloads the AI, after asking, and a box is
-ticked only while its files are here."""
+ticked only while its files are here. While the AI is paused from TuxTalk's
+menu (ai/pause.py), a line under each ticked box says so."""
 import gi
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk
+from gi.repository import Gio, GLib, Gtk
 
-from tuxtalk.ai import download as ai_download
+from tuxtalk.ai import download as ai_download, pause as ai_pause
 from tuxtalk.ui.download_progress_dialog import DownloadTask, run_downloads
 from tuxtalk.i18n import tr
+from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import show_message
-from tuxtalk.prefs.tab import Tab
+from tuxtalk.ui.style import WARNING_AMBER
+from tuxtalk.prefs.tab import Tab, description
+
+logger = setup_logger(__name__)
+
+PAUSED_NOTE = tr("The AI is paused. To use it again, choose Resume the AI in the TuxTalk menu.")
 
 
 def ai_model(config):
@@ -24,6 +31,8 @@ class AiSwitch(Tab):
     def __init__(self, win):
         super().__init__(win)
         self.checks = {}        # setting: its tickbox
+        self._paused_notes = {}     # setting: (the line under it, what its box does)
+        self._pause_monitor = self._watch_pause()
 
     def add(self, key, label, question):
         """A tickbox for setting *key* that asks *question* before the AI's
@@ -35,6 +44,46 @@ class AiSwitch(Tab):
         check.connect("toggled", self.toggled, key, question)
         self.checks[key] = check
         return check
+
+    def paused_note(self, grid, row, key):
+        """The line at *row* of *grid*, under setting *key*'s tickbox, that
+        says the AI is paused, shown only then and while the box is ticked;
+        returns the next row."""
+        note = Gtk.Label(xalign=0)
+        note.set_markup(f'<span color="{WARNING_AMBER}">'
+                        f"{GLib.markup_escape_text(PAUSED_NOTE)}</span>")
+        note.set_line_wrap(True)
+        note.set_max_width_chars(58)
+        note.set_margin_start(28)       # under the tickbox's words, as its description
+        note.set_no_show_all(True)
+        grid.attach(note, 0, row, 2, 1)
+        check = self.checks[key]
+        self._paused_notes[key] = note, description(check)
+        check.connect("toggled", self._show_pause)
+        self._show_pause()
+        return row + 1
+
+    def _watch_pause(self):
+        """Follow the AI being paused or resumed from the menu while this
+        window is open. The monitor, or None."""
+        try:
+            monitor = Gio.File.new_for_path(ai_pause.path()).monitor_file(
+                Gio.FileMonitorFlags.NONE, None)
+        except (OSError, GLib.Error) as e:
+            logger.warning(f"Not watching for the AI being paused: {e}")
+            return None
+        monitor.connect("changed", self._show_pause)
+        return monitor
+
+    def _show_pause(self, *_):
+        """Show or hide each option's paused line, also in what a screen
+        reader says with its tickbox."""
+        paused = ai_pause.is_paused()
+        for key, (note, does) in self._paused_notes.items():
+            check = self.checks[key]
+            shown = paused and check.get_active()
+            note.set_visible(shown)
+            check.get_accessible().set_description(f"{PAUSED_NOTE} {does}" if shown else does)
 
     def toggled(self, check, key, question):
         """Turn an option that needs the local AI on or off.

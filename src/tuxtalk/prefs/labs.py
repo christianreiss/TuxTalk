@@ -85,6 +85,7 @@ class LabsTab(Tab):
             "Select some text, hold Shift and {key}, and say how to change it: "
             "\u201cmake it shorter\u201d, \u201cmore formal\u201d.").format(key=hold),
                       tours.show_me("voice_editing", tr("voice editing")))
+        row = self.win.ai.paused_note(grid, row, "voice_editing")
 
         # Select and move by voice (commands/voice_navigation.py): a dictation that
         # is only "select the last sentence" or "go to the end" is done as

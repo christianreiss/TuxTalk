@@ -221,3 +221,36 @@ def test_the_labs_tips_name_your_own_key_and_the_writing_page(prefs_window):
     moving = next(t for t in tips if "select the last sentence" in t)
     assert "Shift+F6" in editing and "Shift+F8" not in editing
     assert "Shift+F6" in moving and "on the Writing page" in moving
+
+
+def test_preferences_says_under_a_ticked_option_that_the_ai_is_paused(prefs_window, monkeypatch):
+    """Paused from the menu while Preferences is open, too: a ticked box that
+    does nothing, with no word why, looks broken."""
+    from gi.repository import GLib
+    from tuxtalk.ai import pause as ai_pause
+    from tuxtalk.config import Settings
+    from tuxtalk.prefs.tab import description
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
+    monkeypatch.setattr(ai_download, "chosen_model_waiting", lambda setting=None: False)
+    switch = prefs_window(ai_corrections=True).ai
+
+    def shown():
+        return {key: note.get_visible() for key, (note, _does) in switch._paused_notes.items()}
+
+    def after_a_click_in_the_menu(expected):
+        ai_pause.toggle(Settings(ai_corrections=True))
+        waited = []
+        GLib.timeout_add(5000, lambda: waited.append(True))
+        while shown() != expected and not waited:
+            GLib.MainContext.default().iteration(True)
+        return shown()
+
+    assert shown() == {"ai_corrections": False, "voice_editing": False}
+    paused = {"ai_corrections": True, "voice_editing": False}       # that box isn't ticked
+    assert after_a_click_in_the_menu(paused) == paused
+    assert "The AI is paused" in description(switch.checks["ai_corrections"])
+    switch.checks["voice_editing"].set_active(True)
+    assert shown() == {"ai_corrections": True, "voice_editing": True}
+    resumed = {"ai_corrections": False, "voice_editing": False}
+    assert after_a_click_in_the_menu(resumed) == resumed
+    assert "paused" not in description(switch.checks["ai_corrections"])

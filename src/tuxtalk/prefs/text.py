@@ -125,6 +125,7 @@ class TextTab(Tab):
             "\u201cat 3, no wait, 4\u201d becomes \u201cat 4\u201d. Runs on your computer, "
             "nothing is sent online. One-time download of about {size}.").format(
                 size=model.download_size_text))
+        row = self.win.ai.paused_note(grid, row, "ai_corrections")
         # Only for someone using the AI: turned off, it'd be a download for nothing.
         from tuxtalk.ai import download as ai_download
         ai_on = any(self.config.get(feature) for feature in ai_download.FEATURES)
