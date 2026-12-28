@@ -3220,7 +3220,7 @@ msgstr "Cambia tasto"
 msgid "Change the {name} key"
 msgstr "Cambia il tasto {name}"
 
-#: hotkeys/hotkey_test_dialog.py
+#: hotkeys/hotkey_test_dialog.py prefs/hotkey_test.py
 msgid "Not tested"
 msgstr "Non provato"
 
@@ -4830,12 +4830,8 @@ msgid "{card} (not usable here, Automatic is used)"
 msgstr "{card} (non utilizzabile qui, si usa Automatico)"
 
 #: prefs/hotkey_test.py
-msgid "<span color=\"#999999\">Not tested</span>"
-msgstr "<span color=\"#999999\">Non provato</span>"
-
-#: prefs/hotkey_test.py
-msgid "<span color=\"#4CAF50\">✓ Working!</span>"
-msgstr "<span color=\"#4CAF50\">✓ Funziona!</span>"
+msgid "✓ Working!"
+msgstr "✓ Funziona!"
 
 #: prefs/hotkey_test.py
 msgid "Apply your hotkey change first"
@@ -6030,8 +6026,8 @@ msgid "TuxTalk backups (*.zip)"
 msgstr "Backup di TuxTalk (*.zip)"
 
 #: prefs/system.py
-msgid "<span color=\"#888888\">the folder you save your first backup to</span>"
-msgstr "<span color=\"#888888\">la cartella in cui salvi il primo backup</span>"
+msgid "the folder you save your first backup to"
+msgstr "la cartella in cui salvi il primo backup"
 
 #: prefs/system.py
 msgid "Pick one now with Change Folder…, or save a backup and its folder is used"
@@ -6225,12 +6221,12 @@ msgid "unknown"
 msgstr "sconosciuta"
 
 #: prefs/system.py
-msgid "<span color='#4CAF50'><b>Update available!</b></span>"
-msgstr "<span color='#4CAF50'><b>Aggiornamento disponibile!</b></span>"
+msgid "<b>Update available!</b>"
+msgstr "<b>Aggiornamento disponibile!</b>"
 
 #: prefs/system.py
-msgid "<span color='#4CAF50'>You're up to date!</span>"
-msgstr "<span color='#4CAF50'>Sei aggiornato!</span>"
+msgid "You're up to date!"
+msgstr "Sei aggiornato!"
 
 #: prefs/system.py
 #, python-brace-format
@@ -6313,10 +6309,10 @@ msgstr ""
 
 #: prefs/system.py
 msgid ""
-"<span color='#4CAF50'>Extension updated!</span>\n"
+"Extension updated!\n"
 "Log out and log back in to activate the new version."
 msgstr ""
-"<span color='#4CAF50'>Estensione aggiornata!</span>\n"
+"Estensione aggiornata!\n"
 "Esci e rientra nella sessione per attivare la nuova versione."
 
 #: prefs/system.py
@@ -6399,8 +6395,8 @@ msgid "{keys} won't work: with the hotkey helper a shortcut needs Ctrl, Alt or t
 msgstr "{keys} non funzionerà: con l'assistente dei tasti una scorciatoia richiede Ctrl, Alt o il tasto Windows. Scegline una dall'elenco in Dettatura → Mostra altre scorciatoie"
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ Ready. Only TuxTalk's hotkey helper reads the keyboard, and it tells TuxTalk about its hotkeys, Right Ctrl or Right Alt going down, and Left Ctrl going down and up while Left Ctrl+Space is a dictation key, never what you type (except AltGr characters where a keyboard option puts AltGr on Left Alt, Super or Right Ctrl)</span>"
-msgstr "<span color=\"#4CAF50\">✓ Pronto. Solo l'assistente dei tasti di TuxTalk legge la tastiera, e comunica a TuxTalk solo i suoi tasti, la pressione di Ctrl destro o Alt destro, e la pressione e il rilascio di Ctrl sinistro quando Ctrl sinistro+Spazio è un tasto di dettatura, mai ciò che scrivi (tranne i caratteri AltGr quando un'opzione della tastiera mette AltGr su Alt sinistro, Super o Ctrl destro)</span>"
+msgid "✓ Ready. Only TuxTalk's hotkey helper reads the keyboard, and it tells TuxTalk about its hotkeys, Right Ctrl or Right Alt going down, and Left Ctrl going down and up while Left Ctrl+Space is a dictation key, never what you type (except AltGr characters where a keyboard option puts AltGr on Left Alt, Super or Right Ctrl)"
+msgstr "✓ Pronto. Solo l'assistente dei tasti di TuxTalk legge la tastiera, e comunica a TuxTalk solo i suoi tasti, la pressione di Ctrl destro o Alt destro, e la pressione e il rilascio di Ctrl sinistro quando Ctrl sinistro+Spazio è un tasto di dettatura, mai ciò che scrivi (tranne i caratteri AltGr quando un'opzione della tastiera mette AltGr su Alt sinistro, Super o Ctrl destro)"
 
 #: prefs/system_check.py
 #, python-brace-format
@@ -6422,20 +6418,20 @@ msgid "{where} has what's needed to find out why"
 msgstr "{where} ha ciò che serve per capire perché"
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ Working</span>, through permissions your system gives you for each keyboard"
-msgstr "<span color=\"#4CAF50\">✓ Funziona</span>, tramite i permessi che il sistema ti dà per ogni tastiera"
+msgid "✓ Working, through permissions your system gives you for each keyboard"
+msgstr "✓ Funziona, tramite i permessi che il sistema ti dà per ogni tastiera"
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ Working</span>, through the 'input' group. TuxTalk's hotkey helper is safer: with it, other programs can't read what you type"
-msgstr "<span color=\"#4CAF50\">✓ Funziona</span>, tramite il gruppo 'input'. L'assistente dei tasti di TuxTalk è più sicuro: con lui, gli altri programmi non possono leggere ciò che scrivi"
+msgid "✓ Working, through the 'input' group. TuxTalk's hotkey helper is safer: with it, other programs can't read what you type"
+msgstr "✓ Funziona, tramite il gruppo 'input'. L'assistente dei tasti di TuxTalk è più sicuro: con lui, gli altri programmi non possono leggere ciò che scrivi"
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ Typing permissions configured correctly</span>"
-msgstr "<span color=\"#4CAF50\">✓ Permessi di scrittura configurati correttamente</span>"
+msgid "✓ Typing permissions configured correctly"
+msgstr "✓ Permessi di scrittura configurati correttamente"
 
 #: prefs/system_check.py
-msgid "<span color=\"#FF9800\">⚠ Permissions configured - please restart your computer</span>"
-msgstr "<span color=\"#FF9800\">⚠ Permessi configurati: riavvia il computer</span>"
+msgid "⚠ Permissions configured - please restart your computer"
+msgstr "⚠ Permessi configurati: riavvia il computer"
 
 #: prefs/system_check.py
 msgid "✓ Configured"
@@ -6525,8 +6521,8 @@ msgid "something needs your attention"
 msgstr "qualcosa richiede la tua attenzione"
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ everything is set up</span>"
-msgstr "<span color=\"#4CAF50\">✓ è tutto a posto</span>"
+msgid "✓ everything is set up"
+msgstr "✓ è tutto a posto"
 
 #: prefs/system_check.py
 #, python-brace-format
@@ -6567,8 +6563,8 @@ msgid "NVIDIA GPU detected: {name}"
 msgstr "GPU NVIDIA rilevata: {name}"
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ NVIDIA GPU detected</span>"
-msgstr "<span color=\"#4CAF50\">✓ GPU NVIDIA rilevata</span>"
+msgid "✓ NVIDIA GPU detected"
+msgstr "✓ GPU NVIDIA rilevata"
 
 #: prefs/system_check.py
 msgid "CUDA isn't available: the speech library installed here was built without it."
@@ -6579,8 +6575,8 @@ msgid " Vulkan runs the models on your graphics card instead."
 msgstr " Vulkan invece fa girare i modelli sulla scheda grafica."
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ CUDA libraries installed</span>"
-msgstr "<span color=\"#4CAF50\">✓ Librerie CUDA installate</span>"
+msgid "✓ CUDA libraries installed"
+msgstr "✓ Librerie CUDA installate"
 
 #: prefs/system_check.py
 #, python-brace-format
@@ -6593,8 +6589,8 @@ msgid "CUDA libraries not installed. To download them ({size}), choose CUDA as t
 msgstr "Librerie CUDA non installate. Per scaricarle ({size}), scegli CUDA come Dispositivo in Dettatura → Cambia modello o dispositivo."
 
 #: prefs/system_check.py
-msgid "<span color=\"#9E9E9E\">⊘ No NVIDIA GPU detected</span>"
-msgstr "<span color=\"#9E9E9E\">⊘ Nessuna GPU NVIDIA rilevata</span>"
+msgid "⊘ No NVIDIA GPU detected"
+msgstr "⊘ Nessuna GPU NVIDIA rilevata"
 
 #: prefs/system_check.py
 msgid "CUDA needs an NVIDIA graphics card."
@@ -6788,24 +6784,24 @@ msgid "Setup Failed"
 msgstr "Configurazione non riuscita"
 
 #: prefs/system_check.py
-msgid "<span color=\"#9E9E9E\">⊘ Not available (requires GNOME desktop)</span>"
-msgstr "<span color=\"#9E9E9E\">⊘ Non disponibile (richiede il desktop GNOME)</span>"
+msgid "⊘ Not available (requires GNOME desktop)"
+msgstr "⊘ Non disponibile (richiede il desktop GNOME)"
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ Extension installed and enabled</span>"
-msgstr "<span color=\"#4CAF50\">✓ Estensione installata e attiva</span>"
+msgid "✓ Extension installed and enabled"
+msgstr "✓ Estensione installata e attiva"
 
 #: prefs/system_check.py
-msgid "<span color=\"#FF9800\">⚠ Extension installed but not enabled</span>"
-msgstr "<span color=\"#FF9800\">⚠ Estensione installata ma non attiva</span>"
+msgid "⚠ Extension installed but not enabled"
+msgstr "⚠ Estensione installata ma non attiva"
 
 #: prefs/system_check.py
 msgid "✓ Installed"
 msgstr "✓ Installata"
 
 #: prefs/system_check.py
-msgid "<span color=\"#FF9800\">⊘ Extension not installed</span>"
-msgstr "<span color=\"#FF9800\">⊘ Estensione non installata</span>"
+msgid "⊘ Extension not installed"
+msgstr "⊘ Estensione non installata"
 
 #: prefs/system_check.py
 msgid "Error checking extension:"

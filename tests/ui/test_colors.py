@@ -1,9 +1,13 @@
 """TuxTalk's windows take their colours from the desktop's theme, can be read
 in it whether it's light or dark, and change with it while they're open."""
+import gi
 import pytest
 
-from gtk_colors import KDE_COLORS, contrast, named, theme  # noqa: E402
-from tuxtalk.ui import style as ui_style  # noqa: E402
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gdk, Gtk  # noqa: E402
+
+from gtk_colors import KDE_COLORS, contrast, drawn_again, named, theme  # noqa: E402
+from tuxtalk.ui import colors, style as ui_style  # noqa: E402
 
 # Themes' own colours: the window, what's written on it, a field.
 THEMES = {
@@ -47,3 +51,30 @@ def test_words_and_controls_can_be_seen_in_a_light_and_a_dark_theme(name, accent
         for group in GROUPS:
             for behind in (f"tt_{group}_band", "tt_window"):
                 assert contrast(named(f"tt_{group}"), named(behind)) >= 4.5, (group, behind)
+
+
+@pytest.mark.parametrize("first, then", [("Breeze", "Breeze Dark"), ("Breeze Dark", "Breeze")])
+def test_a_warning_follows_kdes_colours_changing_under_the_same_theme(first, then):
+    """KDE keeps the theme's name and puts new colours over it."""
+    window = Gtk.Window()
+    label = Gtk.Label()
+    window.add(label)
+    with theme(_named(first), KDE_COLORS):
+        label.set_markup(colors.colored("warning", "Can't type <b>yet</b>"))
+        window.show_all()
+        drawn_again()
+        before = label.get_label()
+        with theme(_named(then), KDE_COLORS + 1):
+            drawn_again()
+            assert label.get_label() != before
+            assert label.get_text() == "Can't type yet"
+            words = Gdk.RGBA()
+            words.parse(colors.SPAN.search(label.get_label())[0])
+            assert contrast(words, named("tt_window")) >= 4.5
+    window.destroy()
+
+
+def test_colored_words_are_plain_without_a_screen(monkeypatch):
+    monkeypatch.setattr(colors.Gdk.Screen, "get_default", lambda: None)
+    monkeypatch.setattr(colors, "_words", colors._ColoredWords())
+    assert colors.colored("bad", "Failed") == "Failed"

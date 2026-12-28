@@ -51,7 +51,7 @@ def _result(setting, query, on_pick):
         lines.pack_start(does, False, False, 0)
     where = Gtk.Label(label=" → ".join(setting.where), xalign=0)
     where.set_line_wrap(True)
-    where.set_opacity(0.7)
+    where.get_style_context().add_class("dim-label")
     lines.pack_start(where, False, False, 0)
     button = Gtk.Button()
     button.set_relief(Gtk.ReliefStyle.NONE)

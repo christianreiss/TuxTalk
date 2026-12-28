@@ -19,7 +19,7 @@ from tuxtalk.ui.message_box import show_message
 from tuxtalk.prefs.system_check import SystemCheck
 from tuxtalk.prefs.tab import Page, Tab, dropdown, subheading
 from tuxtalk.ui.progress_window import run_with_progress
-from tuxtalk.ui.style import WARNING_AMBER
+from tuxtalk.ui.colors import colored
 from tuxtalk.ui.web_links import follow_links
 
 logger = setup_logger(__name__)
@@ -166,11 +166,10 @@ class SystemTab(Tab):
         when = settings_backup.last_saved()
         if when:
             self.last_backup_label.set_markup(
-                '<span color="#6db896">' + tr("Last saved: {when}").format(
-                    when=settings_backup.when_label(when)) + '</span>')
+                colored("good", tr("Last saved: {when}").format(
+                    when=settings_backup.when_label(when))))
         else:
-            self.last_backup_label.set_markup(
-                f'<span color="{WARNING_AMBER}">' + tr("Last saved: never") + '</span>')
+            self.last_backup_label.set_markup(colored("warning", tr("Last saved: never")))
 
     def _pick_file(self, title, save_name=None, folder_only=False):
         """The desktop's own file dialog (a portal in the Flatpak), starting
@@ -207,7 +206,7 @@ class SystemTab(Tab):
             self.backup_folder_label.set_tooltip_text(folder)
         else:
             self.backup_folder_label.set_markup(
-                tr('<span color="#888888">the folder you save your first backup to</span>'))
+                colored("dim", tr('the folder you save your first backup to')))
             self.backup_folder_label.set_tooltip_text(
                 tr("Pick one now with Change Folder…, or save a backup and its folder is used"))
 
@@ -510,12 +509,12 @@ class SystemTab(Tab):
 
         if has_update:
             status_lines = [
-                tr("<span color='#4CAF50'><b>Update available!</b></span>"),
+                colored("good", tr("<b>Update available!</b>")),
                 f"TuxTalk: {current} → <b>{esc(str(latest))}</b>",
             ]
         else:
             status_lines = [
-                tr("<span color='#4CAF50'>You're up to date!</span>"),
+                colored("good", tr("You're up to date!")),
                 tr("TuxTalk {version} is the latest version.").format(version=current),
             ]
 
@@ -666,8 +665,8 @@ class SystemTab(Tab):
                             "You need to log out and log back in for the changes to take effect."))
             self.update_extension_btn.hide()
             self.update_status_label.set_markup(
-                tr("<span color='#4CAF50'>Extension updated!</span>\n"
-                   "Log out and log back in to activate the new version."))
+                colored("good", tr("Extension updated!\n"
+                                   "Log out and log back in to activate the new version.")))
 
         run_with_progress(self.window, tr("Updating Extension"), tr("Downloading extension..."),
                           extension_helper.download_and_install_extension, finish)

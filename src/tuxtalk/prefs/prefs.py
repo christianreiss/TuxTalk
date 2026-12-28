@@ -27,6 +27,7 @@ from tuxtalk.prefs import ipc as prefs_ipc
 from tuxtalk.config import ConfigNotLoadedError, rewrite_config
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
+from tuxtalk.ui.colors import colored
 from tuxtalk.ui.message_box import show_message
 from tuxtalk.prefs.ai import AiSwitch
 from tuxtalk.prefs.audio import AudioTab
@@ -424,7 +425,7 @@ class PreferencesWindow:
         from tuxtalk import __version__
         version_label = Gtk.Label()
         version_label.set_markup(
-            f'<span size="small" color="#888888">TuxTalk v{__version__}</span>')
+            colored("dim", f"<small>TuxTalk v{__version__}</small>"))
         button_box.pack_start(version_label, True, True, 0)
 
         cancel_btn = Gtk.Button(label=tr("Cancel"))

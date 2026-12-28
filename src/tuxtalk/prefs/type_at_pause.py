@@ -219,7 +219,7 @@ class TypeAtPause(Tab):
                      "phrase would be typed."),
             xalign=0)
         self.tap_status.set_line_wrap(True)
-        self.tap_status.set_opacity(0.7)
+        self.tap_status.get_style_context().add_class("dim-label")
         fine.attach(self.tap_status, 0, r, 2, 1)
 
     def _tap_update_summary(self):

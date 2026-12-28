@@ -54,7 +54,7 @@ class WakeWords(Tab):
             self.check.get_accessible().set_description(NOT_INSTALLED)
             missing = Gtk.Label(label=NOT_INSTALLED, xalign=0)
             missing.set_line_wrap(True)
-            missing.set_opacity(0.7)
+            missing.get_style_context().add_class("dim-label")
             grid.attach(missing, 0, row, 2, 1)
             row += 1
 
@@ -101,7 +101,7 @@ class WakeWords(Tab):
         for r, text in ((5, SOUND_NOTE), (6, WHEN_IT_WAITS)):
             note = Gtk.Label(label=text, xalign=0)
             note.set_line_wrap(True)
-            note.set_opacity(0.7)
+            note.get_style_context().add_class("dim-label")
             fine.attach(note, 0, r, 2, 1)
         self._update_summary()
 
@@ -115,7 +115,7 @@ class WakeWords(Tab):
         fine.attach(combo, 1, r, 1, 1)
         note = Gtk.Label(xalign=0)
         note.set_line_wrap(True)
-        note.set_opacity(0.7)
+        note.get_style_context().add_class("dim-label")
         fine.attach(note, 0, r + 1, 2, 1)
 
         def show(_combo=None):

@@ -26,7 +26,7 @@ from tuxtalk.engines.parakeet_name import PARAKEET_MODEL, is_parakeet
 from tuxtalk.prefs.graphics_card import GraphicsCardRow
 from tuxtalk.prefs.language import CommandLanguageRow, LanguageRow, language_summary
 from tuxtalk.prefs.tab import Tab, dropdown, fold, tip_label
-from tuxtalk.ui.style import WARNING_AMBER
+from tuxtalk.ui.colors import colored
 from tuxtalk.engines.cuda_download import DOWNLOAD_SIZE_TEXT as CUDA_SIZE_TEXT
 from tuxtalk.engines.model_download import MODEL_DISPLAY_SIZES
 from tuxtalk.engines.whisper_vulkan import ENGINE_SIZE_TEXT
@@ -364,8 +364,8 @@ class SpeechSection(Tab):
             language_limit.parse(self.config.get("auto_languages", "")))
         if message:
             # Amber and bold, so it can't be missed.
-            self.warning.set_markup(f'<span color="{WARNING_AMBER}" weight="bold">⚠️ '
-                                    f'{GLib.markup_escape_text(message)}</span>')
+            self.warning.set_markup(
+                colored("warning", f"<b>⚠️ {GLib.markup_escape_text(message)}</b>"))
             self.warning.show()
         else:
             self.warning.hide()
@@ -429,13 +429,13 @@ class SpeechSection(Tab):
         # show_all(), the label inside was never shown either.
         row.show_all()
         if model == rec.model and device == rec.device:
-            label.set_markup('<span color="#6db896">✓ ' + tr(
+            label.set_markup(colored("good", "✓ " + tr(
                 "You're on the recommended setup ({setup})").format(
-                    setup=GLib.markup_escape_text(rec.title)) + '</span>')
+                    setup=GLib.markup_escape_text(rec.title))))
             self.use_recommended_btn.hide()
         else:
-            label.set_markup('<span color="#888888">' + tr("Recommended for this computer:")
-                             + '</span> ' + GLib.markup_escape_text(rec.title))
+            label.set_markup(colored("dim", tr("Recommended for this computer:"))
+                             + " " + GLib.markup_escape_text(rec.title))
             self.use_recommended_btn.show()
 
     def _parakeet_update_device(self, model):
@@ -527,10 +527,10 @@ class SpeechSection(Tab):
         for row, (name, _models, *cells) in enumerate(recommend.COMPATIBILITY, start=1):
             grid.attach(Gtk.Label(label=name, xalign=0), 0, row, 1, 1)
             for col, (works, note) in enumerate(cells, start=1):
-                mark, colour = ("✓", "#6db896") if works else ("✗", WARNING_AMBER)
+                mark, look = ("✓", "good") if works else ("✗", "warning")
                 text = f"{mark} {note}".strip()
                 cell = Gtk.Label(xalign=0)
-                cell.set_markup(f'<span color="{colour}">{GLib.markup_escape_text(text)}</span>')
+                cell.set_markup(colored(look, GLib.markup_escape_text(text)))
                 grid.attach(cell, col, row, 1, 1)
         box.pack_start(grid, False, False, 0)
 

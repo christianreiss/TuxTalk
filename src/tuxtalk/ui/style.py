@@ -610,6 +610,7 @@ class Fold(Gtk.Box):
         self.button.connect("clicked", lambda _b: self.set_open(not self.is_open()))
         self.summary = Gtk.Label(xalign=0)
         self.summary.set_line_wrap(True)
+        self.summary.get_style_context().add_class("dim-label")
         self.header.pack_start(self.button, False, False, 0)
         self.header.pack_start(self.summary, False, False, 0)
         # A revealer, not a hidden widget: the window's show_all() leaves it closed.
@@ -635,9 +636,8 @@ class Fold(Gtk.Box):
         if self._on_toggle is not None:
             self._on_toggle(opening)
 
-    def set_summary(self, markup, dim=True):
-        """*dim* False for a warning, which must not fade into the background.
-        A screen reader hears it with the button, as its description."""
+    def set_summary(self, markup):
+        """A state in it keeps its own colour (ui.colors.colored). A screen
+        reader hears it with the button, as its description."""
         self.summary.set_markup(markup)
-        self.summary.set_opacity(0.65 if dim else 1.0)
         self.button.get_accessible().set_description(self.summary.get_text())

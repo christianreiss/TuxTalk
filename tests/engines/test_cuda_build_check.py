@@ -29,6 +29,7 @@ from tuxtalk.prefs import speech as prefs_speech
 from tuxtalk.prefs.prefs import PreferencesWindow
 from tuxtalk.prefs.speech import SpeechSection
 from tuxtalk.prefs.system_check import SystemCheck
+from tuxtalk.ui.colors import colored
 
 
 @pytest.fixture(autouse=True)
@@ -440,8 +441,9 @@ def test_dictating_on_vulkan_cuda_is_an_option_not_a_warning(monkeypatch):
     monkeypatch.setattr(cuda_helper, "ctranslate2_has_cuda", lambda: True)
     monkeypatch.setattr(cuda_helper, "has_own_cuda_download", lambda: False)
     label = _system_check(vulkan=True, device="vulkan").cuda_status_label.text
-    assert "another way" in label and "#FF9800" not in label
-    assert "#FF9800" in _system_check(vulkan=True).cuda_status_label.text
+    amber = colored("warning", "")[:-len("</span>")]
+    assert "another way" in label and amber not in label
+    assert amber in _system_check(vulkan=True).cuda_status_label.text
 
 
 def test_system_check_doesnt_send_the_user_to_pick_cuda_there(monkeypatch, without_cuda_build):

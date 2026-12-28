@@ -17,7 +17,8 @@ from tuxtalk.i18n import tr
 from tuxtalk.engines.parakeet_name import is_parakeet
 from tuxtalk.prefs.tab import Tab, dropdown, setting, tip_label
 from tuxtalk.settings_schema import COMMAND_LANGUAGES
-from tuxtalk.ui.style import WARNING_AMBER, even_rows, plain_line
+from tuxtalk.ui.colors import colored
+from tuxtalk.ui.style import even_rows, plain_line
 
 # The Language dropdown's entry for auto-detect held to a list of languages.
 SEVERAL_LANGUAGES = "several"
@@ -252,11 +253,11 @@ class LanguageRow(Tab):
         # First thing in the window, in the warning amber: with Parakeet the
         # ticks do much less, and a note at the bottom was easy to miss.
         if is_parakeet(self._selected_model()):
-            wrapped(f'<span color="{WARNING_AMBER}" weight="bold">⚠️ '
-                    + tr("You’re using Parakeet, which always picks the language by itself. "
-                         "With Parakeet these ticks only keep it to their alphabets: it holds "
-                         "back Russian, Ukrainian and Bulgarian letters unless one of those is "
-                         "ticked, and Greek unless Greek is.") + "</span>")
+            wrapped(colored("warning", "<b>⚠️ " + tr(
+                "You’re using Parakeet, which always picks the language by itself. "
+                "With Parakeet these ticks only keep it to their alphabets: it holds "
+                "back Russian, Ukrainian and Bulgarian letters unless one of those is "
+                "ticked, and Greek unless Greek is.") + "</b>"))
         wrapped(tr("Tick the languages you dictate in. Auto-detect then picks only from these.\n"
                    "To let it pick any language, leave them all unticked (<b>Untick all</b>); "
                    "Parakeet then keeps to the alphabet of the language you set TuxTalk up in."))
