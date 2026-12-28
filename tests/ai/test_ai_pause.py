@@ -205,14 +205,16 @@ def test_a_changed_setting_doesnt_resume_the_ai(service, changed):
     assert live.ai_engine is None and live.ai_paused
 
 
-def test_a_restarted_service_leaves_the_ai_paused(service, monkeypatch):
+def test_a_restarted_service_leaves_the_ai_paused_and_logs_why(service, caplog):
     """A Performance preset or an update restarts it: the settings are
     applied, the speech model loads, then the AI would start."""
     cfg = Settings(ai_corrections=True)
     ai_pause.toggle(cfg)
     live.apply(cfg, start_ai=False)
-    live.start_ai()
+    with caplog.at_level("INFO", logger=live.logger.name):
+        live.start_ai()
     assert live.ai_engine is None and live.ai_paused
+    assert "The AI is paused from the menu" in caplog.text
 
 
 class Login:

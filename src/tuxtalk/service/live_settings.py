@@ -242,6 +242,8 @@ def _apply_ai(model_setting, want_ai, before_start=lambda: None):
     *before_start* is called ahead of a start, on its thread."""
     global ai_engine, _ai_model_file, ai_paused
     ai_paused = ai_pause.is_paused()
+    if want_ai and ai_paused:
+        logger.info("The AI is paused from the menu, so its engine stays off")
     want_ai = want_ai and not ai_paused
     model_file = ai_download.model_path(model_setting)
     if ai_engine is not None and (not want_ai or model_file != _ai_model_file):

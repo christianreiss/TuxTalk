@@ -226,6 +226,16 @@ def test_a_tone_while_the_ai_is_paused_is_typed_as_spoken_and_says_so(dictate, m
     assert events == ["tone_paused", ("typed", "see you thursday ")]
 
 
+def test_a_tone_on_too_much_text_isnt_blamed_on_the_paused_ai(dictate, monkeypatch):
+    """Resuming the AI, as that notice asks for, wouldn't change it either."""
+    from tuxtalk.ai import cleanup as ai_cleanup
+    from tuxtalk.service import live_settings as live
+    monkeypatch.setattr(live, "ai_paused", True)
+    monkeypatch.setattr(ai_cleanup, "MAX_EDIT_CHARS", 10)
+    events = dictate("see you thursday, make that friendlier", None)
+    assert events == ["tone_not_changed", ("typed", "see you thursday ")]
+
+
 def test_with_no_full_stop_at_the_end_one_added_is_no_change(dictate, monkeypatch):
     """With Period at the end: Never, the full stop an AI adds isn't typed,
     so a rewrite that only adds one changes nothing, and the user is told."""
