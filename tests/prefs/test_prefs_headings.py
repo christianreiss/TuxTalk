@@ -8,7 +8,7 @@ prefs_style.css colours and sizes.
 """
 
 from gi.repository import Gtk
-from gtk_colors import font, shown_on
+from gtk_colors import contrast, font, shown_on
 from gtk_text import widgets
 
 SECTION_TITLES = ("Dictation keys", "Language", "Speech model", "Start-up and power",
@@ -48,8 +48,9 @@ def _first(window, style):
     return next(w for w in widgets(window) if w.get_style_context().has_class(style))
 
 
-def _brightness(widget):
-    return widget.get_style_context().get_color(Gtk.StateFlags.NORMAL).red
+def _stands_out(widget):
+    """How far *widget*'s words stand out from what's behind them."""
+    return contrast(widget.get_style_context().get_color(Gtk.StateFlags.NORMAL), shown_on(widget))
 
 
 def test_a_title_is_larger_and_bolder_than_the_settings_under_it(prefs_window):
@@ -59,7 +60,7 @@ def test_a_title_is_larger_and_bolder_than_the_settings_under_it(prefs_window):
     size, weight = font(title)
     assert size > font(name)[0] and weight > font(name)[1]
     assert font(name)[0] > font(line)[0] and font(name)[1] > font(line)[1]
-    assert _brightness(name) > _brightness(line)
+    assert _stands_out(name) > _stands_out(line)
 
 
 def test_a_small_heading_is_bolder_than_the_settings_and_has_a_line_under_it(prefs_window):
@@ -68,14 +69,13 @@ def test_a_small_heading_is_bolder_than_the_settings_and_has_a_line_under_it(pre
     beside = Gtk.Label(label="Period at the end")
     heading.get_parent().add(beside)
     assert font(heading)[1] > font(beside)[1]
-    assert _brightness(heading) > _brightness(beside)
     assert heading.get_style_context().get_border(Gtk.StateFlags.NORMAL).bottom >= 1
 
 
 def test_a_card_is_set_apart_by_its_background_alone(prefs_window):
     window = prefs_window().window
     card = _first(window, "prefs-card")
-    assert shown_on(card).red > shown_on(window).red
+    assert contrast(shown_on(card), shown_on(window)) > 1.03
     edge = card.get_style_context().get_border(Gtk.StateFlags.NORMAL)
     assert (edge.top, edge.right, edge.bottom, edge.left) == (0, 0, 0, 0)
 

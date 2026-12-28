@@ -9,7 +9,7 @@
  * tests/prefs/test_prefs_stylesheet.py.
  */
 
-/* Window background - clean dark (a Gtk.Dialog's node is "dialog") */
+/* The window (a Gtk.Dialog's node is "dialog") */
 window.talktype-prefs, dialog.talktype-prefs {
     background: @tt_window;
     color: @tt_text;
@@ -51,7 +51,7 @@ window.talktype-prefs, dialog.talktype-prefs {
        the row reads as tabs, not as words run together (on Breeze dark
        especially). */
     border: none;
-    border-bottom: 2px solid @tt_edge;
+    border-bottom: 2px solid @tt_line;
     border-radius: 0;
     padding: 7px 14px;
     margin: 0 2px;
@@ -67,7 +67,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 }
 
 .talktype-prefs notebook > header > tabs > tab:checked {
-    color: @tt_title;
+    color: @tt_text;
     border-bottom-color: @tt_mark;
 }
 
@@ -81,7 +81,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 .talktype-prefs frame {
     border: none;
     border-radius: 8px;
-    background: @tt_inset;
+    background: alpha(@tt_text, 0.06);
     padding: 16px;
     margin: 8px 0;
 }
@@ -92,7 +92,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 
 /* Frame labels (section headers) */
 .talktype-prefs frame > label {
-    color: @tt_title;
+    color: @tt_text;
     font-weight: 600;
     font-size: 110%;
     padding: 0 8px;
@@ -102,7 +102,7 @@ window.talktype-prefs, dialog.talktype-prefs {
    words on the page, bold, with room above it, so the eye finds the sections
    before reading any setting. */
 .talktype-prefs label.section-title {
-    color: @tt_title;
+    color: @tt_text;
     font-weight: 700;
     font-size: 110%;
     margin: 18px 0 6px 2px;
@@ -121,7 +121,7 @@ window.talktype-prefs, dialog.talktype-prefs {
    what it does (prefs.tab.described), lighter than a title. */
 .talktype-prefs .setting-name,
 .talktype-prefs checkbutton.setting-name > label {
-    color: @tt_title;
+    color: @tt_text;
     font-weight: 500;
 }
 
@@ -133,7 +133,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 /* A heading inside a section or fold (prefs.tab.subheading): bold as a
    title, with a line under it, so groups stand apart. */
 .talktype-prefs label.subheading {
-    color: @tt_title;
+    color: @tt_text;
     font-weight: 700;
     border-bottom: 1px solid @tt_line;
     padding-bottom: 4px;
@@ -162,43 +162,40 @@ window.talktype-prefs, dialog.talktype-prefs {
 
 .talktype-prefs button:hover {
     background: @tt_button_hover;
-    border-color: @theme_selected_bg_color;
+    border-color: @tt_mark;
 }
 
 .talktype-prefs button:active {
-    background: @tt_inset;
+    background: @tt_button;
 }
 
 .talktype-prefs button:disabled {
-    background: @tt_field;
+    background: transparent;
     color: @tt_off;
     border-color: @tt_line;
 }
 
-/* Suggested action buttons (Continue, OK, etc.) */
+/* The button to go on with, as colors.css has it for the other windows: the
+   rule for every button above would take that away here. */
 .talktype-prefs button.suggested-action {
-    background: @theme_selected_bg_color;
-    color: @theme_selected_fg_color;
-    border-color: shade(@theme_selected_bg_color, 1.15);
+    background: @tt_chosen;
+    border-color: @tt_mark;
 }
 
 .talktype-prefs button.suggested-action:hover {
-    background: shade(@theme_selected_bg_color, 1.15);
-    border-color: #7aafd8;
+    background: @tt_chosen_hover;
 }
 
 /* Destructive action buttons (Delete, Remove, etc.) */
 .talktype-prefs button.destructive-action {
     background: #c24b4b;
     border-color: #d25b5b;
-    /* Deliberately white, not @theme_selected_fg_color: this sits on the
-       destructive red above, not on the theme accent. */
+    /* White whatever the theme: it's on the red above. */
     color: white;
 }
 
 .talktype-prefs button.destructive-action:hover {
-    background: #d25b5b;
-    border-color: #e26b6b;
+    background: #b03f3f;
 }
 
 /* Flat buttons (secondary actions) */
@@ -209,15 +206,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 
 .talktype-prefs button.flat:hover {
     background: alpha(@tt_text, 0.06);
-    border-color: @theme_selected_bg_color;
-}
-
-/* Links, in Help's text and as buttons: the theme's link blue was nearly
-   invisible on these dark backgrounds (Help's feedback link). */
-.talktype-prefs *:link,
-.talktype-prefs *:visited,
-.talktype-prefs button.link > label {
-    color: @tt_link;
+    border-color: @tt_mark;
 }
 
 /* Links (GtkLinkButton) are text, not boxes. The button rule above drew
@@ -234,7 +223,7 @@ window.talktype-prefs, dialog.talktype-prefs {
    the button rule above drew each as a rounded button of its own. */
 .talktype-prefs treeview header button,
 .talktype-prefs treeview header button:hover {
-    background: @tt_inset;
+    background: @tt_window;
     border: none;
     border-bottom: 1px solid @tt_line;
     border-right: 1px solid @tt_line;
@@ -245,7 +234,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 
 /* Entry fields */
 .talktype-prefs entry {
-    background: @tt_field;
+    background: @tt_card;
     color: @tt_text;
     border: 1px solid @tt_edge;
     border-radius: 4px;
@@ -258,8 +247,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 }
 
 .talktype-prefs entry:focus {
-    background: @tt_inset;
-    border-color: @theme_selected_bg_color;
+    border-color: @tt_mark;
 }
 
 .talktype-prefs entry:disabled {
@@ -270,7 +258,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 
 /* ComboBox / Dropdown */
 .talktype-prefs combobox button {
-    background: @tt_field;
+    background: @tt_card;
     border: 1px solid @tt_edge;
 }
 
@@ -281,13 +269,13 @@ window.talktype-prefs, dialog.talktype-prefs {
 }
 
 .talktype-prefs combobox button:hover {
-    background: @tt_inset;
-    border-color: @theme_selected_bg_color;
+    background: @tt_button;
+    border-color: @tt_mark;
 }
 
 /* Checkboxes */
 .talktype-prefs checkbutton check {
-    background: @tt_field;
+    background: @tt_card;
     border: 2px solid @tt_edge;
     border-radius: 4px;
     min-width: 20px;
@@ -295,13 +283,14 @@ window.talktype-prefs, dialog.talktype-prefs {
 }
 
 .talktype-prefs checkbutton check:checked {
-    background: @theme_selected_bg_color;
-    border-color: shade(@theme_selected_bg_color, 1.15);
+    background: @tt_chosen;
+    color: @tt_text;        /* the tick */
+    border-color: @tt_mark;
     -gtk-icon-source: -gtk-icontheme("object-select-symbolic");
 }
 
 .talktype-prefs checkbutton check:hover {
-    border-color: @theme_selected_bg_color;
+    border-color: @tt_mark;
 }
 
 /* Scale / Slider */
@@ -313,13 +302,13 @@ window.talktype-prefs, dialog.talktype-prefs {
 }
 
 .talktype-prefs scale highlight {
-    background: @theme_selected_bg_color;
+    background: @tt_mark;
     border-radius: 4px;
 }
 
 .talktype-prefs scale slider {
-    background: white;
-    border: 2px solid @theme_selected_bg_color;
+    background: @tt_card;
+    border: 2px solid @tt_mark;
     border-radius: 50%;
     min-width: 18px;
     min-height: 18px;
@@ -327,19 +316,19 @@ window.talktype-prefs, dialog.talktype-prefs {
 }
 
 .talktype-prefs scale slider:hover {
-    border-color: shade(@theme_selected_bg_color, 1.15);
+    border-color: @tt_text;
 }
 
 /* Spinbutton */
 .talktype-prefs spinbutton {
-    background: @tt_field;
+    background: @tt_card;
     border: 1px solid @tt_edge;
     border-radius: 4px;
     color: @tt_text;
 }
 
 .talktype-prefs spinbutton:focus {
-    border-color: @theme_selected_bg_color;
+    border-color: @tt_mark;
 }
 
 /* A number box is one box as tall as a dropdown. The entry rule above drew a
@@ -373,12 +362,11 @@ window.talktype-prefs, dialog.talktype-prefs {
 }
 
 .talktype-prefs progressbar progress {
-    background: @theme_selected_bg_color;
+    background: @tt_mark;
     border-radius: 4px;
 }
 
-/* Scrollbars: thin, and a grey that shows on this window and on a list a
-   light theme draws white. The clear border is part of the slider to the
+/* Scrollbars: thin and grey. The clear border is part of the slider to the
    mouse, so it's no harder to catch than a wide one. */
 .talktype-prefs scrollbar,
 .talktype-prefs scrollbar trough {
@@ -388,7 +376,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 }
 
 .talktype-prefs scrollbar slider {
-    background: @tt_slider;
+    background: @tt_edge;
     background-clip: padding-box;
     border: 3px solid transparent;
     border-radius: 6px;
@@ -406,7 +394,7 @@ window.talktype-prefs, dialog.talktype-prefs {
 }
 
 .talktype-prefs scrollbar slider:hover {
-    background-color: @tt_slider_hover;
+    background-color: @tt_dim;
 }
 
 /* Separator */
@@ -414,11 +402,6 @@ window.talktype-prefs, dialog.talktype-prefs {
     background: @tt_line;
     min-width: 1px;
     min-height: 1px;
-}
-
-/* Dim text */
-.talktype-prefs .dim-label {
-    opacity: 0.7;
 }
 
 /* ===== RECORDING QUALITY GRADE LABELS ===== */
@@ -446,8 +429,7 @@ window.talktype-prefs, dialog.talktype-prefs {
     background-color: transparent;
     /* Strong enough to notice, never solid: 36 px of light fade went
        unnoticed, 80 px solid at the edge hid the last row, 70 px at 85%
-       leaves it readable but clearly slipping under the edge.
-       Preferences always uses its own dark colours, so one tuning fits all. */
+       leaves it readable but clearly slipping under the edge. */
     background-image: linear-gradient(to top, alpha(@tt_window, 0.85) 0%,
                                       alpha(@tt_window, 0.55) 40%, alpha(@tt_window, 0) 100%);
     background-size: 100% 70px;
@@ -476,23 +458,23 @@ window.talktype-prefs, dialog.talktype-prefs {
 .talktype-prefs .tt-card.tt-found,
 .talktype-prefs button.tt-result:focus > .tt-card,
 .talktype-prefs button.tt-result:hover > .tt-card {
-    border-color: @tt_found;
-    box-shadow: 0 0 0 1px @tt_found;
+    border-color: @tt_mark;
+    box-shadow: 0 0 0 1px @tt_mark;
 }
 
 /* A feature's opening lines a search went to: outlined like a card. */
 .talktype-prefs label.tt-found {
     border-radius: 6px;
-    box-shadow: 0 0 0 1px @tt_found;
+    box-shadow: 0 0 0 1px @tt_mark;
 }
 
 /* The setting Preferences' search went to (prefs.search_box), lit until
    the next click, key or scroll: its label and control, or a fold's button
    and summary. */
 window.talktype-prefs .prefs-found {
-    background-color: alpha(@tt_found, 0.12);
+    background-color: alpha(@tt_mark, 0.12);
     border-radius: 6px;
-    box-shadow: 0 0 0 2px @tt_found;
+    box-shadow: 0 0 0 2px @tt_mark;
 }
 
 /* Preferences' search results (prefs.search_box), each a card: the one the
@@ -504,14 +486,14 @@ window.talktype-prefs .prefs-found {
 }
 
 .talktype-prefs button.prefs-result:hover {
-    background-color: mix(@tt_card, @tt_found, 0.07);
+    background-color: mix(@tt_card, @tt_mark, 0.07);
     border-radius: 6px;
 }
 
 .talktype-prefs button.prefs-result:focus {
-    background-color: alpha(@tt_found, 0.18);
+    background-color: alpha(@tt_mark, 0.18);
     border-radius: 6px;
-    box-shadow: inset 0 0 0 2px @tt_found;
+    box-shadow: inset 0 0 0 2px @tt_mark;
 }
 
 /* Help's search results are buttons holding a card: the card is all there
@@ -534,17 +516,17 @@ window.talktype-prefs .prefs-found {
     padding: 6px 14px;
 }
 
-.talktype-prefs .tt-say { color: @tt_title; }
+.talktype-prefs .tt-say { color: @tt_text; }
 .talktype-prefs .tt-does { color: @tt_dim; }
 .talktype-prefs .tt-note { color: @tt_dim; font-size: 92%; }
 .talktype-prefs .tt-intro { margin-bottom: 8px; }
 .talktype-prefs .tt-page-title { margin: 2px 0 8px 2px; }
-.talktype-prefs .tt-card-note { opacity: 0.75; }
+.talktype-prefs .tt-card-note { font-size: 92%; }
 .talktype-prefs .tt-group-title { margin: 14px 0 6px 2px; }
 
 .talktype-prefs .tt-labs,
 .talktype-prefs .tt-tag {
-    border: 1px solid alpha(@tt_title, 0.35);
+    border: 1px solid alpha(@tt_text, 0.35);
     border-radius: 6px;
     padding: 1px 8px;
     font-size: 88%;

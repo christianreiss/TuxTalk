@@ -30,6 +30,9 @@ before 0.15.0, so older entries use that name.
   own, so more of each tab shows without scrolling. Help and Voice
   Commands are tightened the same way (#71, thanks to sxe).
 
+- Preferences, Help and Voice Commands are in the colors of your desktop's
+  theme instead of a dark of their own.
+
 - Preferences, Help and Voice Commands are calmer to look at: titles are in
   the text's color at a modest size, cards have no outline, and the
   scrollbar is thin and grey. Your accent color now marks only what's

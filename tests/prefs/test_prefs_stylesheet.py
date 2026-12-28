@@ -18,11 +18,10 @@ repaint unrelated windows.
 """
 
 import re
-from contextlib import contextmanager
 
 import pytest
 from conftest import unscoped_selectors
-from gtk_colors import background, contrast, drawn, font, shown_on
+from gtk_colors import background, contrast, drawn, font, named, shown_on, theme
 from places import SRC
 
 CSS = SRC / "prefs_style.css"
@@ -130,14 +129,13 @@ def test_the_words_of_the_tabs_keep_their_place_when_another_is_opened(prefs_win
     assert font(opened) == font(closed)
 
 
-def test_the_open_tabs_words_are_brighter_than_the_others(prefs_window):
+def test_the_open_tabs_words_stand_out_more_than_the_others(prefs_window):
     from gi.repository import Gtk
     notebook = prefs_window().notebook
     opened, closed = (
-        notebook.get_tab_label(notebook.get_nth_page(number)).get_style_context()
-        for number in (0, 1))
-    assert opened.get_color(Gtk.StateFlags.NORMAL).red > closed.get_color(
-        Gtk.StateFlags.NORMAL).red
+        contrast(notebook.get_tab_label(notebook.get_nth_page(number)).get_style_context()
+                 .get_color(Gtk.StateFlags.NORMAL), shown_on(notebook)) for number in (0, 1))
+    assert opened > closed
 
 
 # Desktop accents from black through dark ones to the light yellow.
@@ -151,7 +149,7 @@ def test_links_are_readable_whatever_the_accent(prefs_window, accent):
     from gi.repository import Gtk
     window = prefs_window().window
     link = next(w for w in _all_widgets(window) if isinstance(w, Gtk.LinkButton)).get_child()
-    with _theme(window, f"@define-color theme_selected_bg_color {accent};"):
+    with theme(f"@define-color theme_selected_bg_color {accent};"):
         text = link.get_style_context().get_color(Gtk.StateFlags.NORMAL)
         assert contrast(text, shown_on(link)) >= 4.5
 
@@ -162,20 +160,35 @@ def test_the_line_under_the_open_tab_shows_whatever_the_accent(prefs_window, acc
     from gi.repository import Gtk
     prefs = prefs_window()
     opened = Gtk.StateFlags.CHECKED
-    with _theme(prefs.window, f"@define-color theme_selected_bg_color {accent};"):
+    with theme(f"@define-color theme_selected_bg_color {accent};"):
         line = drawn(_tab(prefs.notebook, opened), opened, 30, 29)
         assert contrast(line, shown_on(prefs.notebook)) >= 3
 
 
 @pytest.mark.parametrize("state", ["NORMAL", "PRELIGHT"])
-def test_the_scrollbars_slider_shows_on_the_dark_page_and_on_a_white_list(prefs_window, state):
-    """A light theme draws the lists of Words white."""
-    from gi.repository import Gdk, Gtk
+def test_the_scrollbars_slider_shows_on_the_page_and_on_a_list(prefs_window, state):
+    from gi.repository import Gtk
     window = prefs_window().window
     state = getattr(Gtk.StateFlags, state)
     slider = background(_node(window, ("scrollbar", "trough", "slider"), state), state)
-    for page in (shown_on(window), Gdk.RGBA(1, 1, 1, 1)):
-        assert slider.alpha == 1 and contrast(slider, page) >= 3
+    for page in ("tt_window", "tt_card"):
+        assert slider.alpha == 1 and contrast(slider, named(page)) >= 3
+
+
+def test_the_button_to_go_on_with_stands_out_in_a_window_of_any_look(prefs_window):
+    """Continue, OK, Report a Problem: a tint of the accent, in the windows
+    with TuxTalk's own look and in the others."""
+    from gi.repository import Gtk
+    look, others = prefs_window().window, Gtk.Window()
+    for window in (look, others):
+        button = Gtk.Button(label="Continue")
+        button.get_style_context().add_class("suggested-action")
+        if window is look:
+            next(w for w in _all_widgets(look) if isinstance(w, Gtk.Grid)).add(button)
+        else:
+            window.add(button)
+        assert contrast(background(button.get_style_context()), named("tt_chosen")) < 1.02
+    others.destroy()
 
 
 def test_a_light_themes_shadows_leave_no_white_edges(prefs_window):
@@ -186,9 +199,9 @@ def test_a_light_themes_shadows_leave_no_white_edges(prefs_window):
     for tab in ("dictation", "sound"):
         prefs.select_tab(tab)
         plain = _picture(prefs.window)
-        with _theme(prefs.window, "notebook, header, tab, button, entry, spinbutton, check, "
-                                  "trough, slider { box-shadow: inset 0 0 0 1px white; } "
-                                  "scrollbar { border-left: 1px solid white; }"):
+        with theme("notebook, header, tab, button, entry, spinbutton, check, trough, slider "
+                   "{ box-shadow: inset 0 0 0 1px white; } "
+                   "scrollbar { border-left: 1px solid white; }"):
             assert _picture(prefs.window) == plain, tab
 
 
@@ -201,7 +214,7 @@ def test_a_shadow_that_marks_the_keyboard_focus_or_a_found_setting_stays(prefs_w
 
     def first(kind):
         return next(w for w in _all_widgets(window) if isinstance(w, kind))
-    with _theme(window, "*:focus { box-shadow: inset 0 0 0 9px red; }"):
+    with theme("*:focus { box-shadow: inset 0 0 0 9px red; }"):
         tick = _node(first(Gtk.CheckButton), ("check",), focused)
         assert drawn(tick, focused, 5, 15).equal(red)
         for kind in (Gtk.Button, Gtk.Entry, Gtk.SpinButton):
@@ -209,21 +222,7 @@ def test_a_shadow_that_marks_the_keyboard_focus_or_a_found_setting_stays(prefs_w
             assert drawn(style, focused, 5, 15).equal(red), kind
             style.add_class("prefs-found")
             outline = drawn(style, Gtk.StateFlags.NORMAL, -1, 15)
-            assert outline.equal(Gdk.RGBA(0x8a / 255, 0xb4 / 255, 0xf8 / 255, 1)), kind
-
-
-@contextmanager
-def _theme(window, css):
-    """The desktop's theme with *css* added, for as long as this is open."""
-    from gi.repository import Gtk
-    provider = Gtk.CssProvider()
-    provider.load_from_data(css.encode())
-    screen = window.get_screen()
-    Gtk.StyleContext.add_provider_for_screen(screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_SETTINGS)
-    try:
-        yield
-    finally:
-        Gtk.StyleContext.remove_provider_for_screen(screen, provider)
+            assert contrast(outline, named("tt_mark")) < 1.02, kind
 
 
 def _picture(window):

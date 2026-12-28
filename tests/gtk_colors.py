@@ -1,6 +1,10 @@
-"""The colours GTK draws a window's parts in, read from the pixels: a colour
-asked of a style by name (get_property) comes back as memory already freed
-with the PyGObject of Ubuntu 22.04."""
+"""The colours GTK draws a window's parts in, and a desktop's theme to draw
+them with. They're read from the pixels: a colour asked of a style by name
+(get_property) comes back as memory already freed with the PyGObject of
+Ubuntu 22.04."""
+import time
+from contextlib import contextmanager
+
 import cairo
 import gi
 
@@ -8,6 +12,9 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
+# Where KDE's GTK module puts the colours of the desktop's colour scheme, over
+# the user's own stylesheet.
+KDE_COLORS = Gtk.STYLE_PROVIDER_PRIORITY_USER + 1
 _WIDTH, _HEIGHT, _AROUND = 60, 30, 4
 
 
@@ -62,3 +69,31 @@ def font(widget):
     """The size and weight *widget*'s words are drawn in."""
     shown = widget.get_pango_context().get_font_description()
     return shown.get_size(), shown.get_weight()
+
+
+def named(color):
+    """The colour colors.css or the theme calls *color*, as a Gdk.RGBA."""
+    found, rgba = Gtk.Label().get_style_context().lookup_color(color)
+    assert found, f"no colour is called {color}"
+    return rgba
+
+
+@contextmanager
+def theme(css, priority=Gtk.STYLE_PROVIDER_PRIORITY_SETTINGS):
+    """The desktop's theme with *css* added, for as long as this is open."""
+    provider = Gtk.CssProvider()
+    provider.load_from_data(css.encode())
+    screen = Gdk.Screen.get_default()
+    Gtk.StyleContext.add_provider_for_screen(screen, provider, priority)
+    try:
+        yield
+    finally:
+        Gtk.StyleContext.remove_provider_for_screen(screen, provider)
+
+
+def drawn_again():
+    """Let the windows on the screen draw themselves anew: GTK gives them a
+    changed theme with their next frame."""
+    end = time.monotonic() + 0.2
+    while Gtk.events_pending() or time.monotonic() < end:
+        Gtk.main_iteration_do(False)

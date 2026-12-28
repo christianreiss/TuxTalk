@@ -4,8 +4,8 @@ Preferences, the dictation service's floating labels):
 - stylesheets on the screen (add_screen_css), the dropdowns' and Preferences'
   own look, the desktop's accent colour;
 - the floating labels' painting and click-through windows;
-- the emoji font, and prepare_windows() that loads it and turns on the
-  window fitting (ui/window_fit.py);
+- prepare_windows(): the emoji font, the colours (colors.css) and the window
+  fitting (ui/window_fit.py);
 - the Fold button.
 
 One place, because no process inherits another's CSS or hooks, and a rule
@@ -80,7 +80,8 @@ def is_x11(display):
     return gtype is not None and gtype.name == "GdkX11Display"
 
 
-# The sheets add_screen_css has put on the screen in this process.
+# The sheets add_screen_css has put on the screen in this process, and the
+# names of those that are files (add_sheet).
 _sheets_on_screen = set()
 
 
@@ -292,13 +293,19 @@ def use_tuxtalk_style(window):
 
 
 def add_sheet(name):
-    """Put the stylesheet *name*, a file of the package, on the screen."""
+    """Put the stylesheet *name*, a file of the package, on the screen, once
+    per process. False as for add_screen_css."""
+    if name in _sheets_on_screen:
+        return True
     try:
         with open(package_file(name), "rb") as sheet:
-            return add_screen_css(sheet.read())
+            added = add_screen_css(sheet.read())
     except OSError as e:
         logger.warning(f"Couldn't read TuxTalk's stylesheet: {e}")
         return False
+    if added:
+        _sheets_on_screen.add(name)
+    return added
 
 
 # The keys that scroll a page while something on it has the focus. A
@@ -495,8 +502,9 @@ def prefer_dark_theme():
 
 def prepare_windows():
     """What every TuxTalk process does before its first window: emoji that
-    show everywhere, and windows that fit the screen."""
+    show everywhere, TuxTalk's colours, and windows that fit the screen."""
     load_emoji_font()
+    add_sheet("colors.css")
     window_fit.fit_windows_to_screen()
 
 

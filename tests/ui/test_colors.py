@@ -1,0 +1,49 @@
+"""TuxTalk's windows take their colours from the desktop's theme, can be read
+in it whether it's light or dark, and change with it while they're open."""
+import pytest
+
+from gtk_colors import KDE_COLORS, contrast, named, theme  # noqa: E402
+from tuxtalk.ui import style as ui_style  # noqa: E402
+
+# Themes' own colours: the window, what's written on it, a field.
+THEMES = {
+    "Breeze": ("#eff0f1", "#232629", "#ffffff"),
+    "Breeze Dark": ("#202326", "#fcfcfc", "#141618"),
+    "Adwaita": ("#f6f5f4", "#2e3436", "#ffffff"),
+    "Adwaita Dark": ("#353535", "#eeeeec", "#2d2d2d"),
+    "Yaru": ("#fafafa", "#3d3d3d", "#ffffff"),
+    "Yaru Dark": ("#2c2c2c", "#f7f7f7", "#272727"),
+}
+ACCENTS = ("#000000", "#000080", "#613583", "#a51d2d", "#3daee9", "#3584e4", "#e95420", "#f6d32d")
+GROUPS = ("dictation", "fixing", "editing", "apps", "keys", "sound")
+
+
+def _named(name, accent="#3daee9"):
+    """The theme *name*'s colours, on its windows as Breeze has them."""
+    window, words, field = THEMES[name]
+    return ("window { background-color: @theme_bg_color; color: @theme_fg_color; } "
+            f"@define-color theme_bg_color {window}; @define-color theme_fg_color {words}; "
+            f"@define-color theme_base_color {field}; "
+            f"@define-color theme_selected_bg_color {accent};")
+
+
+@pytest.fixture(autouse=True)
+def colors_on_the_screen():
+    assert ui_style.add_sheet("colors.css")
+
+
+@pytest.mark.parametrize("name", THEMES)
+@pytest.mark.parametrize("accent", ACCENTS)
+def test_words_and_controls_can_be_seen_in_a_light_and_a_dark_theme(name, accent):
+    """WCAG asks 4.5:1 of words and 3:1 of the edges that show a control."""
+    with theme(_named(name, accent), KDE_COLORS):
+        for behind in ("tt_window", "tt_card"):
+            for words in ("text", "dim", "link", "good", "warning", "bad"):
+                assert contrast(named(f"tt_{words}"), named(behind)) >= 4.5, (words, behind)
+            for edge in ("edge", "mark"):
+                assert contrast(named(f"tt_{edge}"), named(behind)) >= 3, (edge, behind)
+        for behind in ("button", "button_hover", "chosen", "chosen_hover"):
+            assert contrast(named("tt_text"), named(f"tt_{behind}")) >= 4.5, behind
+        for group in GROUPS:
+            for behind in (f"tt_{group}_band", "tt_window"):
+                assert contrast(named(f"tt_{group}"), named(behind)) >= 4.5, (group, behind)
