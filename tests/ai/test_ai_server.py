@@ -202,7 +202,7 @@ def test_a_clock_set_right_while_it_starts_doesnt_end_the_wait(monkeypatch):
 
 def test_a_server_that_died_is_started_again(dead_engine):
     """is_ready() notices the dead server, so corrections and edits don't fail all session."""
-    assert dead_engine.ask(ASKED, 200, 6.0, "test") is None
+    assert dead_engine.ask(ASKED, 200, 6.0, "test", 1.0) is None
     assert len(dead_engine.started) == 1
     assert dead_engine.is_ready() is False and len(dead_engine.started) == 1   # starting
 
@@ -215,7 +215,7 @@ def test_a_restart_from_a_dictation_thread_outlives_that_thread(dead_engine, mon
     starters = []
     monkeypatch.setattr(ai_server.subprocess, "Popen", lambda *a, **k: starters.append(
         threading.current_thread().name) or _Proc())
-    dictation = threading.Thread(target=dead_engine.ask, args=(ASKED, 200, 6.0, "test"),
+    dictation = threading.Thread(target=dead_engine.ask, args=(ASKED, 200, 6.0, "test", 1.0),
                                  name="tt-inject")
     dictation.start()
     dictation.join()
@@ -285,6 +285,7 @@ def _ready_engine(said):
     e = ai_server.AIServer(warm_up=ASKED, on_busy=said.append)
     e._proc, e._port, e._key = _Proc(), 1234, "k"
     e._ready.set()
+    e._asleep = lambda: False       # resting is test_ai_rest's
     return e
 
 
@@ -292,7 +293,7 @@ def test_the_indicator_hears_of_each_request_from_start_to_answer(monkeypatch):
     said = []
     e = _ready_engine(said)
     monkeypatch.setattr(e, "_post", lambda *a, **k: said.append("asking") or "two")
-    assert e.ask(ASKED, 200, 6.0, "test") == "two"
+    assert e.ask(ASKED, 200, 6.0, "test", 1.0) == "two"
     assert said == [True, "asking", False]
 
 
@@ -305,12 +306,12 @@ def test_a_request_that_fails_still_ends_the_busy_look(monkeypatch):
         raise KeyError("choices")
     monkeypatch.setattr(e, "_post", broken)
     with pytest.raises(KeyError):
-        e.ask(ASKED, 200, 6.0, "test")
+        e.ask(ASKED, 200, 6.0, "test", 1.0)
     assert said == [True, False]
 
 
 def test_nothing_is_shown_before_the_engine_is_ready(dead_engine):
     said = []
     dead_engine._on_busy = said.append
-    assert dead_engine.ask(ASKED, 200, 6.0, "test") is None
+    assert dead_engine.ask(ASKED, 200, 6.0, "test", 1.0) is None
     assert said == []

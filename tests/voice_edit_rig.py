@@ -21,7 +21,7 @@ def fake_edit_world(monkeypatch):
         def is_ready(self):
             return self.ready
 
-        def edit(self, text, instruction, keep_lines):
+        def edit(self, text, instruction, keep_lines, load_wait=None):
             self.asked.append((text, instruction))
             self.kept_lines = keep_lines
             return self.answer
