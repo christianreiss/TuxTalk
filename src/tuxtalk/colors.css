@@ -1,0 +1,58 @@
+/* The colours of TuxTalk's windows, by name, for its stylesheets
+ * (prefs_style.css): one place says what each is, and why.
+ *
+ * Accent colours come from the desktop theme via @theme_selected_bg_color,
+ * so TuxTalk follows the user's system accent instead of imposing its own.
+ * The accent marks what is chosen, focused or clickable, never a title.
+ */
+
+/* What things are drawn on: the window, a card of settings, a box on a card. */
+@define-color tt_window #1e1e1e;
+@define-color tt_card #282828;
+@define-color tt_inset #303030;
+
+/* Words: titles and settings' names, the rest, a line that explains, and
+   what can't be used now. */
+@define-color tt_title #f0f0f0;
+@define-color tt_text #d4d4d4;
+@define-color tt_dim #a0a0a0;
+@define-color tt_off #5a5a5a;
+
+/* Controls, and the lines between things. */
+@define-color tt_button #3a3a3a;
+@define-color tt_button_hover #454545;
+@define-color tt_field #2a2a2a;
+@define-color tt_edge #505050;
+@define-color tt_line #3a3a3a;
+@define-color tt_slider #808080;
+@define-color tt_slider_hover #949494;
+
+/* The accent as text is mixed 60 % with white: shade(…, 1.4) of a dark accent
+   (navy, dark purple) stayed too dark to read on these backgrounds, as low as
+   1.2:1. The mix keeps even a black accent above 4.5:1 (WCAG AA) on each of
+   them. The line under the open tab needs 3:1, which 45 % white gives. */
+@define-color tt_link mix(@theme_selected_bg_color, #ffffff, 0.6);
+@define-color tt_mark mix(@theme_selected_bg_color, #ffffff, 0.45);
+
+/* What a search went to, and a card with the keyboard focus. */
+@define-color tt_found #8ab4f8;
+
+/* How something is doing. */
+@define-color tt_good #6db896;
+@define-color tt_warning #e6aa3c;
+@define-color tt_bad #d25b5b;
+
+/* Help's and Voice Commands' cards, a colour per group: the band behind a
+   card's heading, and the heading. */
+@define-color tt_dictation_band #1d3a5c;
+@define-color tt_dictation #9ec9f5;
+@define-color tt_fixing_band #4a3410;
+@define-color tt_fixing #f5c87a;
+@define-color tt_editing_band #24401a;
+@define-color tt_editing #a8d88a;
+@define-color tt_apps_band #362c5c;
+@define-color tt_apps #c3b8f5;
+@define-color tt_keys_band #12443b;
+@define-color tt_keys #8fdcc5;
+@define-color tt_sound_band #4d2416;
+@define-color tt_sound #f3a98d;

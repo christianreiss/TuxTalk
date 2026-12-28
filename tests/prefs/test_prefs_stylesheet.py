@@ -17,6 +17,7 @@ Half of this is worse than none: screen-wide with unscoped selectors would
 repaint unrelated windows.
 """
 
+import re
 from contextlib import contextmanager
 
 import pytest
@@ -52,13 +53,19 @@ def test_the_scope_check_catches_each_unscoped_selector(css, unscoped):
 
 
 def test_stylesheet_reaches_the_widgets_inside_the_window(prefs_window):
-    """A window-scoped provider never reaches child widgets: a label would
-    keep the theme's colour instead of the sheet's #d4d4d4."""
+    """A window-scoped provider never reaches child widgets: a button would
+    keep the theme's padding instead of the sheet's."""
     from gi.repository import Gtk
     from gtk_text import find
-    label = find(prefs_window().window, Gtk.Label, "Paste Last Dictation:")
-    color = label.get_style_context().get_color(Gtk.StateFlags.NORMAL)
-    assert [round(c * 255) for c in (color.red, color.green, color.blue)] == [0xd4] * 3
+    style = find(prefs_window().window, Gtk.Button, "Test Hotkeys").get_style_context()
+    assert style.get_padding(Gtk.StateFlags.NORMAL).left == 14
+
+
+def test_every_color_the_stylesheet_names_is_one_of_colors_css(prefs_window):
+    """GTK draws a colour it doesn't know as if the rule weren't there."""
+    named = set(re.findall(r"@(tt_\w+)", CSS.read_text()))
+    look = prefs_window().window.get_style_context()
+    assert named and [name for name in sorted(named) if not look.lookup_color(name)[0]] == []
 
 
 def test_prefs_window_carries_the_scope_class(prefs_window):

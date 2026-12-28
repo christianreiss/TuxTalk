@@ -75,7 +75,8 @@ each module's docstring what it is for.
 - **Files beside the code**, found through `package_files.py`: `fonts/` (the
   emoji font), `icons/`, `models/` (the voice detector), `words/` (word
   lists), `translations/` (Help's in `translations/help/`), `prefs_style.css`
-  and the .rpm signing key an update imports.
+  with the colors it uses in `colors.css`, and the .rpm signing key an update
+  imports.
 
 ## The portable brain
 

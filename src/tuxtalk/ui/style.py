@@ -282,18 +282,23 @@ STYLE_CLASS = "talktype-prefs"
 
 
 def use_tuxtalk_style(window):
-    """Give *window* TuxTalk's own look (prefs_style.css), as Preferences and
-    Help have: the stylesheet goes on the screen once per process, and
-    *window* carries the class its selectors match. A sheet that can't be
-    read leaves the theme's look, logged."""
+    """Give *window* TuxTalk's own look (prefs_style.css, in the colours
+    colors.css names), as Preferences and Help have: the stylesheets go on
+    the screen once per process, and *window* carries the class their
+    selectors match. A sheet that can't be read leaves the theme's look,
+    logged."""
+    if add_sheet("colors.css") and add_sheet("prefs_style.css"):
+        window.get_style_context().add_class(STYLE_CLASS)
+
+
+def add_sheet(name):
+    """Put the stylesheet *name*, a file of the package, on the screen."""
     try:
-        with open(package_file("prefs_style.css"), "rb") as sheet:
-            css = sheet.read()
+        with open(package_file(name), "rb") as sheet:
+            return add_screen_css(sheet.read())
     except OSError as e:
         logger.warning(f"Couldn't read TuxTalk's stylesheet: {e}")
-        return
-    if add_screen_css(css):
-        window.get_style_context().add_class(STYLE_CLASS)
+        return False
 
 
 # The keys that scroll a page while something on it has the focus. A
