@@ -635,7 +635,8 @@ class Fold(Gtk.Box):
         self.title = title
         self._on_toggle = on_toggle
         self.header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        self.button = Gtk.Button(label=show_label)
+        # Centered: beside a summary of two lines it would be taller than other buttons.
+        self.button = Gtk.Button(label=show_label, valign=Gtk.Align.CENTER)
         self.button.connect("clicked", lambda _b: self.set_open(not self.is_open()))
         self.summary = Gtk.Label(xalign=0)
         self.summary.set_line_wrap(True)
