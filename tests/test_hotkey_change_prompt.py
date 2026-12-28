@@ -93,7 +93,7 @@ def test_no_clash_asks_to_try_the_key():
 def test_the_hands_free_option_names_the_toggle_key():
     assert hands_free_label("F9") == "Double-tap F9 for hands-free"
     assert hands_free_label("F10").startswith("Double-tap F10 ")
-    assert hands_free_label("") == "Double-tap the toggle key for hands-free"
+    assert hands_free_label("") == "Hands-free needs the Tap-to-start key"
 
 
 def test_right_ctrl_with_an_older_hotkey_helper_leads_with_the_update():
@@ -258,9 +258,10 @@ def test_the_dropdown_mentions_the_password_only_with_an_older_helper(
         monkeypatch, unheard, asks):
     from tuxtalk.hotkeys import hotkey_labels, secure_input
     monkeypatch.setattr(secure_input, "unheard_keys", lambda keys: unheard)
-    labels = dict(hotkey_labels.dropdown_entries())
-    assert ("asks for your password once" in labels[CTRL_SPACE]) is asks
-    assert labels["F8"] == "F8"
+    entries = {key: (entry, cost) for key, entry, cost in hotkey_labels.dropdown_entries()}
+    # Said under the setting once the key is picked, not in the list.
+    assert ("asks for your password once" in entries[CTRL_SPACE][1]) is asks
+    assert entries["F8"] == ("F8", "")
     assert ("asks for your password once" in hotkey_labels.layout_label(CTRL_SPACE)) is asks
 
 
@@ -293,7 +294,8 @@ def test_the_keyboard_options_clash_says_what_they_do_to_left_ctrl():
 def test_with_no_helper_running_the_dropdown_has_no_password_words(monkeypatch):
     from tuxtalk.hotkeys import hotkey_labels, secure_input
     monkeypatch.setattr(secure_input, "running_version", lambda: None)
-    assert "password" not in dict(hotkey_labels.dropdown_entries())[CTRL_SPACE]
+    costs = {key: cost for key, _entry, cost in hotkey_labels.dropdown_entries()}
+    assert "password" not in costs[CTRL_SPACE]
 
 
 def test_kde_clash_comes_first_and_the_update_after_it():

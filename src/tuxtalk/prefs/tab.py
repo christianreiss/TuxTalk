@@ -6,7 +6,7 @@ with the tray."""
 import gi
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gdk, GLib, Gtk
+from gi.repository import Gdk, GLib, Gtk, Pango
 
 from tuxtalk.ui.style import Fold, forward_combo_scroll
 
@@ -17,6 +17,10 @@ _PICKING_KEYS = {getattr(Gdk, f"KEY_{name}") for name in (
 # With these held the key is someone else's: Ctrl+Page Down changes tab,
 # Alt+Down is GTK's own way to open the list.
 _PASSED_ON_MODIFIERS = Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK
+# Every dropdown is one width, so their left edges line up: this, or the widest
+# entry in the window's language, shared through the size group.
+DROPDOWN_WIDTH = 300
+_ONE_WIDTH = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
 
 
 class Page(Gtk.Box):
@@ -65,22 +69,52 @@ def described(widget, text, control=None):
     and Preferences' search shows it under the setting's name."""
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
     widget.get_style_context().add_class("setting-name")
+    if isinstance(widget, Gtk.CheckButton):
+        widget.get_child().set_line_wrap(True)      # a long name must not widen the window
     box.pack_start(widget, False, False, 0)
-    line = Gtk.Label(label=text, xalign=0)
+    _add_line(box, widget)
+    say(box, control or widget, text)
+    return box
+
+
+def say(box, control, text):
+    """Show *text* in the line under the setting *box* (described), hidden
+    for "", and let a screen reader hear it with *control*."""
+    box.description.set_text(text)
+    box.description.set_visible(bool(text))
+    control.get_accessible().set_description(text)
+
+
+def _add_line(box, widget):
+    """The dim line under *widget* in *box*, kept as box.description; say()
+    fills it."""
+    line = Gtk.Label(xalign=0)
     line.set_line_wrap(True)
     line.set_max_width_chars(58)
     line.get_style_context().add_class("setting-description")
     if isinstance(widget, Gtk.CheckButton):
-        line.set_margin_start(28)       # under the tickbox's words, not its box
+        under_label(widget, line)
+    line.set_no_show_all(True)      # say() shows it once it says something
     box.pack_start(line, False, False, 0)
-    box.description = line      # for a setting whose line follows its choice
-    (control or widget).get_accessible().set_description(text)
-    return box
+    box.description = line
+
+
+def under_label(check, widget):
+    """Start *widget* where the words of tickbox *check* start: how far in
+    that is depends on the theme's box, so it's read once GTK has placed it."""
+    def place(_label, allocation):
+        # Both are placed in the same parent's coordinates, as the tickbox
+        # draws into its parent's window.
+        start = allocation.x - check.get_allocation().x
+        if start >= 0 and widget.get_margin_start() != start:
+            widget.set_margin_start(start)
+    check.get_child().connect("size-allocate", place)
 
 
 def setting(grid, row, name, text, control=None):
-    """One setting on a card, at *row* of *grid*: *name* (a label, or the
-    tickbox that is the setting) with *text* under it, and *control*, when
+    """One setting on a card or in a fold, at *row* of *grid*: *name* (a
+    label, or the tickbox that is the setting) with *text* under it (none
+    for "", as in most folds), and *control*, when
     there is one, at the card's right edge, where the eye finds every
     setting's value in one column. Returns the next row."""
     if control is None:
@@ -94,6 +128,8 @@ def setting(grid, row, name, text, control=None):
     else:
         shown = described(name, text)       # a tickbox, and a button beside it
     shown.set_hexpand(True)
+    if not text:
+        shown.set_valign(Gtk.Align.CENTER)      # a name alone, level with its control
     grid.attach(shown, 0, row, 1, 1)
     control.set_halign(Gtk.Align.END)
     control.set_valign(Gtk.Align.CENTER)
@@ -164,11 +200,60 @@ def dropdown(combo):
     gives it the keyboard focus, the mouse wheel over it scrolls the page
     instead of changing the choice (ui_style.forward_combo_scroll), and the
     arrow keys open its list instead (_open_on_arrow)."""
+    combo.set_size_request(DROPDOWN_WIDTH, -1)
+    combo.set_halign(Gtk.Align.END)
+    _ONE_WIDTH.add_widget(combo)
     combo.set_can_focus(True)
     combo.connect("button-press-event", _focus_on_press)
     combo.connect("key-press-event", _open_on_arrow)
     forward_combo_scroll(combo)
     return combo
+
+
+def follow_choice(combo, name, more):
+    """Under the setting *name* (as setting() took it), after its own line,
+    what more(id) says about the entry picked in *combo*: the list's entries
+    are short, so what a choice costs is said in full here. A screen reader
+    hears it with the dropdown. Search finds the setting by what more() says
+    about any entry. Returns the update, for what else changes the line."""
+    box = name.get_parent()
+    base = box.description.get_text()
+
+    def update(*_args):
+        say(box, combo, "\n".join(filter(None, (base, more(combo.get_active_id())))))
+        column = combo.get_id_column()
+        combo.search_words = " ".join(filter(None, (more(row[column])
+                                                    for row in combo.get_model())))
+    combo.connect("changed", update)
+    combo.get_model().connect("row-changed", update)    # an entry retold
+    update()
+    return update
+
+
+def shorten_long_names(combo, name):
+    """For a dropdown listing names from outside TuxTalk (microphones,
+    graphics cards, languages picked): a long one is cut in its middle, which
+    keeps the state at its end ("not plugged in") and what tells two devices
+    apart, instead of making every dropdown, and the window, as wide as it
+    is. Cut, it's written whole under the setting *name*."""
+    for renderer in combo.get_cells():
+        renderer.set_property("ellipsize", Pango.EllipsizeMode.MIDDLE)
+        renderer.set_property("max-width-chars", 28)
+
+    def whole(_id):
+        text = combo.get_active_text() or ""
+        room = combo.get_child().get_allocated_width()
+        for renderer in combo.get_cells():
+            room -= 2 * renderer.get_padding()[0]
+        return text if combo.create_pango_layout(text).get_pixel_size()[0] > room else ""
+    update = follow_choice(combo, name, whole)
+    widths = [0]
+
+    def placed(_shown, allocation):
+        if allocation.width != widths[-1]:      # say() would ask for another allocation
+            widths.append(allocation.width)
+            update()
+    combo.get_child().connect("size-allocate", placed)
 
 
 def _open_on_arrow(combo, event):
@@ -206,6 +291,7 @@ def subheading(text):
     Fine-tuning stand apart instead of running together."""
     label = Gtk.Label(label=text, xalign=0)
     label.get_style_context().add_class("subheading")
+    label.set_hexpand(True)         # its line runs the width of the fold
     label.set_margin_top(14)
     label.set_margin_bottom(2)
     return label
@@ -238,6 +324,10 @@ class Tab:
         """Show what changed while another tab was shown: the service counts
         Stats, and Labs' note follows the Device on the Dictation tab.
         Nothing, for most tabs."""
+
+    def show_keys(self):
+        """Follow the dictation keys just picked on the Dictation tab, where
+        this tab names them. Nothing, for most tabs."""
 
     def stop(self, closing=False):
         """Stop what this tab runs that holds the microphone (a test), as

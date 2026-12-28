@@ -1834,8 +1834,8 @@ msgid "That's too much text to edit at once. Select a smaller part."
 msgstr "Das ist zu viel Text auf einmal. Markieren Sie einen kleineren Teil."
 
 #: commands/edit_notices.py
-msgid "I didn't catch what to change. Hold Shift, then your dictation key, and say it, like “make this more formal”."
-msgstr "Ich habe nicht verstanden, was sich ändern soll. Halten Sie Umschalt, dann Ihre Diktiertaste, und sagen Sie es, etwa „mach es förmlicher“."
+msgid "I didn't catch what to change. Hold Shift, press your dictation key with it, and say it, like “make this more formal”."
+msgstr "Ich habe nicht verstanden, was sich ändern soll. Halten Sie Umschalt, drücken Sie dazu Ihre Diktiertaste, und sagen Sie es, etwa „mach es förmlicher“."
 
 #: commands/edit_notices.py
 msgid "No change: the text may already read that way. Try saying it another way."
@@ -1914,8 +1914,8 @@ msgid "That dictation was already sent, so there's nothing to edit."
 msgstr "Dieses Diktat wurde schon gesendet, es gibt also nichts zu bearbeiten."
 
 #: commands/edit_notices.py
-msgid "The text has changed since you dictated it, so “edit that” left it alone. Select what to change and hold Shift, then your dictation key, instead."
-msgstr "Der Text hat sich seit dem Diktat geändert, daher hat „bearbeite das“ ihn nicht angerührt. Markieren Sie stattdessen, was sich ändern soll, und halten Sie Umschalt, dann Ihre Diktiertaste."
+msgid "The text has changed since you dictated it, so “edit that” left it alone. Select what to change, hold Shift and press your dictation key with it instead."
+msgstr "Der Text hat sich seit dem Diktat geändert, daher hat „bearbeite das“ ihn nicht angerührt. Markieren Sie stattdessen, was sich ändern soll, und halten Sie Umschalt und drücken Sie dazu Ihre Diktiertaste."
 
 #: commands/edit_notices.py
 msgid "That dictation was already sent, so there's nothing to edit. With Send each dictation automatically on, tap the dictation hotkey during the countdown to keep it, then say “edit that”."
@@ -3177,6 +3177,47 @@ msgstr "(neue Zeile)"
 msgid "(new paragraph)"
 msgstr "(neuer Absatz)"
 
+#: help/text.py
+msgid "your Tap-to-start key"
+msgstr "Ihre Start/Stopp-Taste"
+
+#: help/text.py
+#, python-brace-format
+msgid "Your Hold-to-talk key is off. Where this says to hold {key} and let go, tap it, talk, and tap it again."
+msgstr "Ihre Halte-Taste ist ausgeschaltet. Wo hier steht, {key} zu halten und loszulassen: antippen, sprechen und erneut antippen."
+
+#: help/text.py
+msgid "Your Tap-to-start key is off, so tapping it and hands-free by double-tap don't work. Preferences → Dictation turns it on."
+msgstr "Ihre Start/Stopp-Taste ist ausgeschaltet, daher funktionieren Antippen und freihändig per Doppeltippen nicht. Unter Einstellungen → Diktat schalten Sie sie ein."
+
+#: help/text.py
+#, python-brace-format
+msgid ""
+"To keep talking, tap <b>{key}</b> during the wait to hold the send, then tap it\n"
+"    again, talk, and tap once more. It's added after a space, and sent when\n"
+"    you're done."
+msgstr ""
+"Um weiterzusprechen, tippen Sie während des Wartens <b>{key}</b>, um das Senden anzuhalten,\n"
+"    tippen sie erneut, sprechen und tippen noch einmal. Es wird nach einem Leerzeichen angefügt\n"
+"    und gesendet, wenn Sie fertig sind."
+
+#: help/text.py
+#, python-brace-format
+msgid ""
+"Hold <b>{key}</b> during the wait to keep talking. It's added after a space,\n"
+"    and sent when you're done."
+msgstr ""
+"Halten Sie während des Wartens <b>{key}</b>, um weiterzusprechen. Es wird\n"
+"    nach einem Leerzeichen angefügt und gesendet, wenn Sie fertig sind."
+
+#: help/text.py
+msgid ""
+"Use only one of the two keys? Switch the other off: pick <b>None</b> for it in\n"
+"<b>Preferences → Dictation</b>."
+msgstr ""
+"Nur eine der beiden Tasten? Schalten Sie die andere aus: wählen Sie dafür <b>Keins</b> unter\n"
+"<b>Einstellungen → Diktat</b>."
+
 #: service/history.py
 msgid "Recent Dictations not cleared"
 msgstr "Letzte Diktate nicht gelöscht"
@@ -3238,6 +3279,42 @@ msgstr "Ihre Compose-Taste für Sonderzeichen: funktioniert nicht mehr als solch
 #: hotkeys/hotkey_labels.py
 msgid "; asks for your password once"
 msgstr "; fragt einmal nach Ihrem Passwort"
+
+#: hotkeys/hotkey_labels.py
+msgid "Hands-free needs the Tap-to-start key"
+msgstr "Freihändig braucht die Start/Stopp-Taste"
+
+#: hotkeys/hotkey_labels.py
+msgid "opens Help"
+msgstr "öffnet Hilfe"
+
+#: hotkeys/hotkey_labels.py
+msgid "reloads pages"
+msgstr "lädt Seiten neu"
+
+#: hotkeys/hotkey_labels.py
+msgid "full screen"
+msgstr "Vollbild"
+
+#: hotkeys/hotkey_labels.py
+msgid "developer tools"
+msgstr "Entwicklertools"
+
+#: hotkeys/hotkey_labels.py
+msgid "no longer Ctrl"
+msgstr "nicht mehr Strg"
+
+#: hotkeys/hotkey_labels.py
+msgid "no longer Alt"
+msgstr "nicht mehr Alt"
+
+#: hotkeys/hotkey_labels.py
+msgid "apps lose it"
+msgstr "fehlt in Apps"
+
+#: hotkeys/hotkey_labels.py
+msgid "your Compose key"
+msgstr "Ihre Compose-Taste"
 
 #: hotkeys/hotkey_test_dialog.py
 msgid "Push-to-talk"
@@ -3344,6 +3421,18 @@ msgstr "(Esc zum Abbrechen)"
 #: hotkeys/hotkey_test_dialog.py
 msgid "Press another key, or Esc to cancel."
 msgstr "Drücken Sie eine andere Taste, oder Esc zum Abbrechen."
+
+#: hotkeys/hotkey_test_dialog.py
+msgid "Test your hotkey to make sure it works on your system:"
+msgstr "Testen Sie Ihr Tastenkürzel, um sicherzugehen, dass es auf Ihrem System funktioniert:"
+
+#: hotkeys/hotkey_test_dialog.py
+msgid "Press your hotkey, then release to confirm it works"
+msgstr "Drücken Sie Ihr Tastenkürzel und lassen Sie es los, um zu bestätigen, dass es funktioniert"
+
+#: hotkeys/hotkey_test_dialog.py
+msgid "You can change your key, or add the other one, anytime in Preferences."
+msgstr "Sie können Ihre Taste jederzeit in den Einstellungen ändern oder die andere hinzufügen."
 
 #: hotkeys/hotkey_test_keys.py
 msgid "That key can't be used for dictation. Pick F1 to F24, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space."
@@ -3638,10 +3727,6 @@ msgid "Replay the test recording"
 msgstr "Die Testaufnahme wiedergeben"
 
 #: sound/mic_test.py
-msgid "Input Level:"
-msgstr "Eingangspegel:"
-
-#: sound/mic_test.py
 msgid ""
 "Green = safe levels, Yellow = getting loud, Red = too loud!\n"
 "Aim to stay mostly in the green with occasional yellow peaks."
@@ -3688,6 +3773,10 @@ msgstr "die Tonausgabe antwortet nicht"
 #: sound/mic_test.py
 msgid "Playback failed!"
 msgstr "Wiedergabe fehlgeschlagen!"
+
+#: sound/mic_test.py
+msgid "Input Level"
+msgstr "Eingangspegel"
 
 #: engines/model_download.py
 #, python-brace-format
@@ -4328,10 +4417,6 @@ msgid "{microphone} (not plugged in)"
 msgstr "{microphone} (nicht angeschlossen)"
 
 #: prefs/audio.py
-msgid "Input Volume:"
-msgstr "Eingangslautstärke:"
-
-#: prefs/audio.py
 msgid "Input volume of the microphone chosen above (PipeWire/PulseAudio)"
 msgstr "Eingangslautstärke des oben gewählten Mikrofons (PipeWire/PulseAudio)"
 
@@ -4424,6 +4509,14 @@ msgstr "Die Aufnahmeanzeige anpassen"
 #: prefs/audio.py
 msgid "A small moving shape on the screen while TuxTalk listens."
 msgstr "Eine kleine bewegte Form auf dem Bildschirm, während TuxTalk zuhört."
+
+#: prefs/audio.py
+msgid "Pause, turn the rest down"
+msgstr "Pause, Rest leiser"
+
+#: prefs/audio.py
+msgid "Input Volume"
+msgstr "Eingangslautstärke"
 
 #: prefs/dictation.py
 msgid "None (disabled)"
@@ -4534,7 +4627,7 @@ msgstr "Halte-Taste zum Sprechen"
 #: prefs/dictation.py
 msgid ""
 "Hold this key while speaking — release to stop and transcribe.\n"
-"Both hotkeys are always active simultaneously.\n"
+"Both keys work at the same time. Pick None to switch one off.\n"
 "Recommended: F8 (default). Avoid: F1, F5, F11, F12.\n"
 "F-keys that need Fn held? Right Ctrl, Right Alt, Scroll Lock and\n"
 "Left Ctrl+Space don't. Other key or combination… takes another key\n"
@@ -4542,7 +4635,7 @@ msgid ""
 "an F-key, such as Alt+D."
 msgstr ""
 "Halten Sie diese Taste beim Sprechen gedrückt, loslassen beendet und schreibt ab.\n"
-"Beide Tastenkürzel sind immer gleichzeitig aktiv.\n"
+"Beide Tasten funktionieren gleichzeitig. Mit „Keins“ schalten Sie eine aus.\n"
 "Empfohlen: F8 (Standard). Vermeiden: F1, F5, F11, F12.\n"
 "F-Tasten, die Fn brauchen? Strg rechts, Alt rechts, Rollen und\n"
 "Strg links+Leertaste nicht. Andere Taste oder Kombination… nimmt eine andere Taste,\n"
@@ -4566,13 +4659,13 @@ msgid ""
 "Press once to start recording, press again to stop.\n"
 "Double-tap it for hands-free (the option under this row):\n"
 "the recording stops by itself when you stop talking.\n"
-"Both hotkeys are always active simultaneously.\n"
+"Both keys work at the same time. Pick None to switch one off.\n"
 "Recommended: F9 (default)."
 msgstr ""
 "Einmal drücken startet die Aufnahme, noch einmal beendet sie.\n"
 "Zweimal tippen für freihändig (die Option unter dieser Zeile):\n"
 "die Aufnahme endet von selbst, wenn Sie aufhören zu sprechen.\n"
-"Beide Tastenkürzel sind immer gleichzeitig aktiv.\n"
+"Beide Tasten funktionieren gleichzeitig. Mit „Keins“ schalten Sie eine aus.\n"
 "Empfohlen: F9 (Standard)."
 
 #: prefs/dictation.py
@@ -4652,10 +4745,6 @@ msgid "More shortcuts"
 msgstr "Weitere Tastenkürzel"
 
 #: prefs/dictation.py
-msgid "Commands cheat sheet:"
-msgstr "Befehlsübersicht:"
-
-#: prefs/dictation.py
 msgid ""
 "Press this key combo to pop up a quick reference of all voice commands.\n"
 "Leave set to 'None' to disable the shortcut.\n"
@@ -4664,10 +4753,6 @@ msgstr ""
 "Drücken Sie diese Kombination, um eine Übersicht aller Sprachbefehle zu öffnen.\n"
 "Lassen Sie „Keins“ stehen, um das Kürzel auszuschalten.\n"
 "Die Übersicht gibt es auch im Menü des Infobereichs."
-
-#: prefs/dictation.py
-msgid "Paste Last Dictation:"
-msgstr "Letztes Diktat einfügen:"
 
 #: prefs/dictation.py
 msgid ""
@@ -4680,10 +4765,6 @@ msgstr ""
 "Lassen Sie „Keins“ stehen, um es auszuschalten."
 
 #: prefs/dictation.py
-msgid "Open Preferences:"
-msgstr "Einstellungen öffnen:"
-
-#: prefs/dictation.py
 msgid ""
 "Press this key combo to open Preferences, ready to type in its search box.\n"
 "With Preferences open behind other windows, it brings it to the front.\n"
@@ -4692,10 +4773,6 @@ msgstr ""
 "Drücken Sie diese Kombination, um die Einstellungen zu öffnen, bereit für die Suche.\n"
 "Sind die Einstellungen hinter anderen Fenstern offen, holt sie sie nach vorn.\n"
 "Lassen Sie „Keins“ stehen, um es auszuschalten."
-
-#: prefs/dictation.py
-msgid "Pause wake word:"
-msgstr "Aktivierungswort pausieren:"
 
 #: prefs/dictation.py
 msgid ""
@@ -4849,6 +4926,26 @@ msgstr "Jetzt testen"
 #: prefs/dictation.py install/update_offers.py first_run/welcome_dialog.py
 msgid "Update Helper"
 msgstr "Helfer aktualisieren"
+
+#: prefs/dictation.py
+msgid "One dictation key has to stay on"
+msgstr "Eine Diktiertaste muss aktiv bleiben"
+
+#: prefs/dictation.py
+msgid "Turn the other one on first, then you can switch this one off."
+msgstr "Schalten Sie zuerst die andere ein, dann können Sie diese ausschalten."
+
+#: prefs/dictation.py
+msgid "Commands cheat sheet"
+msgstr "Befehlsübersicht"
+
+#: prefs/dictation.py
+msgid "Paste Last Dictation"
+msgstr "Letztes Diktat einfügen"
+
+#: prefs/dictation.py
+msgid "Pause wake word"
+msgstr "Aktivierungswort pausieren"
 
 #: prefs/graphics_card.py prefs/system_check.py
 msgid "Graphics card"
@@ -5016,14 +5113,6 @@ msgid "Use system accent color"
 msgstr "Akzentfarbe des Systems"
 
 #: prefs/indicator.py
-msgid "Color:"
-msgstr "Farbe:"
-
-#: prefs/indicator.py
-msgid "Custom color:"
-msgstr "Eigene Farbe:"
-
-#: prefs/indicator.py
 msgid "Click to choose a custom color"
 msgstr "Klicken, um eine Farbe zu wählen"
 
@@ -5040,20 +5129,12 @@ msgid "Set the color back to TuxTalk's original cyan"
 msgstr "Die Farbe auf das ursprüngliche Cyan von TuxTalk zurücksetzen"
 
 #: prefs/indicator.py
-msgid "Animation response:"
-msgstr "Reaktion der Animation:"
-
-#: prefs/indicator.py
 msgid ""
 "How strongly the indicator's animation moves with your voice.\n"
 "It doesn't change what the microphone hears."
 msgstr ""
 "Wie stark sich die Animation der Anzeige mit Ihrer Stimme bewegt.\n"
 "Es ändert nicht, was das Mikrofon hört."
-
-#: prefs/indicator.py
-msgid "Position:"
-msgstr "Position:"
 
 #: prefs/indicator.py
 msgid "Choose where the recording indicator appears on screen."
@@ -5100,16 +5181,8 @@ msgid "Hide fine position"
 msgstr "Feinposition ausblenden"
 
 #: prefs/indicator.py
-msgid "Horizontal offset (pixels):"
-msgstr "Waagerechter Versatz (Pixel):"
-
-#: prefs/indicator.py
 msgid "+ moves it right, − moves it left"
 msgstr "+ verschiebt sie nach rechts, − nach links"
-
-#: prefs/indicator.py
-msgid "Vertical offset (pixels):"
-msgstr "Senkrechter Versatz (Pixel):"
 
 #: prefs/indicator.py
 msgid "+ moves it up, − moves it down"
@@ -5146,6 +5219,26 @@ msgstr "{count} px nach oben"
 #: prefs/indicator.py
 msgid "not moved"
 msgstr "nicht verschoben"
+
+#: prefs/indicator.py
+msgid "Color"
+msgstr "Farbe"
+
+#: prefs/indicator.py
+msgid "Animation response"
+msgstr "Reaktion der Animation"
+
+#: prefs/indicator.py
+msgid "Position"
+msgstr "Position"
+
+#: prefs/indicator.py
+msgid "Horizontal offset (pixels)"
+msgstr "Waagerechter Versatz (Pixel)"
+
+#: prefs/indicator.py
+msgid "Vertical offset (pixels)"
+msgstr "Senkrechter Versatz (Pixel)"
 
 #: prefs/key_capture.py
 msgid "cheat sheet"
@@ -5663,10 +5756,6 @@ msgid "large-v3 — needs a graphics card (none found)"
 msgstr "large-v3 – braucht eine Grafikkarte (keine gefunden)"
 
 #: prefs/speech.py
-msgid "Device:"
-msgstr "Gerät:"
-
-#: prefs/speech.py
 msgid "Couldn't look at this computer's hardware"
 msgstr "Die Hardware dieses Computers konnte nicht geprüft werden"
 
@@ -5829,6 +5918,35 @@ msgstr "Wechsel zu CUDA nicht möglich"
 msgid "CUDA is downloaded, but the setting couldn't be saved. Click Apply to try again."
 msgstr "CUDA ist heruntergeladen, aber die Einstellung konnte nicht gespeichert werden. Klicken Sie auf Übernehmen, um es erneut zu versuchen."
 
+#: prefs/speech.py
+msgid "Parakeet — recommended"
+msgstr "Parakeet – empfohlen"
+
+#: prefs/speech.py
+msgid "large-v3 — downloads CUDA"
+msgstr "large-v3 – lädt CUDA"
+
+#: prefs/speech.py
+msgid "large-v3 — can't use CUDA"
+msgstr "large-v3 – CUDA geht nicht"
+
+#: prefs/speech.py
+msgid "large-v3 — no graphics card"
+msgstr "large-v3 – keine Grafikkarte"
+
+#: prefs/speech.py
+msgid "CUDA (Parakeet: processor)"
+msgstr "CUDA (Parakeet: Prozessor)"
+
+#: prefs/speech.py
+#, python-brace-format
+msgid "CUDA ({size}, not Parakeet)"
+msgstr "CUDA ({size}, nicht für Parakeet)"
+
+#: prefs/speech.py
+msgid "Device"
+msgstr "Gerät"
+
 #: prefs/stats.py
 msgid "All time"
 msgstr "Insgesamt"
@@ -5860,10 +5978,6 @@ msgstr "Ihre Diktat-Statistik"
 #: prefs/stats.py
 msgid "Words per day, last 2 weeks"
 msgstr "Wörter pro Tag, letzte 2 Wochen"
-
-#: prefs/stats.py
-msgid "Your typing speed:"
-msgstr "Ihre Tippgeschwindigkeit:"
 
 #: prefs/stats.py
 msgid "Most people type 35 to 45 words a minute. A free online typing test will tell you yours. Used only to work out time saved."
@@ -5964,6 +6078,10 @@ msgstr "Ihre Statistik konnte nicht zurückgesetzt werden"
 msgid "A stats file couldn't be deleted, or a dictation was being counted. Try again; the log says why."
 msgstr "Eine Statistikdatei konnte nicht gelöscht werden, oder ein Diktat wurde gerade gezählt. Versuchen Sie es erneut; das Protokoll sagt, warum."
 
+#: prefs/stats.py
+msgid "Your typing speed"
+msgstr "Ihre Tippgeschwindigkeit"
+
 #: prefs/system.py
 msgid "Check for Updates installs the new .deb or .rpm through your package manager, with your password."
 msgstr "Nach Updates suchen installiert das neue .deb oder .rpm über Ihre Paketverwaltung, mit Ihrem Passwort."
@@ -6036,10 +6154,6 @@ msgstr "Sicherung speichern…"
 #: prefs/system.py
 msgid "Load Backup…"
 msgstr "Sicherung laden…"
-
-#: prefs/system.py
-msgid "Backup folder:"
-msgstr "Sicherungsordner:"
 
 #: prefs/system.py
 msgid "Change Folder…"
@@ -6400,6 +6514,10 @@ msgstr ""
 #: prefs/system.py
 msgid "Updating Extension"
 msgstr "Erweiterung wird aktualisiert"
+
+#: prefs/system.py
+msgid "Backup folder"
+msgstr "Sicherungsordner"
 
 #: prefs/system_check.py
 msgid "Switch to Hotkey Helper"
@@ -7475,41 +7593,16 @@ msgid "Send each dictation automatically (press Enter)"
 msgstr "Nach jedem Diktat Enter drücken"
 
 #: prefs/text.py
-#, python-brace-format
 msgid ""
 "After each dictation TuxTalk presses Enter for you, so a chat message is sent.\n"
 "Not in the terminals TuxTalk knows (all the common ones), where it would run the\n"
 "words as a command (say “press enter” to run one), nor in text editors and word\n"
-"processors, where Enter would only start a new line.\n"
-"\n"
-"During the wait, tap {key} to hold the send: the text stays in the box, so you\n"
-"can fix it or add a screenshot, then press Enter yourself. Hold {key} instead\n"
-"to keep talking; that message is sent when you're done. A sent dictation\n"
-"can't be changed with “edit that”, so tap {key} first if you want to.\n"
-"\n"
-"If what you said ends on a word like “and” or “the”, it was probably\n"
-"cut off, so it isn't sent. Where TuxTalk can't tell which window has the focus\n"
-"(COSMIC, GNOME on Wayland without TuxTalk's extension), nothing is sent\n"
-"by itself.\n"
-"\n"
-"With this off, end any dictation with “press enter” to send just that one."
+"processors, where Enter would only start a new line."
 msgstr ""
 "Nach jedem Diktat drückt TuxTalk für Sie Enter, damit eine Chatnachricht gesendet wird.\n"
 "Nicht in Terminals, die TuxTalk kennt (alle gängigen), wo die Worte als Befehl ausgeführt\n"
 "würden (sagen Sie „Enter drücken“, um einen auszuführen), und nicht in Texteditoren und\n"
-"Textverarbeitungen, wo Enter nur eine neue Zeile beginnen würde.\n"
-"\n"
-"Tippen Sie während der Wartezeit {key}, um das Senden anzuhalten: Der Text bleibt im Feld, sodass Sie\n"
-"ihn verbessern oder ein Bildschirmfoto anfügen und dann selbst Enter drücken können. Halten Sie {key} stattdessen,\n"
-"um weiterzusprechen; die Nachricht geht raus, wenn Sie fertig sind. Ein gesendetes Diktat\n"
-"lässt sich nicht mehr mit „bearbeite das“ ändern, tippen Sie also vorher {key}, wenn Sie das wollen.\n"
-"\n"
-"Endet das Gesagte auf einem Wort wie „und“ oder „der“, wurde es wohl\n"
-"abgeschnitten und wird nicht gesendet. Wo TuxTalk nicht erkennt, welches Fenster den Fokus hat\n"
-"(COSMIC, GNOME unter Wayland ohne die Erweiterung von TuxTalk), wird nichts\n"
-"von selbst gesendet.\n"
-"\n"
-"Ist dies aus, beenden Sie ein Diktat mit „Enter drücken“, um nur dieses zu senden."
+"Textverarbeitungen, wo Enter nur eine neue Zeile beginnen würde."
 
 #: prefs/text.py
 #, python-brace-format
@@ -7521,10 +7614,6 @@ msgstr[1] "Nach {count} Sekunden"
 #: prefs/text.py
 msgid "Right away"
 msgstr "Sofort"
-
-#: prefs/text.py
-msgid "Send:"
-msgstr "Senden:"
 
 #: prefs/text.py
 msgid "When to send"
@@ -7571,6 +7660,65 @@ msgstr "Protokoll gelöscht."
 #: prefs/text.py
 msgid "Some of the log couldn't be erased."
 msgstr "Ein Teil des Protokolls konnte nicht gelöscht werden."
+
+#: prefs/text.py
+#, python-brace-format
+msgid ""
+"During the wait, tap {key} to hold the send: the text stays in the box, so you\n"
+"can fix it or add a screenshot, then press Enter yourself. To go on dictating,\n"
+"tap {key} again, talk, and tap once more; that message is sent when you're done.\n"
+"A sent dictation can't be changed with “edit that”, so tap {key} first if you want to."
+msgstr ""
+"Tippen Sie während der Wartezeit {key}, um das Senden anzuhalten: Der Text bleibt im Feld, sodass Sie\n"
+"ihn verbessern oder ein Bildschirmfoto anfügen und dann selbst Enter drücken können. Um weiterzudiktieren,\n"
+"tippen Sie {key} erneut, sprechen und tippen noch einmal; die Nachricht geht raus, wenn Sie fertig sind.\n"
+"Ein gesendetes Diktat lässt sich nicht mehr mit „bearbeite das“ ändern, tippen Sie also vorher {key}, wenn Sie das wollen."
+
+#: prefs/text.py
+#, python-brace-format
+msgid ""
+"During the wait, tap {key} to hold the send: the text stays in the box, so you\n"
+"can fix it or add a screenshot, then press Enter yourself. Hold {key} instead\n"
+"to keep talking; that message is sent when you're done. A sent dictation\n"
+"can't be changed with “edit that”, so tap {key} first if you want to."
+msgstr ""
+"Tippen Sie während der Wartezeit {key}, um das Senden anzuhalten: Der Text bleibt im Feld, sodass Sie\n"
+"ihn verbessern oder ein Bildschirmfoto anfügen und dann selbst Enter drücken können. Halten Sie {key} stattdessen,\n"
+"um weiterzusprechen; die Nachricht geht raus, wenn Sie fertig sind. Ein gesendetes Diktat\n"
+"lässt sich nicht mehr mit „bearbeite das“ ändern, tippen Sie also vorher {key}, wenn Sie das wollen."
+
+#: prefs/text.py
+msgid ""
+"If what you said ends on a word like “and” or “the”, it was probably\n"
+"cut off, so it isn't sent. Where TuxTalk can't tell which window has the focus\n"
+"(COSMIC, GNOME on Wayland without TuxTalk's extension), nothing is sent\n"
+"by itself."
+msgstr ""
+"Endet das Gesagte auf einem Wort wie „und“ oder „der“, wurde es wohl\n"
+"abgeschnitten und wird nicht gesendet. Wo TuxTalk nicht erkennt, welches Fenster den Fokus hat\n"
+"(COSMIC, GNOME unter Wayland ohne die Erweiterung von TuxTalk), wird nichts\n"
+"von selbst gesendet."
+
+#: prefs/text.py
+msgid "With this off, end any dictation with “press enter” to send just that one."
+msgstr "Ist dies aus, beenden Sie ein Diktat mit „Enter drücken“, um nur dieses zu senden."
+
+#: prefs/text.py
+msgid "As digits"
+msgstr "Als Ziffern"
+
+#: prefs/text.py
+msgid "Digits from 10 up"
+msgstr "Ziffern ab 10"
+
+#: prefs/text.py
+#, python-brace-format
+msgid "Automatic ({model})"
+msgstr "Automatisch ({model})"
+
+#: prefs/text.py
+msgid "Send"
+msgstr "Senden"
 
 #: prefs/type_at_pause.py
 msgid "The test can't run: TuxTalk's voice detector didn't load, so Type at pause can't hear pauses either. The log says why."
@@ -7641,10 +7789,6 @@ msgid "Punctuation from context: decide the mark at a pause by hearing both side
 msgstr "Satzzeichen aus dem Zusammenhang: das Zeichen an einer Pause entscheiden, indem beide Seiten gehört werden (langsamer auf einem schwachen Grafikchip)"
 
 #: prefs/type_at_pause.py
-msgid "Pause length:"
-msgstr "Pausenlänge:"
-
-#: prefs/type_at_pause.py
 msgid ""
 "How long you stay quiet before the phrase so far is typed.\n"
 "It's always kept shorter than the hands-free stop."
@@ -7694,6 +7838,10 @@ msgstr "Stopp"
 #: prefs/type_at_pause.py
 msgid "Listening… talk, then pause."
 msgstr "Hört zu… sprechen Sie, dann eine Pause."
+
+#: prefs/type_at_pause.py
+msgid "Pause length"
+msgstr "Pausenlänge"
 
 #: prefs/wake_words.py
 msgid "Rarely starts by mistake: few everyday words sound like it."
@@ -7873,7 +8021,7 @@ msgid ""
 "Retype a name TuxTalk got wrong (“cooper netties” to “Kubernetes”) and start\n"
 "your next dictation: a small note asks whether to remember it, as Fix a Word\n"
 "would. No word is saved unless you click Remember.\n"
-"Or, after fixing it, hold your dictation key and say “remember that”:\n"
+"Or, after fixing it, dictate only “remember that”:\n"
 "that works with this box off too.\n"
 "\n"
 "It reads the text around the cursor, in apps that allow it, as fitting the\n"
@@ -7882,7 +8030,7 @@ msgstr ""
 "Tippen Sie einen Namen neu, den TuxTalk falsch geschrieben hat („cooper netties“ zu „Kubernetes“), und starten Sie\n"
 "Ihr nächstes Diktat: Ein kleiner Hinweis fragt, ob er gemerkt werden soll, wie bei\n"
 "Ein Wort korrigieren. Kein Wort wird gespeichert, ohne dass Sie auf Merken klicken.\n"
-"Oder halten Sie nach dem Korrigieren Ihre Diktiertaste und sagen Sie „merk dir das“:\n"
+"Oder diktieren Sie nach dem Korrigieren nur „merk dir das“:\n"
 "das geht auch, wenn dieses Kästchen aus ist.\n"
 "\n"
 "Es liest den Text um den Cursor, in Apps, die das erlauben, wie das Einpassen\n"
@@ -11050,6 +11198,20 @@ msgstr "<span><b>Als Nächstes:</b> Sie testen Ihre Tastenkürzel, um sicherzuge
 msgid "Set it up"
 msgstr "Einrichten"
 
+#: first_run/setup_complete_dialog.py first_run/welcome_dialog.py
+#, python-brace-format
+msgid "1. Tap {key}"
+msgstr "1. Tippen Sie {key}"
+
+#: first_run/setup_complete_dialog.py first_run/welcome_dialog.py
+msgid "3. Tap it again: your words are typed where your cursor is"
+msgstr "3. Tippen Sie sie erneut: Ihre Worte werden dort geschrieben, wo der Cursor steht"
+
+#: first_run/welcome_dialog.py
+#, python-brace-format
+msgid "🎤 <b>Tap-to-start dictation</b> ({hint})"
+msgstr "🎤 <b>Diktieren per Antippen</b> ({hint})"
+
 #: first_run/welcome_setup_card.py
 msgid "RECOMMENDED FOR YOUR COMPUTER"
 msgstr "EMPFOHLEN FÜR IHREN COMPUTER"
@@ -11219,3 +11381,54 @@ msgstr "der Geschwindigkeitstest ist fehlgeschlagen (Exit-Code {code})"
 #: commands/window_actions.py
 msgid "Nothing was done."
 msgstr "Nichts wurde getan."
+
+#~ msgid "Commands cheat sheet:"
+#~ msgstr "Befehlsübersicht:"
+
+#~ msgid "Paste Last Dictation:"
+#~ msgstr "Letztes Diktat einfügen:"
+
+#~ msgid "Open Preferences:"
+#~ msgstr "Einstellungen öffnen:"
+
+#~ msgid "Pause wake word:"
+#~ msgstr "Aktivierungswort pausieren:"
+
+#~ msgid "Device:"
+#~ msgstr "Gerät:"
+
+#~ msgid "Send:"
+#~ msgstr "Senden:"
+
+#~ msgid "Pause length:"
+#~ msgstr "Pausenlänge:"
+
+#~ msgid "Color:"
+#~ msgstr "Farbe:"
+
+#~ msgid "Custom color:"
+#~ msgstr "Eigene Farbe:"
+
+#~ msgid "Animation response:"
+#~ msgstr "Reaktion der Animation:"
+
+#~ msgid "Position:"
+#~ msgstr "Position:"
+
+#~ msgid "Horizontal offset (pixels):"
+#~ msgstr "Waagerechter Versatz (Pixel):"
+
+#~ msgid "Vertical offset (pixels):"
+#~ msgstr "Senkrechter Versatz (Pixel):"
+
+#~ msgid "Backup folder:"
+#~ msgstr "Sicherungsordner:"
+
+#~ msgid "Your typing speed:"
+#~ msgstr "Ihre Tippgeschwindigkeit:"
+
+#~ msgid "Input Volume:"
+#~ msgstr "Eingangslautstärke:"
+
+#~ msgid "Input Level:"
+#~ msgstr "Eingangspegel:"

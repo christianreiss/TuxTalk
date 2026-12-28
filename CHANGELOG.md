@@ -31,6 +31,21 @@ before 0.15.0, so older entries use that name.
   right before it takes the period back. Chrome and Electron apps show it
   their text a moment late, so there it can still happen.
 
+- Preferences' dropdowns are all one width and their entries short, so the
+  window is narrower. What a choice costs (a key that stops working in apps,
+  a download) is still named in the list, and said in full under the setting
+  once picked.
+
+- Names in Preferences carry no colon.
+
+- Preferences' rows line up, in the folds too: controls end at the same edge,
+  the text under a tickbox starts where its name does, "Stop after … seconds
+  of silence" stands under Hands-free, and long tickbox names wrap.
+
+- Either dictation key can be switched off, if you only use one: pick None
+  for it in Preferences → Dictation. Help, the hotkey test and hands-free
+  follow, one of the two stays on, and Help's Start Here says how.
+
 - In Dolphin on Plasma 5, as on Kubuntu 24.04, "click" and a folder's or
   file's name opens it: TuxTalk types the name, which selects it there,
   and presses Enter, only once it's sure nothing else is selected. The

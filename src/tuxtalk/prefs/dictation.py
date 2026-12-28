@@ -13,7 +13,8 @@ from tuxtalk import pkexec_runner
 from tuxtalk.install import update_offers
 from tuxtalk.help import tours
 from tuxtalk.wake import words as wake_words
-from tuxtalk.hotkeys.dictation_keys import HOTKEY_CHOICES, picked_name, shown_name
+from tuxtalk.hotkeys.dictation_keys import (HOTKEY_CHOICES, picked_name, shown_name,
+                                          switched_off)
 from tuxtalk.hotkeys.hotkey_labels import dropdown_entries, hands_free_label
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
@@ -23,7 +24,8 @@ from tuxtalk.prefs.hotkey_test import run_hotkey_test
 from tuxtalk.prefs.key_capture import refusal_for
 from tuxtalk.prefs.speech import SpeechSection
 from tuxtalk.prefs.system_check import UPDATE_HELPER_LABEL
-from tuxtalk.prefs.tab import Page, Tab, dropdown, fold, scroll_into_view, setting, tip_label
+from tuxtalk.prefs.tab import (Page, Tab, dropdown, fold, follow_choice, scroll_into_view,
+                               setting, tip_label, under_label)
 from tuxtalk.ui.style import WARNING_AMBER, one_column
 
 logger = setup_logger(__name__)
@@ -54,7 +56,7 @@ WAKE_MUTE_KEYS = [
     ("Ctrl+Super+W", picked_name("Ctrl+Super+W")),
 ]
 
-# What the hold and toggle dropdowns show for a blank key (_apply_hotkey_fallbacks).
+# What the hold and toggle dropdowns show while neither key is set up yet.
 _KEY_SHOWN_WHEN_BLANK = {"hotkey": "F8", "toggle_hotkey": "F9"}
 # The id of the dropdowns' last entry, "Other key or combination…" (_press_a_key).
 _OTHER_KEY = "other"
@@ -193,14 +195,17 @@ class DictationTab(Tab):
         self.hotkey_label = tip_label(
             tr("Hold-to-talk key"),
             tr("Hold this key while speaking — release to stop and transcribe.\n"
-               "Both hotkeys are always active simultaneously.\n"
+               "Both keys work at the same time. Pick None to switch one off.\n"
                "Recommended: F8 (default). Avoid: F1, F5, F11, F12.\n"
                "F-keys that need Fn held? Right Ctrl, Right Alt, Scroll Lock and\n"
                "Left Ctrl+Space don't. Other key or combination… takes another key\n"
                "that types nothing, or Ctrl, Alt or the Windows key with a letter or\n"
                "an F-key, such as Alt+D."))
         # Last in each list: any other key, or a combination (Alt+D), pressed.
-        hotkeys = [*dropdown_entries(), (_OTHER_KEY, tr("Other key or combination…"))]
+        entries = dropdown_entries()
+        costs = {key: cost for key, _entry, cost in entries}
+        hotkeys = [("", tr("None (disabled)")), *((key, entry) for key, entry, _cost in entries),
+                   (_OTHER_KEY, tr("Other key or combination…"))]
         self.hotkey_combo = self._hotkey_combo(self.hotkey_label, hotkeys)
         row = setting(grid, 0, self.hotkey_label, tr("Hold it, talk, let go: your words are "
                          "typed where the cursor is."), self.hotkey_combo)
@@ -210,7 +215,8 @@ class DictationTab(Tab):
             tr("Press once to start recording, press again to stop.\n"
                "Double-tap it for hands-free (the option under this row):\n"
                "the recording stops by itself when you stop talking.\n"
-               "Both hotkeys are always active simultaneously.\nRecommended: F9 (default)."))
+               "Both keys work at the same time. Pick None to switch one off.\n"
+               "Recommended: F9 (default)."))
         self.toggle_combo = self._hotkey_combo(self.toggle_label, hotkeys)
         row = setting(grid, row, self.toggle_label, tr("Tap it once to start and again to stop: "
                          "for longer dictations."), self.toggle_combo)
@@ -219,6 +225,8 @@ class DictationTab(Tab):
         self.hotkey_combo.connect("changed", self._on_key_picked, "hotkey", self.toggle_combo)
         self.toggle_combo.connect("changed", self._on_key_picked, "toggle_hotkey",
                                   self.hotkey_combo)
+        follow_choice(self.hotkey_combo, self.hotkey_label, costs.get)
+        follow_choice(self.toggle_combo, self.toggle_label, costs.get)
 
         row = self._hands_free_row(grid, row)
 
@@ -239,10 +247,16 @@ class DictationTab(Tab):
         toggle. Shown on the Flatpak too: its toggle shortcut double-taps the
         same way. Returns the next row."""
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        check = Gtk.CheckButton(label=hands_free_label(self.config.get("toggle_hotkey")))
-        # Says the key itself, and follows the dropdown above.
-        self.toggle_combo.connect("changed", lambda c: check.set_label(
-            hands_free_label(c.get_active_id())))
+        check = Gtk.CheckButton()
+
+        # Names the key and follows the dropdown above; greyed without one,
+        # except on the Flatpak, where the desktop holds the key.
+        def follow_toggle_key(combo):
+            key = combo.get_active_id()
+            check.set_label(hands_free_label(key))
+            check.set_sensitive(bool(key or os.environ.get("FLATPAK_ID")))
+        follow_toggle_key(self.toggle_combo)
+        self.toggle_combo.connect("changed", follow_toggle_key)
         check.set_active(bool(self.config.get("auto_stop_silence", False)))
         adj = Gtk.Adjustment(value=float(self.config.get("auto_stop_seconds", 2.0)),
                              lower=0.5, upper=10.0, step_increment=0.5)
@@ -262,7 +276,8 @@ class DictationTab(Tab):
         box.pack_start(Gtk.Label(label=tr("Stop after")), False, False, 0)
         box.pack_start(spin, False, False, 0)
         box.pack_start(seconds, False, False, 0)
-        box.pack_start(tours.show_me("hands_free", tr("hands-free")), False, False, 6)
+        # At the card's right edge, where every other control ends.
+        box.pack_end(tours.show_me("hands_free", tr("hands-free")), False, False, 0)
         tip = (
             tr("Double-tap your toggle key (two quick taps), talk, and when you stop\n"
                "talking the recording ends and your text is typed by itself. With beeps\n"
@@ -273,8 +288,13 @@ class DictationTab(Tab):
                "Hold-to-talk is not affected."))
         check.set_tooltip_text(tip)
         box.set_tooltip_text(tip)
-        return setting(grid, row, check, tr("Double-tap the key and talk: the recording stops "
-                          "by itself when you go quiet."), box)
+        row = setting(grid, row, check, tr("Double-tap the key and talk: the recording stops "
+                         "by itself when you go quiet."))
+        # Under the tickbox, as Power Saving's minutes are: beside it, it took
+        # the room of every text in the card.
+        under_label(check, box)
+        grid.attach(box, 0, row, 2, 1)
+        return row + 1
 
     def _build_flatpak_note(self, grid, row, test_btn):
         """On the Flatpak the dictation keys belong to the desktop's
@@ -328,50 +348,46 @@ class DictationTab(Tab):
                                              tr("Hide more shortcuts"), tr("More shortcuts"))
         shortcuts = self.shortcuts_fold.content
 
-        label = Gtk.Label(label=tr("Commands cheat sheet:"), xalign=0)
+        label = Gtk.Label(label=tr("Commands cheat sheet"), xalign=0)
         label.set_tooltip_text(
             tr("Press this key combo to pop up a quick reference of all voice commands.\n"
                "Leave set to 'None' to disable the shortcut.\n"
                "The reference is also available from the tray menu."))
-        shortcuts.attach(label, 0, 0, 1, 1)
         self.vc_hotkey_combo = self._shortcut_combo(label, CHEAT_SHEET_KEYS,
                                                     "voice_commands_hotkey")
-        shortcuts.attach(self.vc_hotkey_combo, 1, 0, 1, 1)
+        setting(shortcuts, 0, label, "", self.vc_hotkey_combo)
 
         # Types the last dictation again, for when it went to the wrong window
         # (hotkeys._paste_last_dictation).
-        label = Gtk.Label(label=tr("Paste Last Dictation:"), xalign=0)
+        label = Gtk.Label(label=tr("Paste Last Dictation"), xalign=0)
         label.set_tooltip_text(
             tr("Press this key combo to type your last dictation again where the cursor is,\n"
                "for when it went to the wrong window. It types once you let go of the keys.\n"
                "Leave set to 'None' to turn it off."))
-        shortcuts.attach(label, 0, 1, 1, 1)
         self.pl_hotkey_combo = self._shortcut_combo(label, PASTE_LAST_KEYS, "paste_last_hotkey")
-        shortcuts.attach(self.pl_hotkey_combo, 1, 1, 1, 1)
+        setting(shortcuts, 1, label, "", self.pl_hotkey_combo)
 
-        label = Gtk.Label(label=tr("Open Preferences:"), xalign=0)
+        label = Gtk.Label(label=tr("Open Preferences"), xalign=0)
         label.set_tooltip_text(
             tr("Press this key combo to open Preferences, ready to type in its search box.\n"
                "With Preferences open behind other windows, it brings it to the front.\n"
                "Leave set to 'None' to turn it off."))
-        shortcuts.attach(label, 0, 2, 1, 1)
         self.prefs_hotkey_combo = self._shortcut_combo(label, PREFERENCES_KEYS,
                                                        "preferences_hotkey")
-        shortcuts.attach(self.prefs_hotkey_combo, 1, 2, 1, 1)
+        setting(shortcuts, 2, label, "", self.prefs_hotkey_combo)
 
         # Wake words (TuxTalk Labs): kept from apps only while they're on.
-        label = Gtk.Label(label=tr("Pause wake word:"), xalign=0)
+        label = Gtk.Label(label=tr("Pause wake word"), xalign=0)
         label.set_tooltip_text(
             tr("With the wake word on (TuxTalk Labs), press this key combo to stop\n"
                "listening for it, and again to listen again. The tray menu does the same.\n"
                "With the wake word off the combo does nothing and stays the apps'.\n"
                "Leave set to 'None' to turn it off."))
-        shortcuts.attach(label, 0, 3, 1, 1)
         self.wake_mute_combo = self._shortcut_combo(label, WAKE_MUTE_KEYS,
                                                     "wake_mute_hotkey")
-        shortcuts.attach(self.wake_mute_combo, 1, 3, 1, 1)
+        setting(shortcuts, 3, label, "", self.wake_mute_combo)
         if not wake_words.offered():
-            for widget in (label, self.wake_mute_combo):
+            for widget in (label.get_parent(), self.wake_mute_combo):
                 widget.set_no_show_all(True)
         self._update_shortcuts_summary()
 
@@ -427,7 +443,7 @@ class DictationTab(Tab):
         self.timeout_minutes_label = Gtk.Label(label=tr("minutes without dictating"), xalign=0)
         self.timeout_minutes_label.set_mnemonic_widget(self.timeout_spin)
         minutes = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        minutes.set_margin_start(28)
+        under_label(check, minutes)
         minutes.pack_start(self.timeout_label, False, False, 0)
         minutes.pack_start(self.timeout_spin, False, False, 0)
         minutes.pack_start(self.timeout_minutes_label, False, False, 0)
@@ -440,7 +456,7 @@ class DictationTab(Tab):
         self.timeout_note.set_line_wrap(True)
         self.timeout_note.set_max_width_chars(70)
         self.timeout_note.set_opacity(0.7)
-        self.timeout_note.set_margin_start(28)
+        under_label(check, self.timeout_note)
         grid.attach(self.timeout_note, 0, row + 1, 2, 1)
 
     def _hotkey_combo(self, label, entries):
@@ -492,32 +508,40 @@ class DictationTab(Tab):
         self._update_shortcuts_summary()
 
     def _apply_hotkey_fallbacks(self, hotkeys):
-        """Select the saved hotkeys. A blank one (first run closed early)
-        shows F8 or F9 and is recorded in the settings, so what the dropdown
-        shows is what OK saves: a blank key doesn't dictate, and picking the
-        key already shown emits no 'changed' to correct it. A saved key the
-        list doesn't have (a combination pressed, or a hand edit) is added to
-        it, as _shortcut_combo does: it's the key in use, never replaced unasked. On the Flatpak the
-        desktop holds the keys, so the fallback is shown only."""
+        """Select the saved hotkeys. One blank key is switched off and shows
+        None. Both blank (first run closed early) show F8 and F9, recorded in
+        the settings, so what the dropdowns show is what OK saves: blank keys
+        don't dictate, and picking the key already shown emits no 'changed'
+        to correct them. A saved key the list doesn't have (a combination
+        pressed, or a hand edit) is added to it, as _shortcut_combo does: it's
+        the key in use, never replaced unasked. On the Flatpak the desktop
+        holds the keys, so the fallback is shown only."""
+        shown = {key: self._shown_key(key) for key in _KEY_SHOWN_WHEN_BLANK}
         for key, combo in (("hotkey", self.hotkey_combo), ("toggle_hotkey", self.toggle_combo)):
-            default = _KEY_SHOWN_WHEN_BLANK[key]
             saved = self.config.get(key) or ""
             if saved and saved not in hotkeys:
                 # before "Other…"
                 combo.insert(len(combo.get_model()) - 1, saved, picked_name(saved))
-            combo.set_active_id(saved or default)
+            combo.set_active_id(shown[key])
             if not saved and not os.environ.get("FLATPAK_ID"):
-                self.config[key] = default
+                self.config[key] = shown[key]
+
+    def _shown_key(self, setting):
+        """The key *setting*'s dropdown stands for: the saved one, none for a
+        key switched off, F8 or F9 before either is set up."""
+        key = self.config.get(setting) or ""
+        other = "toggle_hotkey" if setting == "hotkey" else "hotkey"
+        if key or switched_off(key, self.config.get(other)):
+            return key
+        return _KEY_SHOWN_WHEN_BLANK[setting]
 
     def _on_key_picked(self, combo, setting, other):
-        """A hold or toggle key picked. One _key_refused refuses (the key the
-        other dropdown has, or one ending in the same key) is said, and the
-        dropdown goes back: one key can't both hold and toggle, and the
-        hotkey test could light only one of the two. A
-        blank key (kept blank on the Flatpak) goes back to the key shown for
-        it, which isn't recorded as picked."""
+        """A hold or toggle key picked, or None to switch it off. One that
+        _key_refused refuses is said, and the dropdown goes back. A blank key
+        (kept blank on the Flatpak) goes back to the key shown for it, which
+        isn't recorded as picked."""
         key = combo.get_active_id()
-        shown = self.config.get(setting) or _KEY_SHOWN_WHEN_BLANK[setting]
+        shown = self._shown_key(setting)
         if key == shown:
             return      # put back after a refusal: nothing new picked
         if key == _OTHER_KEY:
@@ -533,11 +557,15 @@ class DictationTab(Tab):
 
     def _key_refused(self, key, other, setting):
         """(title, why) when dictation key *key* can't be the *setting* key
-        beside *other*, or None: the same key as the other one, or anything
+        beside *other*, or None: none while the other is none too, the same
+        key as the other one (one key can't both hold and toggle), or anything
         the capture window refuses (prefs_key_capture.refusal_for), since a
         saved key that ends in the other's key is cleared on the next load."""
         if not key:
-            return None
+            if other:
+                return None
+            return (tr("One dictation key has to stay on"),
+                    tr("Turn the other one on first, then you can switch this one off."))
         hold = setting == "hotkey"
         if key == other:
             if hold:
@@ -601,7 +629,7 @@ class DictationTab(Tab):
         from tuxtalk.shortcuts.kwin_hotkeys import app_shortcuts_since
         from tuxtalk.hotkeys.secure_input import unheard_keys
         refused = self._kde_refused(since)
-        keys = [self.config.get(k) for k in HOTKEY_KEYS if k in changed]
+        keys = [self.config.get(k) for k in HOTKEY_KEYS if k in changed and self.config.get(k)]
         unheard = unheard_keys(keys)
         message = hotkey_change_message(self.config, set(changed), refused,
                                         app_shortcuts_since(since) if refused else None,

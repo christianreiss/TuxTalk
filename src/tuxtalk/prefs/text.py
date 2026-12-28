@@ -9,13 +9,15 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 from tuxtalk.desktop import a11y_switch
+from tuxtalk.help.text import holding_off
 from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk import languages
 from tuxtalk.tray import startup_notices
 from tuxtalk.i18n import ntr, tr
 from tuxtalk.ui.message_box import show_message
 from tuxtalk.prefs.ai import ai_model
-from tuxtalk.prefs.tab import Page, Tab, dropdown, fold, setting, subheading, tip_label
+from tuxtalk.prefs.tab import (Page, Tab, dropdown, fold, follow_choice, setting, subheading,
+                               tip_label, under_label)
 
 # Period at the end: one question over two settings, so old configs keep
 # their meaning (auto_period alone was the checkbox).
@@ -36,6 +38,11 @@ NUMBER_CHOICES = {
     "digits": (tr("As digits (3 cats, 25 chickens)"), True, False),
     "from-ten": (tr("Digits from 10 up (three cats, 25 chickens)"), True, True),
 }
+
+
+# The dropdown's entries where NUMBER_CHOICES' words, with their examples, are
+# too long for one; the line under the setting has the examples.
+NUMBER_ENTRIES = {"digits": tr("As digits"), "from-ten": tr("Digits from 10 up")}
 
 
 def number_choice(config):
@@ -173,11 +180,11 @@ class TextTab(Tab):
         quotes_check.set_tooltip_text(
             tr("Convert spoken quotes to curved 'smart quotes' instead of straight \"quotes\".\n"
                "Say 'open quote' and 'close quote' when dictating."))
-        fine.attach(quotes_check, 0, frow, 2, 1)
+        setting(fine, frow, quotes_check, "")
         frow += 1
 
         if swiss_spelling_offered(self.config):
-            fine.attach(self._swiss_spelling_check(), 0, frow, 2, 1)
+            setting(fine, frow, self._swiss_spelling_check(), "")
             frow += 1
 
         space_check = Gtk.CheckButton(label=tr("Auto-space between utterances"))
@@ -189,11 +196,10 @@ class TextTab(Tab):
                "front of a dictation too when one is missing; elsewhere, text you type\n"
                "yourself before dictating needs its own space.\n"
                "Turn off if you want to control the space after each dictation yourself."))
-        fine.attach(space_check, 0, frow, 2, 1)
+        setting(fine, frow, space_check, "")
         frow += 1
 
-        fine.attach(self._period_row(), 0, frow, 2, 1)
-        frow += 1
+        frow = self._period_row(fine, frow)
 
         # No closing period in terminals and code editors, no starting capital
         # in terminals (window_classes.app_kind, normalize.plain_for_app).
@@ -205,7 +211,7 @@ class TextTab(Tab):
             "so \u201cgit status\u201d is typed as git status, not Git status.\n"
             "In code editors (VS Code, Zed, JetBrains IDEs...) no period is added at the end.\n\n"
             "Everywhere else, including chat apps, punctuation is as usual."))
-        fine.attach(plain_check, 0, frow, 2, 1)
+        setting(fine, frow, plain_check, "")
         frow += 1
         return frow
 
@@ -253,12 +259,7 @@ class TextTab(Tab):
         if not os.environ.get("FLATPAK_ID"):
             fine.attach(subheading(tr("Inserting text")), 0, frow, 2, 1)
             frow += 1
-            # The dropdown sits right beside its label at its own width, so
-            # the two read as one setting.
-            inject_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-            inject_row.pack_start(inject_label, False, False, 0)
-            inject_row.pack_start(inject_combo, False, False, 0)
-            fine.attach(inject_row, 0, frow, 2, 1)
+            setting(fine, frow, inject_label, "", inject_combo)
             frow += 1
 
             # Paste puts the dictation on the clipboard, replacing whatever was
@@ -280,7 +281,7 @@ class TextTab(Tab):
                 "CopyQ and most GNOME clipboard extensions honour (on Wayland that needs\n"
                 "wl-clipboard 2.3 or newer). On GNOME, with this on, a window flashes at\n"
                 "each paste."))
-            fine.attach(restore_check, 0, frow, 2, 1)
+            setting(fine, frow, restore_check, "")
             frow += 1
         return frow
 
@@ -302,10 +303,11 @@ class TextTab(Tab):
                "with a capital, and what's in\ntheir windows, so \u201cclick Save\u201d can "
                "press a button by its name. On GNOME it needs TuxTalk's GNOME extension "
                "on too.\nApps use a little more memory."))
-        fine.attach(check, 0, frow + 1, 2, 1)
+        setting(fine, frow + 1, check, "")
         self._a11y_note = Gtk.Label(label=A11Y_DESKTOPS_NOTE, xalign=0, wrap=True)
         self._a11y_note.get_style_context().add_class("dim-label")
         self._a11y_note.set_no_show_all(True)
+        under_label(check, self._a11y_note)
         fine.attach(self._a11y_note, 0, frow + 2, 2, 1)
         check.connect("toggled", self._on_a11y_switch_toggled)
         if on and not a11y_switch.turned_on_by_tuxtalk():
@@ -370,15 +372,15 @@ class TextTab(Tab):
         combo = dropdown(Gtk.ComboBoxText())
         label.set_mnemonic_widget(combo)
         automatic = ai_download.chosen_model("auto").name
-        combo.append("auto", tr("Automatic ({model} for this computer)").format(model=automatic))
+        combo.append("auto", tr("Automatic ({model})").format(model=automatic))
         combo.append(ai_download.LARGE, tr("{model}, better").format(model=large.name))
         combo.append(ai_download.SMALL, tr("{model}, lighter").format(model=small.name))
         combo.set_active_id(self.config.get("ai_model", "auto"))
         combo.connect("changed", self._on_ai_model_changed)
-        line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        line.pack_start(label, False, False, 0)
-        line.pack_start(combo, False, False, 0)
-        fine.attach(line, 0, frow, 2, 1)
+        setting(fine, frow, label, "", combo)
+        follow_choice(combo, label, lambda choice: tr(
+            "Automatic ({model} for this computer)").format(model=automatic)
+            if choice == "auto" else "")
         return frow + 1
 
     def _on_ai_model_changed(self, combo):
@@ -427,7 +429,7 @@ class TextTab(Tab):
                "off\nstops that; what's logged stays until you click Clear log now.")
         )
         self.log_transcripts_check.connect("toggled", self._on_log_transcripts_toggled)
-        fine.attach(self.log_transcripts_check, 0, frow, 2, 1)
+        setting(fine, frow, self.log_transcripts_check, "")
         frow += 1
 
         # Clear whatever is already on disk — the log holds past transcriptions
@@ -443,9 +445,9 @@ class TextTab(Tab):
         frow += 1
         return frow
 
-    def _period_row(self):
+    def _period_row(self, fine, frow):
         """Period at the end: one dropdown over auto_period and
-        no_final_period, beside its label."""
+        no_final_period. Returns the next row."""
         label = tip_label(
             tr("Period at the end"),
             tr("How a dictation ends.\n"
@@ -459,11 +461,7 @@ class TextTab(Tab):
             combo.append(choice, text)
         combo.set_active_id(period_choice(self.config))
         combo.connect("changed", self._period_changed)
-        label.set_mnemonic_widget(combo)
-        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        row.pack_start(label, False, False, 0)
-        row.pack_start(combo, False, False, 0)
-        return row
+        return setting(fine, frow, label, "", combo)
 
     def _period_changed(self, combo):
         choice = combo.get_active_id()
@@ -489,7 +487,7 @@ class TextTab(Tab):
         Returns the next row."""
         combo = dropdown(Gtk.ComboBoxText())
         for nid, (nlabel, _digits, _small) in NUMBER_CHOICES.items():
-            combo.append(nid, nlabel)
+            combo.append(nid, NUMBER_ENTRIES.get(nid, nlabel))
         combo.set_active_id(number_choice(self.config))
 
         def changed(c):
@@ -511,8 +509,41 @@ class TextTab(Tab):
             "and so do fractions.\n"
             "Many writing styles spell out one to nine and use digits from 10 up.\n"
             "Works in English, German, Spanish, French, Italian, Portuguese, Dutch and Danish."))
-        return setting(grid, row, label, tr("\u201ctwenty-five\u201d as 25, or as the speech "
-                          "model writes it."), combo)
+        row = setting(grid, row, label, tr("\u201ctwenty-five\u201d as 25, or as the speech "
+                         "model writes it."), combo)
+        follow_choice(combo, label, lambda choice: NUMBER_CHOICES[choice][0]
+                      if choice in NUMBER_ENTRIES else "")
+        return row
+
+    def show_keys(self):
+        """Word the tooltip of "Send each dictation automatically" for the
+        dictation keys picked: a tap key can't be held to keep talking."""
+        hold, toggle = self.config.get("hotkey"), self.config.get("toggle_hotkey")
+        off = holding_off(hold, toggle)
+        key = shown_name(toggle if off else hold) or tr("the hotkey")
+        during = tr(
+            "During the wait, tap {key} to hold the send: the text stays in the box, so you\n"
+            "can fix it or add a screenshot, then press Enter yourself. To go on dictating,\n"
+            "tap {key} again, talk, and tap once more; that message is sent when you're done.\n"
+            "A sent dictation can't be changed with \u201cedit that\u201d, so tap {key} first "
+            "if you want to.") if off else tr(
+            "During the wait, tap {key} to hold the send: the text stays in the box, so you\n"
+            "can fix it or add a screenshot, then press Enter yourself. Hold {key} instead\n"
+            "to keep talking; that message is sent when you're done. A sent dictation\n"
+            "can't be changed with \u201cedit that\u201d, so tap {key} first if you want to.")
+        self._send_check.set_tooltip_text("\n\n".join((
+            tr("After each dictation TuxTalk presses Enter for you, so a chat message is sent.\n"
+               "Not in the terminals TuxTalk knows (all the common ones), where it would run the\n"
+               "words as a command (say “press enter” to run one), nor in text editors and word\n"
+               "processors, where Enter would only start a new line."),
+            during.format(key=key),
+            tr("If what you said ends on a word like \u201cand\u201d or \u201cthe\u201d, it "
+               "was probably\n"
+               "cut off, so it isn't sent. Where TuxTalk can't tell which window has the focus\n"
+               "(COSMIC, GNOME on Wayland without TuxTalk's extension), nothing is sent\n"
+               "by itself."),
+            tr("With this off, end any dictation with \u201cpress enter\u201d to send just that "
+               "one."))))
 
     def _send_automatically_option(self, grid, row):
         """The "Send each dictation automatically" tickbox at *row*, with its
@@ -521,23 +552,8 @@ class TextTab(Tab):
         the next row."""
         check = Gtk.CheckButton(label=tr("Send each dictation automatically (press Enter)"))
         check.set_active(bool(self.config.get("press_enter_after", False)))
-        key = shown_name(self.config.get("hotkey")) or tr("the hotkey")
-        check.set_tooltip_text(tr(
-            "After each dictation TuxTalk presses Enter for you, so a chat message is sent.\n"
-            "Not in the terminals TuxTalk knows (all the common ones), where it would run the\n"
-            "words as a command (say “press enter” to run one), nor in text editors and word\n"
-            "processors, where Enter would only start a new line.\n\n"
-            "During the wait, tap {key} to hold the send: the text stays in the box, so you\n"
-            "can fix it or add a screenshot, then press Enter yourself. Hold {key} instead\n"
-            "to keep talking; that message is sent when you're done. A sent dictation\n"
-            "can't be changed with \u201cedit that\u201d, so tap {key} first if you want to.\n\n"
-            "If what you said ends on a word like \u201cand\u201d or \u201cthe\u201d, it was "
-            "probably\n"
-            "cut off, so it isn't sent. Where TuxTalk can't tell which window has the focus\n"
-            "(COSMIC, GNOME on Wayland without TuxTalk's extension), nothing is sent\n"
-            "by itself.\n\n"
-            "With this off, end any dictation with \u201cpress enter\u201d to send just that one.")
-            .format(key=key))
+        self._send_check = check
+        self.show_keys()
 
         waits = dropdown(Gtk.ComboBoxText())
         for seconds in range(5):
@@ -550,7 +566,7 @@ class TextTab(Tab):
             "press_enter_delay", float(c.get_active_id())) if c.get_active_id() else None)
 
         choice = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        send_label = Gtk.Label(label=tr("Send:"), xalign=0)
+        send_label = Gtk.Label(label=tr("Send"), xalign=0)
         send_label.set_mnemonic_widget(waits)     # a screen reader names the list by it
         send_label.get_accessible().set_name(tr("When to send"))
         choice.pack_start(send_label, False, False, 0)
