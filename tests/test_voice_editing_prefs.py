@@ -271,3 +271,25 @@ def test_a_paused_voice_editing_still_says_what_it_does_after_a_new_key(prefs_wi
     window.labs_tab.show_keys()
     says = description(window.ai.checks["voice_editing"])
     assert "The AI is paused" in says and "hold Shift and F7" in says
+
+
+def test_the_paused_line_starts_where_the_tickboxs_words_do(prefs_window, monkeypatch):
+    """As the line above it does, on both tabs, from the moment the tab
+    shows: GTK had laid the line out before it knew where the words are."""
+    from gtk_keys import settle
+    from tuxtalk.ai import pause as ai_pause
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
+    monkeypatch.setattr(ai_download, "chosen_model_waiting", lambda setting=None: False)
+    monkeypatch.setattr(ai_pause, "is_paused", lambda: True)
+    prefs = prefs_window(ai_corrections=True, voice_editing=True)
+    prefs.window.show_all()
+    starts = {}
+    for tab in range(prefs.notebook.get_n_pages()):
+        prefs.notebook.set_current_page(tab)
+        settle()
+        for key, note in prefs.ai._paused_notes.items():
+            if note.get_mapped():
+                starts[key] = (note.get_allocation().x,
+                               prefs.ai.checks[key].get_child().get_allocation().x)
+    assert set(starts) == {"ai_corrections", "voice_editing"}
+    assert all(note == words for note, words in starts.values()), starts

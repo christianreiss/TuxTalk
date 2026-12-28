@@ -105,6 +105,8 @@ def under_label(check, widget):
         start = allocation.x - check.get_allocation().x
         if start >= 0 and widget.get_margin_start() != start:
             widget.set_margin_start(start)
+            # GTK drops the new layout this asks for in the middle of one.
+            GLib.idle_add(widget.queue_resize)
     check.get_child().connect("size-allocate", place)
 
 
