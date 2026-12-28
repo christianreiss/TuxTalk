@@ -330,7 +330,14 @@ def _update_block(is_flatpak):
         "   – <b>Arch (AUR):</b> update with your AUR helper, e.g.\n"
         "     <tt>yay -S tuxtalk-appimage</tt> or <tt>yay -S tuxtalk</tt>.") + "\n" + tr(
         "   – <b>While TuxTalk runs:</b> when apt, dnf or pacman updates the .deb, .rpm or\n"
-        "     <tt>tuxtalk</tt> AUR package, TuxTalk offers to restart into the new version.")
+        "     <tt>tuxtalk</tt> AUR package, TuxTalk offers to restart into the new version."
+    ) + "\n" + tr(
+        "   – <b>AppImage, by itself:</b> with \"Install updates automatically\" picked in\n"
+        "     Preferences → System, TuxTalk installs a new version and restarts into it, once\n"
+        "     you haven't dictated for two minutes and no TuxTalk window is open."
+    ) + "\n" + tr(
+        "   – <b>AppImage, an update that fails to start:</b> when TuxTalk can't come up in the\n"
+        "     version it just restarted into, the one before it comes back and says so.")
 
 
 def _key_lines(hold, paste_key, prefs_key, is_flatpak):
