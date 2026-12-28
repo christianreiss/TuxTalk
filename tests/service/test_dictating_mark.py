@@ -126,6 +126,7 @@ def loop(monkeypatch):
     monkeypatch.setattr(tick.live_text, "tick", lambda now: None)
     monkeypatch.setattr(tick.mouse_grid, "close", lambda why: None)
     monkeypatch.setattr(tick.virtual_pointer, "close", lambda: None)
+    monkeypatch.setattr(tick.last_dictation, "let_go_once_cleared", lambda: None)
 
     def under_way(recording, typed):
         monkeypatch.setattr(tick.rs, "state",
