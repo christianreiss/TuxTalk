@@ -196,11 +196,15 @@ def start_ai():
     _apply_ai(settings.ai_model, ai_corrections or voice_editing)
 
 
-def follow_ai_pause() -> None:
+def follow_ai_pause(load_speech_model) -> bool:
     """Stop the AI engine once the menu paused it, or start it again once it
-    was resumed (ai/pause.py)."""
-    if ai_pause.is_paused() != ai_paused:
-        _apply_ai(settings.ai_model, ai_corrections or voice_editing)
+    was resumed (ai/pause.py): True then. *load_speech_model* is called
+    before that start, as Power Saving may have let the speech model go, and
+    the AI takes what graphics memory is left (start_ai)."""
+    if ai_pause.is_paused() == ai_paused:
+        return False
+    _apply_ai(settings.ai_model, ai_corrections or voice_editing, load_speech_model)
+    return not ai_paused
 
 
 # The model file the running AI engine was started with (ai_download.model_path).
@@ -231,10 +235,11 @@ class _InTurn:
 _ai_changes = _InTurn()
 
 
-def _apply_ai(model_setting, want_ai):
+def _apply_ai(model_setting, want_ai, before_start=lambda: None):
     """Start, stop or restart the AI engine: on when *want_ai* and the menu
     hasn't paused it, on the model *model_setting* picks (ai_download.chosen),
-    started again when that is another file than the one it runs."""
+    started again when that is another file than the one it runs.
+    *before_start* is called ahead of a start, on its thread."""
     global ai_engine, _ai_model_file, ai_paused
     ai_paused = ai_pause.is_paused()
     want_ai = want_ai and not ai_paused
@@ -256,7 +261,10 @@ def _apply_ai(model_setting, want_ai):
     _ai_model_file = model_file
 
     def start():
-        if ai_engine is starting:       # not paused or turned off before its turn came
+        # Each only if it wasn't paused or turned off before its turn came.
+        if ai_engine is starting:
+            before_start()
+        if ai_engine is starting:
             starting.start()
     _ai_changes.run(start)
 

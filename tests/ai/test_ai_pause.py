@@ -12,7 +12,7 @@ import pytest
 from tuxtalk.ai import download as ai_download, pause as ai_pause
 from tuxtalk.config import Settings
 from tuxtalk.desktop import detect as desktop_detect
-from tuxtalk.service import dictation_text, dictation_worker, live_settings as live
+from tuxtalk.service import dictation_text, dictation_worker, engine, live_settings as live
 from tuxtalk.service import tick as service_tick
 
 LLAMA_SERVER = """#!{python}
@@ -64,7 +64,7 @@ def _tick():
 @pytest.fixture
 def service(tmp_path, monkeypatch):
     """The dictation service's settings and AI engine, with the stand-in
-    downloaded as llama-server; nothing is on yet."""
+    downloaded as llama-server and a speech model loaded; nothing is on yet."""
     binary = tmp_path / "llama-server"
     binary.write_text(LLAMA_SERVER.format(python=sys.executable))
     binary.chmod(0o755)
@@ -73,6 +73,7 @@ def service(tmp_path, monkeypatch):
     monkeypatch.setattr(live, "ai_engine", None)
     monkeypatch.setattr(live, "ai_paused", False)
     monkeypatch.setattr(live, "config_file_changed", lambda: False)
+    monkeypatch.setattr(engine, "model", object())
     yield live
     if live.ai_engine is not None:
         live.ai_engine.stop()
@@ -121,6 +122,34 @@ def test_a_quick_resume_starts_the_ai_only_once_the_old_one_is_gone(service, mon
     assert _until(live.ai_engine.is_ready)
 
 
+def test_resumed_while_the_speech_model_rests_that_loads_first(service, monkeypatch, ai_settled):
+    """The AI takes what the graphics card has left, so the speech model
+    Power Saving let go found no room on it at the next dictation (#62)."""
+    cfg = Settings(ai_corrections=True)
+    ai_pause.toggle(cfg)
+    live.apply(cfg)
+    power_saving = types.SimpleNamespace(auto_timeout_enabled=True, auto_timeout_minutes=5)
+    svc = service_tick.ServiceState(power_saving)
+    svc.last_activity -= 600                    # nothing dictated for 10 minutes
+    service_tick.tick(power_saving, svc)
+    assert engine.model is None
+
+    ai_when_loading, speech_model = [], object()
+
+    def build(_settings):
+        ai_when_loading.append(live.ai_engine.server._proc)
+        return speech_model
+    monkeypatch.setattr(engine, "build", build)
+    ai_pause.toggle(cfg)
+    svc.last_config_check = 0
+    service_tick.tick(power_saving, svc)
+    ai_settled()
+    assert ai_when_loading == [None] and _engine_process().poll() is None
+    # Nor does Power Saving let it go again at once.
+    service_tick.tick(power_saving, svc)
+    assert engine.model is speech_model
+
+
 def test_paused_again_before_it_started_the_ai_never_starts(service, monkeypatch, ai_settled):
     monkeypatch.setenv("ENDS_AFTER_S", "1")
     cfg = Settings(ai_corrections=True)
@@ -140,11 +169,11 @@ def test_paused_again_before_it_started_the_ai_never_starts(service, monkeypatch
 def test_a_dictation_under_way_keeps_the_ai_until_its_typed(service, monkeypatch):
     cfg = Settings(ai_corrections=True)
     live.apply(cfg)
-    engine = live.ai_engine
+    running = live.ai_engine
     ai_pause.toggle(cfg)
     monkeypatch.setattr(dictation_worker, "idle", lambda: False)
     _tick()
-    assert live.ai_engine is engine and _engine_process().poll() is None
+    assert live.ai_engine is running and _engine_process().poll() is None
     monkeypatch.setattr(dictation_worker, "idle", lambda: True)
     _tick()
     assert live.ai_engine is None
