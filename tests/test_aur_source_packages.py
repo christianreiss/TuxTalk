@@ -202,8 +202,10 @@ def test_a_comment_saying_no_isolation_doesnt_make_a_build_offline(tmp_path):
         assert_builds_from_arch_packages(pkgbuild)
 
 
-def test_tuxtalk_package_is_this_version():
-    assert pkgbuild_values(TUXTALK / "PKGBUILD", "pkgver")["pkgver"] == [PYPROJECT_VERSION]
+def test_tuxtalk_package_is_the_release_this_version_is_made_from():
+    """This fork's own builds ("0.30.0+chris.1") aren't in the AUR."""
+    release = PYPROJECT_VERSION.split("+")[0]
+    assert pkgbuild_values(TUXTALK / "PKGBUILD", "pkgver")["pkgver"] == [release]
 
 
 def test_every_dependency_tuxtalk_imports_has_its_arch_package():

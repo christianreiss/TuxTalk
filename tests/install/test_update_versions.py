@@ -22,3 +22,18 @@ def test_a_test_build_is_offered_the_release_of_its_numbers(test_build):
     assert compare_versions(test_build, "v0.30.0")
     assert not compare_versions(test_build, "v0.29.0")
     assert not compare_versions("0.30.0", "v" + test_build)
+
+
+@pytest.mark.parametrize("older, newer", [
+    ("0.29.0", "0.30.0+chris.1"),
+    ("0.30.0b1", "0.30.0+chris.1"),
+    ("0.30.0", "0.30.0+chris.1"),
+    ("0.30.0+chris.1", "0.30.0+chris.2"),
+    ("0.30.0+chris.9", "0.30.0+chris.10"),
+    ("0.30.0+chris.2", "0.30.1"),
+    ("0.30.0+chris.2", "0.31.0+chris.1"),
+])
+def test_this_forks_builds_come_after_the_release_they_are_made_from(older, newer):
+    assert compare_versions(older, "v" + newer)
+    assert not compare_versions(newer, "v" + older)
+    assert not compare_versions(newer, "v" + newer)

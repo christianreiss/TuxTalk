@@ -69,13 +69,14 @@ def compare_versions(current: str, latest: str) -> bool:
     """Whether the version *latest* ("v0.5.0") is newer than *current*
     ("0.4.0"). A test build's version, its numbers with anything after them
     ("0.30.0b1"), comes before the release of the same numbers: the updater
-    offers its testers the real one."""
-    def parse_version(v: str) -> Tuple[Tuple[int, ...], bool]:
-        """(the numbers, whether nothing follows them) of *v*."""
-        found = re.match(r"(\d+(?:\.\d+)*)(.*)", v.lstrip("v"))
+    offers its testers the real one. This fork's builds ("0.30.0+chris.2")
+    come after that release, in their own order, and before the next one."""
+    def parse_version(v: str) -> Tuple[Tuple[int, ...], bool, int]:
+        """(the numbers, whether it's no test build, the fork's build) of *v*."""
+        found = re.match(r"(\d+(?:\.\d+)*)(?:\+chris\.(\d+))?(.*)", v.lstrip("v"))
         if found is None:
-            return (0,), True
-        return tuple(int(n) for n in found[1].split(".")), not found[2]
+            return (0,), True, 0
+        return tuple(int(n) for n in found[1].split(".")), not found[3], int(found[2] or 0)
 
     return parse_version(latest) > parse_version(current)
 

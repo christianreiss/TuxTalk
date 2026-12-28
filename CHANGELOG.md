@@ -3,6 +3,14 @@
 All notable changes to TuxTalk are documented here. It was called TalkType
 before 0.15.0, so older entries use that name.
 
+## [0.30.0+chris.1] - not released
+
+This is a build of a fork of TuxTalk. FORK.md says what differs from the
+original and how to go back to it.
+
+- The version is 0.30.0+chris.1, in About and to dnf: it counts as newer
+  than 0.30.0 and older than 0.30.1.
+
 ## [0.30.0] - 2026-12-23
 
 - A quiet voice, from a microphone too far away or turned far down, is less
