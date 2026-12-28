@@ -1126,14 +1126,10 @@ def edit_that(chat, monkeypatch):
     ..." rewrites what was typed, in the window that has the focus."""
     from tuxtalk.output import clipboard
 
-    class Engine:
-        def is_ready(self):
-            return True
-
-        def edit(self, text, instruction, keep_lines, load_wait=None):
-            return "Hope to see you at noon!"
+    ai = types.SimpleNamespace(is_ready=lambda: True, wait_for_model=lambda limit: True,
+                               edit=lambda *a, **k: "Hope to see you at noon!")
     monkeypatch.setattr(live, "voice_editing", True)
-    monkeypatch.setattr(live, "ai_engine", Engine())
+    monkeypatch.setattr(live, "ai_engine", ai)
     monkeypatch.setattr(keyboard_output, "is_wayland_session", lambda: True)
     backend = output_backends.output_backend()
     # Selecting what was typed is faked; Enter goes to the test's keyboard.
