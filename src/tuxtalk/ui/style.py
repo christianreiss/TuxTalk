@@ -16,6 +16,7 @@ written twice gets fixed in one copy and forgotten in the other.
 import ctypes
 import gc
 import math
+import re
 
 import gi
 
@@ -86,6 +87,18 @@ def is_x11(display):
 # names of those that are files (add_sheet).
 _sheets_on_screen = set()
 
+# A colour the theme names, or colors.css from the theme's.
+_NAMED_COLOR = re.compile(rb"@(theme|tt)_")
+
+
+def theme_color(name):
+    """The colour the theme or colors.css calls *name*, as a Gdk.RGBA. None
+    where nothing has that name, or without a screen to have a theme."""
+    if Gdk.Screen.get_default() is None:
+        return None
+    found, rgba = Gtk.Label().get_style_context().lookup_color(name)
+    return rgba if found else None
+
 
 def add_screen_css(css: bytes, priority=Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION) -> bool:
     """Put the stylesheet *css* on the default screen, once per process for
@@ -93,11 +106,14 @@ def add_screen_css(css: bytes, priority=Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
     never reaches the widgets inside it. A sheet's rules reach every window
     of the process, so most scope theirs with a class of their own; the
     tray menu's doesn't, and styles every menu in the tray's process. False
-    when there is no screen (a headless run) or the sheet didn't load
-    (logged): the window then opens in the theme's look rather than not at
-    all."""
+    when there is no screen (a headless run), when the sheet didn't load
+    (logged), or when it uses the theme's colours by name and the theme has
+    no such names (its words would come out black, whatever is behind them):
+    the window then opens in the theme's look rather than not at all."""
     if css in _sheets_on_screen:
         return True
+    if _NAMED_COLOR.search(css) and theme_color("theme_bg_color") is None:
+        return False
     screen = Gdk.Screen.get_default()
     if screen is None:
         return False

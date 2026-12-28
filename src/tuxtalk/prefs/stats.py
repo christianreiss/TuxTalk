@@ -196,7 +196,7 @@ class StatsTab(Tab):
 
         style = widget.get_style_context()
         fg = style.get_color(Gtk.StateFlags.NORMAL)
-        bar = colors.rgba("good")
+        bar = colors.rgba("good") or fg
 
         # Baseline
         cr.set_source_rgba(fg.red, fg.green, fg.blue, 0.25)

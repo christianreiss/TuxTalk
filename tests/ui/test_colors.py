@@ -201,9 +201,42 @@ def test_the_hint_in_an_empty_text_box_can_be_read(dark_or_light, desktop):
 
 
 def test_colored_words_are_plain_without_a_screen(monkeypatch):
-    monkeypatch.setattr(colors.Gdk.Screen, "get_default", lambda: None)
+    monkeypatch.setattr(Gdk.Screen, "get_default", lambda: None)
     monkeypatch.setattr(colors, "_words", colors._ColoredWords())
     assert colors.colored("bad", "Failed") == "Failed"
+
+
+@pytest.fixture
+def theme_without_names(monkeypatch, tmp_path):
+    """A desktop theme that gives its colours no names, as few do."""
+    sheet = tmp_path / "share/themes/Nameless/gtk-3.0/gtk.css"
+    sheet.parent.mkdir(parents=True)
+    sheet.write_text("window { background-color: #222222; color: #eeeeee; }")
+    monkeypatch.setenv("GTK_DATA_PREFIX", str(tmp_path))
+    monkeypatch.setattr(ui_style, "_sheets_on_screen", set())
+    settings = Gtk.Settings.get_default()
+    settings.set_property("gtk-theme-name", "Nameless")
+    yield
+    settings.reset_property("gtk-theme-name")
+
+
+def test_a_theme_that_names_no_colours_keeps_its_own_look(theme_without_names):
+    """TuxTalk's are made of the theme's: words and backgrounds came out
+    black, or not at all."""
+    window = Gtk.OffscreenWindow()
+    ui_style.use_tuxtalk_style(window)
+    assert not window.get_style_context().has_class(ui_style.STYLE_CLASS)
+    assert colors.colored("bad", "Failed") == "Failed"
+    assert ui_style.desktop_accent_rgb() == ui_style.FALLBACK_ACCENT
+    from tuxtalk.sound.mic_test import SegmentedVUMeter
+    meter = SegmentedVUMeter(num_segments=2)
+    window.add(meter)
+    window.show_all()
+    meter.set_value(0.5)
+    drawn_again()
+    line = _pixels(window)[10]
+    assert line[20] == (0xee,) * 3 and line[-20] != line[20]
+    window.destroy()
 
 
 def test_the_download_windows_button_text_and_state_can_be_read(dark_or_light):
