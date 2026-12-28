@@ -159,25 +159,25 @@ _CSS = b"""
        instead of adding a third loud colour. */
     .tt-quit {
         background-image: none;
-        background-color: rgba(255, 255, 255, 0.10);
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        background-color: alpha(@tt_text, 0.10);
+        border: 1px solid @tt_edge;
         border-radius: 6px;
         padding: 6px 14px;
     }
     .tt-quit:hover {
-        background-color: rgba(255, 255, 255, 0.17);
+        background-color: alpha(@tt_text, 0.17);
     }
     .tt-quit:active {
-        background-color: rgba(255, 255, 255, 0.22);
+        background-color: alpha(@tt_text, 0.22);
     }
     .tt-rec-card {
-        border: 2px solid #4a90e2;
+        border: 2px solid @tt_mark;
         border-radius: 10px;
         padding: 12px 14px;
-        background-color: rgba(74, 144, 226, 0.10);
+        background-color: alpha(@theme_selected_bg_color, 0.10);
     }
     .tt-rec-tag {
-        color: #7fb2f0;
+        color: @tt_link;
         font-weight: bold;
         font-size: 9pt;
     }

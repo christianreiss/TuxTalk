@@ -16,30 +16,30 @@ from tuxtalk.ui.style import add_screen_css  # noqa: E402
 
 logger = setup_logger(__name__)
 
-# The tray menu's look (a solid dark background, for readability). Unscoped:
+# The tray menu's look (a solid background, for readability). Unscoped:
 # it reaches every menu the tray's process shows, a dropdown's list included.
 _MENU_CSS = b"""
 menu {
-    background-color: #2d2d2d;
-    border: 1px solid #1a1a1a;
+    background-color: @tt_window;
+    border: 1px solid @tt_line;
     border-radius: 8px;
     padding: 4px 0;
 }
 menuitem {
     padding: 6px 12px;
-    color: #ffffff;
+    color: @tt_text;
 }
 menuitem:hover {
-    background-color: #404040;
+    background-color: @tt_chosen;
 }
 menuitem:disabled {
-    color: #888888;
+    color: @tt_dim;
 }
 menuitem label {
     color: inherit;
 }
 separator {
-    background-color: #404040;
+    background-color: @tt_line;
     margin: 4px 8px;
 }
 """

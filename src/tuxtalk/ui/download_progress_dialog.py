@@ -39,32 +39,32 @@ def succeeded(results, name):
 _STYLE_CLASS = "tuxtalk-download-dialog"
 _CSS = b"""
     .tuxtalk-download-dialog {
-        background-color: #2b2b2b;
+        background-color: @tt_window;
     }
     .tuxtalk-download-dialog .task-box {
-        background-color: #363636;
+        background-color: @tt_card;
         border-radius: 8px;
         padding: 15px;
         margin: 8px;
     }
     .tuxtalk-download-dialog .task-title {
-        color: #ffffff;
+        color: @tt_text;
         font-weight: bold;
         font-size: 14px;
     }
     .tuxtalk-download-dialog .task-status {
-        color: #b8b8b8;
+        color: @tt_dim;
         font-size: 12px;
     }
     .tuxtalk-download-dialog progressbar {
         min-height: 20px;
     }
     .tuxtalk-download-dialog progressbar progress {
-        background-color: #4285f4;
+        background-color: @tt_mark;
         border-radius: 4px;
     }
     .tuxtalk-download-dialog progressbar trough {
-        background-color: #1a1a1a;
+        background-color: @tt_button;
         border-radius: 4px;
     }
 """
