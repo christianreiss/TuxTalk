@@ -217,15 +217,15 @@ def is_parakeet() -> bool:
 
 def wake(fresh: bool = False):
     """The speech model, loaded again first if Power Saving let it go, or
-    None if it won't load. Called with *fresh* when a recording starts,
-    and without before its transcription, which doesn't try again after
-    the start's try failed: one dictation, one notice."""
+    None if it won't load. Called with *fresh* when a recording starts or
+    the AI is resumed, and without before a transcription, which doesn't
+    try again after the start's try failed: one dictation, one notice."""
     global model, _wake_failed
     with _model_lock:
         if model is None:
             if _wake_failed and not fresh:
                 return None
-            logger.info("Power saving: loading the speech model again for this dictation")
+            logger.info("Power saving: loading the speech model again")
             try:
                 # Not build_or_exit: its fallback saves another model
                 # over the user's choice, which a graphics card that fails

@@ -437,14 +437,15 @@ def restyle(text: str, instruction: str, beeps_on: bool):
     (voice_edit_rules.restyle_keeps_facts)."""
     from tuxtalk.ai import cleanup as ai_cleanup
     ai = live.ai_engine
-    result, why = None, ""
+    result, why, notice = None, "", "tone_not_changed"
     # The AI sees real line breaks, never the marker that stands for them.
     plain = text.replace(LINE_BREAK, "\n")
     if len(plain) > ai_cleanup.MAX_EDIT_CHARS:
         why = "too long"
+    elif live.ai_paused:
+        why, notice = "the AI is paused", "tone_paused"
     elif ai is None or not ai.is_ready():
-        why = ("the AI is paused" if live.ai_paused else
-               "the AI is off" if ai is None else "the AI is still starting")
+        why = "the AI is off" if ai is None else "the AI is still starting"
     else:
         # The words wait to be typed: no longer than a correction's would.
         result = ai.edit(plain, instruction,
@@ -458,7 +459,7 @@ def restyle(text: str, instruction: str, beeps_on: bool):
             why, result = "the rewrite lost a number or a \"not\", or added too much", None
     if result is None:
         logger.info(f"Tone not changed ({why}); typing the words as spoken")
-        notices.edit_problem("tone_paused" if live.ai_paused else "tone_not_changed", beeps_on)
+        notices.edit_problem(notice, beeps_on)
         return None
     logger.info("Tone changed before typing")
     return result.replace("\n", LINE_BREAK)

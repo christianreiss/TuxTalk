@@ -107,12 +107,10 @@ def test_text_without_corrections_never_touches_the_engine():
     assert engine.asked == []
 
 
-def test_settings_start_and_stop_the_engine(monkeypatch):
-    import threading
-
+def test_settings_start_and_stop_the_engine(monkeypatch, ai_settled):
     from tuxtalk.ai import server as ai_server
     from tuxtalk.config import Settings
-    events, stopped = [], threading.Event()
+    events = []
 
     class Engine:
         def __init__(self, server):
@@ -121,9 +119,8 @@ def test_settings_start_and_stop_the_engine(monkeypatch):
         def start(self):
             events.append("start")
 
-        def stop(self):     # on a thread of its own
+        def stop(self):
             events.append("stop")
-            stopped.set()
 
     monkeypatch.setattr(ai, "CorrectionEngine", Engine)
     monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
@@ -135,12 +132,13 @@ def test_settings_start_and_stop_the_engine(monkeypatch):
     assert isinstance(live.ai_engine.server, ai_server.AIServer)
     assert live.ai_engine.server._warm_up == ai.warm_up_messages()
     live.apply(Settings(remove_fillers=True, ai_corrections=True))
+    ai_settled()
     live.apply(Settings(remove_fillers=False, ai_corrections=False))
-    assert stopped.wait(5)
+    ai_settled()
     assert events == ["start", "stop"] and live.ai_engine is None
 
 
-def test_the_ai_waits_at_startup_until_asked(monkeypatch):
+def test_the_ai_waits_at_startup_until_asked(monkeypatch, ai_settled):
     """The service applies its settings before the speech model loads: the
     AI engine starts only when start_ai says the speech model is in."""
     from tuxtalk.config import Settings
@@ -158,8 +156,10 @@ def test_the_ai_waits_at_startup_until_asked(monkeypatch):
     monkeypatch.setattr(live, "ai_engine", None)
 
     live.apply(Settings(ai_corrections=True), start_ai=False)
+    ai_settled()
     assert live.ai_engine is None and events == []
     live.start_ai()
+    ai_settled()
     assert events == ["start"] and live.ai_engine is not None
 
 

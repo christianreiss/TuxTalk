@@ -123,6 +123,9 @@ place, brings it back.
     voice or a tone word that needs the AI says that it's paused.
   • The AI stays paused until you resume it or log out, even when TuxTalk restarts. Your
     settings in Preferences stay as they are.
+  • Close the game before you resume the AI: while the card is still full, the AI goes to the
+    processor instead, where it's slower, until it has rested for 5 minutes or you pause and
+    resume it once more.
   • It's in the menu while <b>Fix self-corrections with AI</b> or <b>Voice editing</b> is
     on. On GNOME, the TuxTalk extension has it from version 36: after the extension
     updates, log out and back in once.

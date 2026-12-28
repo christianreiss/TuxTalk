@@ -7,7 +7,7 @@ import threading
 
 from tuxtalk import config as config_module
 from tuxtalk import custom_words
-from tuxtalk.ai import pause as ai_pause
+from tuxtalk.ai import download as ai_download, pause as ai_pause
 from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk import languages
@@ -196,31 +196,59 @@ def start_ai():
     _apply_ai(settings.ai_model, ai_corrections or voice_editing)
 
 
-def follow_ai_pause() -> None:
+def follow_ai_pause(load_speech_model) -> bool:
     """Stop the AI engine once the menu paused it, or start it again once it
-    was resumed (ai/pause.py)."""
-    if ai_pause.is_paused() != ai_paused:
-        _apply_ai(settings.ai_model, ai_corrections or voice_editing)
+    was resumed (ai/pause.py): True then. *load_speech_model* is called
+    before that start, as Power Saving may have let the speech model go, and
+    the AI takes what graphics memory is left (start_ai)."""
+    if ai_pause.is_paused() == ai_paused:
+        return False
+    _apply_ai(settings.ai_model, ai_corrections or voice_editing, load_speech_model)
+    return not ai_paused
 
 
 # The model file the running AI engine was started with (ai_download.model_path).
 _ai_model_file = None
 
 
-def _apply_ai(model_setting, want_ai):
+class _InTurn:
+    """Stops and starts of the AI engine, each on a thread of its own once
+    the one before is done. A stop waits up to 5 s for the server to exit,
+    while the input thread, which asks for it, must keep reading the
+    hotkeys. A new engine started meanwhile could find the old one's memory
+    still taken, and keep part of its model on the processor for good."""
+
+    def __init__(self):
+        self._last = None
+
+    def run(self, work):
+        before = self._last
+
+        def after_it():
+            if before is not None:
+                before.join()
+            work()
+        self._last = threading.Thread(target=after_it, daemon=True, name="tt-ai-engine")
+        self._last.start()
+
+
+_ai_changes = _InTurn()
+
+
+def _apply_ai(model_setting, want_ai, before_start=lambda: None):
     """Start, stop or restart the AI engine: on when *want_ai* and the menu
     hasn't paused it, on the model *model_setting* picks (ai_download.chosen),
-    started again when that is another file than the one it runs."""
+    started again when that is another file than the one it runs.
+    *before_start* is called ahead of a start, on its thread."""
     global ai_engine, _ai_model_file, ai_paused
-    from tuxtalk.ai import download as ai_download
     ai_paused = ai_pause.is_paused()
+    if want_ai and ai_paused:
+        logger.info("The AI is paused from the menu, so its engine stays off")
     want_ai = want_ai and not ai_paused
     model_file = ai_download.model_path(model_setting)
     if ai_engine is not None and (not want_ai or model_file != _ai_model_file):
         stopping, ai_engine = ai_engine, None
-        # stop() can wait up to 5 s for the server to exit. This runs on the
-        # input thread, which must keep reading the hotkeys meanwhile.
-        threading.Thread(target=stopping.stop, daemon=True, name="tt-ai-stop").start()
+        _ai_changes.run(stopping.stop)
     if not want_ai or ai_engine is not None:
         return
     if not ai_download.is_installed(model_setting):
@@ -229,11 +257,18 @@ def _apply_ai(model_setting, want_ai):
         return
     from tuxtalk.ai import cleanup as ai_cleanup
     from tuxtalk.ai.server import AIServer
-    ai_engine = ai_cleanup.CorrectionEngine(
+    starting = ai_engine = ai_cleanup.CorrectionEngine(
         AIServer(warm_up=ai_cleanup.warm_up_messages(), model_setting=model_setting,
                  on_busy=on_ai_busy))
     _ai_model_file = model_file
-    ai_engine.start()
+
+    def start():
+        # Each only if it wasn't paused or turned off before its turn came.
+        if ai_engine is starting:
+            before_start()
+        if ai_engine is starting:
+            starting.start()
+    _ai_changes.run(start)
 
 
 # Global custom commands (loaded from config in main)

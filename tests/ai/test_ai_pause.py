@@ -11,11 +11,12 @@ import pytest
 
 from tuxtalk.ai import download as ai_download, pause as ai_pause
 from tuxtalk.config import Settings
-from tuxtalk.service import dictation_text, dictation_worker, live_settings as live
+from tuxtalk.desktop import detect as desktop_detect
+from tuxtalk.service import dictation_text, dictation_worker, engine, live_settings as live
 from tuxtalk.service import tick as service_tick
 
 LLAMA_SERVER = """#!{python}
-import http.server, json, sys
+import http.server, json, os, signal, sys, time
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
@@ -33,6 +34,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+def end(*_signal):
+    time.sleep(float(os.environ.get("ENDS_AFTER_S", 0)))
+    os._exit(0)
+
+signal.signal(signal.SIGTERM, end)
 port = int(sys.argv[sys.argv.index("--port") + 1])
 http.server.HTTPServer(("127.0.0.1", port), Handler).serve_forever()
 """
@@ -58,7 +64,7 @@ def _tick():
 @pytest.fixture
 def service(tmp_path, monkeypatch):
     """The dictation service's settings and AI engine, with the stand-in
-    downloaded as llama-server; nothing is on yet."""
+    downloaded as llama-server and a speech model loaded; nothing is on yet."""
     binary = tmp_path / "llama-server"
     binary.write_text(LLAMA_SERVER.format(python=sys.executable))
     binary.chmod(0o755)
@@ -67,13 +73,17 @@ def service(tmp_path, monkeypatch):
     monkeypatch.setattr(live, "ai_engine", None)
     monkeypatch.setattr(live, "ai_paused", False)
     monkeypatch.setattr(live, "config_file_changed", lambda: False)
+    monkeypatch.setattr(engine, "model", object())
     yield live
     if live.ai_engine is not None:
         live.ai_engine.stop()
 
 
 def _engine_process():
-    return live.ai_engine.server._proc
+    """The engine's process, once its turn to start has come."""
+    server = live.ai_engine.server
+    assert _until(lambda: server._proc is not None)
+    return server._proc
 
 
 def test_pausing_ends_the_engine_and_resuming_starts_it_again(service):
@@ -96,14 +106,74 @@ def test_pausing_ends_the_engine_and_resuming_starts_it_again(service):
     assert _engine_process().pid != process.pid
 
 
+def test_a_quick_resume_starts_the_ai_only_once_the_old_one_is_gone(service, monkeypatch):
+    """llama-server puts on the graphics card what fits as it starts: beside
+    the old one, still holding its 3 GB, that can be none of it."""
+    monkeypatch.setenv("ENDS_AFTER_S", "1")
+    cfg = Settings(ai_corrections=True)
+    live.apply(cfg)
+    assert _until(live.ai_engine.is_ready)
+    old = _engine_process()
+    for _pause_and_resume in range(2):
+        ai_pause.toggle(cfg)
+        _tick()
+    new = _engine_process()
+    assert old.poll() is not None and new.pid != old.pid
+    assert _until(live.ai_engine.is_ready)
+
+
+def test_resumed_while_the_speech_model_rests_that_loads_first(service, monkeypatch, ai_settled):
+    """The AI takes what the graphics card has left, so the speech model
+    Power Saving let go found no room on it at the next dictation (#62)."""
+    cfg = Settings(ai_corrections=True)
+    ai_pause.toggle(cfg)
+    live.apply(cfg)
+    power_saving = types.SimpleNamespace(auto_timeout_enabled=True, auto_timeout_minutes=5)
+    svc = service_tick.ServiceState(power_saving)
+    svc.last_activity -= 600                    # nothing dictated for 10 minutes
+    service_tick.tick(power_saving, svc)
+    assert engine.model is None
+
+    ai_when_loading, speech_model = [], object()
+
+    def build(_settings):
+        ai_when_loading.append(live.ai_engine.server._proc)
+        return speech_model
+    monkeypatch.setattr(engine, "build", build)
+    ai_pause.toggle(cfg)
+    svc.last_config_check = 0
+    service_tick.tick(power_saving, svc)
+    ai_settled()
+    assert ai_when_loading == [None] and _engine_process().poll() is None
+    # Nor does Power Saving let it go again at once.
+    service_tick.tick(power_saving, svc)
+    assert engine.model is speech_model
+
+
+def test_paused_again_before_it_started_the_ai_never_starts(service, monkeypatch, ai_settled):
+    monkeypatch.setenv("ENDS_AFTER_S", "1")
+    cfg = Settings(ai_corrections=True)
+    live.apply(cfg)
+    assert _until(live.ai_engine.is_ready)
+    ai_pause.toggle(cfg)
+    _tick()
+    ai_pause.toggle(cfg)
+    _tick()
+    resumed = live.ai_engine
+    ai_pause.toggle(cfg)
+    _tick()
+    ai_settled()
+    assert live.ai_engine is None and resumed.server._proc is None
+
+
 def test_a_dictation_under_way_keeps_the_ai_until_its_typed(service, monkeypatch):
     cfg = Settings(ai_corrections=True)
     live.apply(cfg)
-    engine = live.ai_engine
+    running = live.ai_engine
     ai_pause.toggle(cfg)
     monkeypatch.setattr(dictation_worker, "idle", lambda: False)
     _tick()
-    assert live.ai_engine is engine and _engine_process().poll() is None
+    assert live.ai_engine is running and _engine_process().poll() is None
     monkeypatch.setattr(dictation_worker, "idle", lambda: True)
     _tick()
     assert live.ai_engine is None
@@ -135,14 +205,88 @@ def test_a_changed_setting_doesnt_resume_the_ai(service, changed):
     assert live.ai_engine is None and live.ai_paused
 
 
-def test_a_restarted_service_leaves_the_ai_paused(service, monkeypatch):
+def test_a_restarted_service_leaves_the_ai_paused_and_logs_why(service, caplog):
     """A Performance preset or an update restarts it: the settings are
     applied, the speech model loads, then the AI would start."""
     cfg = Settings(ai_corrections=True)
     ai_pause.toggle(cfg)
     live.apply(cfg, start_ai=False)
-    live.start_ai()
+    with caplog.at_level("INFO", logger=live.logger.name):
+        live.start_ai()
     assert live.ai_engine is None and live.ai_paused
+    assert "The AI is paused from the menu" in caplog.text
+
+
+class Login:
+    """Logging in: the desktop makes the sockets of its display anew."""
+
+    def __init__(self, kind, sockets):
+        self.kind, self.sockets = kind, sockets
+
+    def again(self, at):
+        for socket in self.sockets:
+            socket.unlink(missing_ok=True)
+            socket.touch()
+            os.utime(socket, (at, at))
+
+
+@pytest.fixture(params=["wayland", "x11", "flatpak"])
+def login(request, tmp_path, monkeypatch):
+    """A first login, whose runtime folder stays for the next, as for a user
+    with lingering on."""
+    x11, runtime = tmp_path / "X11-unix", tmp_path / "run"
+    x11.mkdir()
+    runtime.mkdir(mode=0o700)
+    monkeypatch.setattr(desktop_detect, "X11_SOCKETS", str(x11))
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(runtime))
+    monkeypatch.setenv("DISPLAY", ":0")
+    sockets = [x11 / "X0"]
+    if request.param != "x11":
+        monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
+        sockets.append(runtime / "wayland-0")
+    if request.param == "flatpak":
+        monkeypatch.setenv("FLATPAK_ID", "io.github.ronb1964.TuxTalk")
+    login = Login(request.param, sockets)
+    login.again(at=1000)
+    return login
+
+
+def test_the_pause_ends_with_the_login_where_its_folder_stays(service, login):
+    """With lingering on, the runtime folder is there until the computer is
+    turned off: an AI paused for one evening was still paused days later,
+    and self-corrections typed as said without a word why."""
+    cfg = Settings(ai_corrections=True)
+    ai_pause.toggle(cfg)
+    login.again(at=2000)
+    assert ai_pause.state(cfg) == "on"
+    live.apply(cfg)             # the service, started at the login
+    assert live.ai_engine is not None and not live.ai_paused
+    # Pausing it in this login works as in the last.
+    ai_pause.toggle(cfg)
+    assert ai_pause.state(cfg) == "paused"
+
+
+def test_every_tuxtalk_process_of_one_login_sees_the_pause(login, monkeypatch):
+    """The tray may be started by the desktop, by its extension or from a
+    terminal, and Preferences by any of them: their session variables
+    differ."""
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
+    monkeypatch.delenv("XDG_SESSION_ID", raising=False)
+    ai_pause.toggle(Settings(ai_corrections=True))
+    monkeypatch.setenv("XDG_SESSION_ID", "7")
+    assert ai_pause.is_paused()
+    if login.kind == "flatpak":     # each start of the app has its own Wayland socket
+        os.utime(login.sockets[1], (1500, 1500))
+        assert ai_pause.is_paused()
+
+
+def test_a_display_socket_gone_mid_session_doesnt_resume_the_ai(login, monkeypatch):
+    """Something can clear /tmp while the X server runs on."""
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
+    ai_pause.toggle(Settings(ai_corrections=True))
+    for socket in login.sockets:
+        socket.unlink()
+    assert ai_pause.is_paused()
 
 
 def test_turned_off_while_paused_the_ai_stays_off_when_resumed(service):

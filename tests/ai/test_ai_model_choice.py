@@ -331,13 +331,10 @@ def test_the_download_fetches_the_model_picked_not_the_one_saved(monkeypatch, ca
 
 # --- the running AI engine ------------------------------------------------------------------
 
-def test_a_new_model_restarts_only_the_ai_engine(monkeypatch):
+def test_a_new_model_restarts_only_the_ai_engine(monkeypatch, ai_settled):
     """Picking the other model starts the AI again on it, without reloading
     the speech model; the same model, or a reload for anything else, leaves
     it running."""
-    import threading
-    from types import SimpleNamespace
-
     from tuxtalk.ai import cleanup as ai_cleanup, server as ai_server
     from tuxtalk.service import live_settings as live
     events = []
@@ -357,11 +354,8 @@ def test_a_new_model_restarts_only_the_ai_engine(monkeypatch):
     monkeypatch.setattr(ai_cleanup, "CorrectionEngine", Engine)
     monkeypatch.setattr(ai_cleanup, "warm_up_messages", lambda: [])
     monkeypatch.setattr(ai_server, "AIServer", lambda warm_up, model_setting=None, on_busy=None: None)
-    monkeypatch.setattr(threading, "Thread",
-                        lambda target, **k: SimpleNamespace(start=target))
     monkeypatch.setattr(live, "ai_engine", None)
-    live._apply_ai("large", True)
-    live._apply_ai("large", True)
-    live._apply_ai("small", True)
-    live._apply_ai("small", False)
+    for model, on in (("large", True), ("large", True), ("small", True), ("small", False)):
+        live._apply_ai(model, on)
+        ai_settled()
     assert events == [("start", 1), ("stop", 1), ("start", 2), ("stop", 2)]

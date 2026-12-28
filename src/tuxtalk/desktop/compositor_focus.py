@@ -47,7 +47,6 @@ from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.desktop.compositor_ipc import (I3_GET_TREE, TIMEOUT, hyprland_request, i3_request,
                                             niri_request, session_compositor)
 from tuxtalk.logger import FailureNotes, setup_logger
-from tuxtalk.single_instance import session_runtime_dir
 from tuxtalk.desktop.xcb_ctypes import (XCB_ATOM_WM_CLASS, get_property, intern_atom,
                                         window_owner_pid, x11_root, xcb_lib)
 
@@ -310,11 +309,6 @@ def _from_cosmic(path):
     return windows.focused()
 
 
-def _wayland_socket(env):
-    name = env.get("WAYLAND_DISPLAY") or "wayland-0"
-    return os.path.join(session_runtime_dir(env), name)
-
-
 # --- X11 ----------------------------------------------------------------------------
 
 def parse_wm_class(raw):
@@ -395,7 +389,7 @@ def _ask_focused_window(env):
         return _from_i3(env.get("SWAYSOCK") or env.get("I3SOCK"),
                         x11_ids=session_compositor(env) == "i3")
     if source == "cosmic":
-        return _from_cosmic(_wayland_socket(env)), None
+        return _from_cosmic(desktop_detect.wayland_socket(env)), None
     return _from_x11() if source == "x11" else (None, None)
 
 

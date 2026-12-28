@@ -72,9 +72,10 @@ original and how to go back to it.
 - The TuxTalk menu has Pause the AI while self-corrections with AI or voice
   editing is on: one click gives back the 1.5 or 3 GB the AI holds, most of
   it on your graphics card if you have one, for a game or other heavy work,
-  and Resume the AI brings it back. Until then a self-correction is typed as
-  you said it, and Preferences, a tone word and an edit by voice say that the
-  AI is paused. On GNOME, the TuxTalk extension has it from version 36.
+  and Resume the AI, once the game is closed, brings it back. Until then a
+  self-correction is typed as you said it, and Preferences, a tone word and
+  an edit by voice say that the AI is paused. On GNOME, the TuxTalk extension
+  has it from version 36.
 
 - The AI for self-corrections and voice editing gives its memory back after
   5 minutes without either, so it no longer sits on the graphics card while

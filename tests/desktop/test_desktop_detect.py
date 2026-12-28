@@ -54,3 +54,18 @@ def test_budgie_on_x11_gets_tuxtalks_own_key_grab(monkeypatch):
 ])
 def test_one_rule_says_whether_the_session_is_x11(env, x11):
     assert desktop_detect.is_x11_session(env) is x11
+
+
+@pytest.mark.parametrize("env, socket", [
+    ({"XDG_SESSION_TYPE": "wayland", "WAYLAND_DISPLAY": "wayland-1", "DISPLAY": ":0"},
+     "/run/user/7/wayland-1"),
+    ({"XDG_SESSION_TYPE": "wayland"}, "/run/user/7/wayland-0"),
+    ({"XDG_SESSION_TYPE": "wayland", "WAYLAND_DISPLAY": "/run/other/wayland-0"},
+     "/run/other/wayland-0"),
+    ({"XDG_SESSION_TYPE": "x11", "DISPLAY": ":1.0"}, "/tmp/.X11-unix/X1"),
+    # KDE's Flatpaks each get a Wayland socket of their own.
+    ({"XDG_SESSION_TYPE": "wayland", "WAYLAND_DISPLAY": "wayland-0", "DISPLAY": ":0",
+      "FLATPAK_ID": "io.github.ronb1964.TuxTalk"}, "/tmp/.X11-unix/X0"),
+])
+def test_the_display_is_found_where_it_answers(env, socket):
+    assert desktop_detect.display_socket({"XDG_RUNTIME_DIR": "/run/user/7", **env}) == socket

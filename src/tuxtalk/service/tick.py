@@ -377,7 +377,10 @@ def _reload_if_changed(cfg, svc: ServiceState, now: float):
         live.reload_commands()
     if live.words_file_changed():
         live.reload_words()
-    live.follow_ai_pause()
+    if live.follow_ai_pause(load_speech_model=lambda: engine.wake(fresh=True)):
+        # Activity, as saving settings is below: Power Saving would let the
+        # speech model go again at once, before the AI has sized itself.
+        svc.last_activity = now
     if not live.config_file_changed():
         return None
     # Saving settings is activity too. Switching the auto-timeout on must

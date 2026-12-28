@@ -236,6 +236,17 @@ def _private_runtime_folder(tmp_path_factory, monkeypatch):
     monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path_factory.mktemp("run")))
 
 
+@pytest.fixture
+def ai_settled():
+    """Call it to wait until the AI engine has done the stops and starts it
+    was asked for so far, each on a thread after the one before."""
+    def settled():
+        done = threading.Event()
+        live._ai_changes.run(done.set)
+        assert done.wait(10)
+    return settled
+
+
 @pytest.fixture(autouse=True)
 def _no_remembered_dictation_window(monkeypatch):
     """Start each test with no remembered dictation window. Typing records the
