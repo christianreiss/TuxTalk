@@ -32,6 +32,8 @@
   <img src="screenshots/demo.gif" alt="Dictating a letter: you hold the key and talk, the waveform shows TuxTalk listening, and the words appear. It fixes a 'no wait' correction and turns 'john at gmail dot com' into an email address." width="600">
 </p>
 
+**This is a fork of [TuxTalk](https://github.com/ronb1964/TuxTalk).** [FORK.md](FORK.md) says what's different, how to install it and how to go back to the original.
+
 **Want to hear it too?** There's a one-minute video on YouTube, with sound. It fits words into the middle of a sentence, fixes "three, no wait, four", turns a line formal and opens Firefox by voice. The voice is an AI voice, but everything on screen is real.
 
 <p align="center">
