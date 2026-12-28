@@ -26,7 +26,8 @@ from tuxtalk.prefs.speech import SpeechSection
 from tuxtalk.prefs.system_check import UPDATE_HELPER_LABEL
 from tuxtalk.prefs.tab import (Page, Tab, dropdown, fold, follow_choice, scroll_into_view,
                                setting, tip_label, under_label)
-from tuxtalk.ui.style import WARNING_AMBER, one_column
+from tuxtalk.ui.colors import colored
+from tuxtalk.ui.style import one_column
 
 logger = setup_logger(__name__)
 
@@ -455,7 +456,7 @@ class DictationTab(Tab):
                "seconds longer while the speech model loads again."))
         self.timeout_note.set_line_wrap(True)
         self.timeout_note.set_max_width_chars(70)
-        self.timeout_note.set_opacity(0.7)
+        self.timeout_note.get_style_context().add_class("dim-label")
         under_label(check, self.timeout_note)
         grid.attach(self.timeout_note, 0, row + 1, 2, 1)
 
@@ -726,11 +727,11 @@ class DictationTab(Tab):
             # heading: the title and the clash paragraph are amber, the
             # colour of TuxTalk's other warnings.
             esc = GLib.markup_escape_text
-            dialog.set_markup(f'<span color="{WARNING_AMBER}" weight="bold" size="large">'
-                              f'⚠️ {esc(title)}</span>')
+            dialog.set_markup('<span size="large"><b>'
+                              + colored("warning", f'⚠️ {esc(title)}') + '</b></span>')
             first, _, rest = text.partition("\n\n")
             dialog.format_secondary_markup(
-                f'<span color="{WARNING_AMBER}" weight="bold">{esc(first)}</span>'
+                colored("warning", f'<b>{esc(first)}</b>')
                 + (f"\n\n{esc(rest)}" if rest else ""))
         else:
             dialog.format_secondary_text(text)

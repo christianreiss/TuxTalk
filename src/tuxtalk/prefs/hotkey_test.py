@@ -21,12 +21,11 @@ from tuxtalk.dbus_names import DBUS_INTERFACE, DBUS_NAME, DBUS_PATH
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import show_message
+from tuxtalk.ui.colors import colored
 from tuxtalk.ui.style import framed_dialog
 
 logger = setup_logger(__name__)
 
-_NOT_TESTED = tr('<span color="#999999">Not tested</span>')
-_WORKING = tr('<span color="#4CAF50">✓ Working!</span>')
 
 
 def run_hotkey_test(parent, config):
@@ -64,7 +63,7 @@ def _test_window(parent, hold_key, toggle_key):
         if not key:     # switched off: there is nothing to press
             continue
         label = Gtk.Label(xalign=0)
-        label.set_markup(f"<b>{key}</b> ({what}): {_NOT_TESTED}")
+        label.set_markup(f"<b>{key}</b> ({what}): " + colored("dim", tr("Not tested")))
         status_box.pack_start(label, False, False, 0)
         rows[name] = (label, f"<b>{key}</b> ({what}): ")
     content.pack_start(status_box, False, False, 0)
@@ -82,7 +81,7 @@ def _test_window(parent, hold_key, toggle_key):
     def mark_tested(key_name):
         if key_name in rows:
             label, head = rows[key_name]
-            label.set_markup(head + _WORKING)
+            label.set_markup(head + colored("good", tr("✓ Working!")))
     return dialog, mark_tested
 
 

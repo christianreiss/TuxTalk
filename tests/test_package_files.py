@@ -21,7 +21,7 @@ def test_each_file_shipped_beside_the_code_is_found():
     shipped = [os.path.join(i18n.FOLDER, "de.po"), os.path.join(i18n.HELP_FOLDER, "de.po"),
                voice_detector.MODEL, ui_style.EMOJI_FONT, update_install.RPM_KEY_FILE,
                word_cases._LIST, word_cases._GERMAN_LIST, package_file("prefs_style.css"),
-               package_file("icons", f"{APP_ID}.png")]
+               package_file("colors.css"), package_file("icons", f"{APP_ID}.png")]
     assert [str(path) for path in shipped if not os.path.isfile(path)] == []
 
 

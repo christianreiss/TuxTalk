@@ -282,7 +282,7 @@ class TranscribeWindow:
         self.drop_hint.set_markup(
             tr("<span size='large'>Drop an audio or video file here</span>\n"
                "<small>or use Choose a File…</small>"))
-        self.drop_hint.set_opacity(0.6)
+        self.drop_hint.get_style_context().add_class("dim-label")
         self.drop_hint.set_halign(Gtk.Align.CENTER)
         self.drop_hint.set_valign(Gtk.Align.CENTER)
         overlay = Gtk.Overlay()

@@ -164,11 +164,11 @@ def build_unsupported_desktop_section(vbox, desktop_name, dialog):
     pulse = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     pulse.get_style_context().add_class('tt-required')
     pulse.pack_start(_text(
-        '<span size="large" foreground="#ffffff"><b>🛑 '
+        '<span size="large"><b>🛑 '
         + tr('The dictation hotkey won’t work on {desktop}').format(desktop=esc(desktop_name))
         + '</b></span>', width=54), False, False, 0)
     pulse.pack_start(_text(
-        '<span size="medium" foreground="#ffffff">'
+        '<span size="medium">'
         + tr('TuxTalk’s hotkey relies on your desktop’s <b>global-shortcut</b> system, and '
              '<b>{desktop}</b> doesn’t provide it. The Flatpak will open, but the '
              'Hold-to-talk and Toggle keys can’t be registered — so there is no key to '
@@ -177,7 +177,7 @@ def build_unsupported_desktop_section(vbox, desktop_name, dialog):
     box.pack_start(pulse, False, False, 0)
 
     box.pack_start(_text(
-        '<span size="medium" foreground="#ffffff"><b>'
+        '<span size="medium"><b>'
         + tr('Good news — another TuxTalk package works on your desktop.')
         + '</b></span> <span size="medium">'
         + tr('Pick the one for your system; they all use a method that works everywhere:')
@@ -226,10 +226,10 @@ def _required_note():
     """The "set your key at the end" line, in the box the red pulse paints:
     a bare GtkLabel does not reliably render background-color in GTK3."""
     # The emoji triangle (⚠️, with the VS16 selector) renders in full colour like
-    # the other icons; keep it OUTSIDE the white span or the colour override flattens it.
+    # the other icons.
     must_do = _text(
         '<span size="x-large">⚠️</span>  '
-        '<span size="medium" foreground="#ffffff"><b>'
+        '<span size="medium"><b>'
         + tr('You’ll set your key at the end: once you finish these setup screens, TuxTalk '
              'starts and your desktop pops up a window to bind it (about 30 seconds). It '
              'won’t dictate until you do.') + '</b></span>', width=56)

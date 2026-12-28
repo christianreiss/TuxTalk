@@ -10,10 +10,11 @@ import time
 
 import cairo
 import pytest
+from gtk_colors import KDE_COLORS, named, theme
 from gtk_keys import click, press, settle
 
-RING = (0x8a, 0xb4, 0xf8)        # the focus ring, as on a focused Help card
-DEFAULT_EDGE = (0xd4, 0xd4, 0xd4)
+RING = "tt_mark"            # colors.css's name for the ring, as on a focused Help card
+DEFAULT_EDGE = "tt_text"
 
 
 def _button(*classes, flat=False):
@@ -103,9 +104,11 @@ def _takes_keyboard(widget):
     raise AssertionError("the dropdown has no button")
 
 
-def _places(widget, colour):
-    """Where in and just around *widget*, in its window, pixels are *colour*,
-    give or take a rounding step."""
+def _places(widget, name):
+    """Where in and just around *widget*, in its window, pixels are in the
+    colour called *name*, give or take a rounding step."""
+    color = named(name)
+    colour = [round(part * 255) for part in (color.red, color.green, color.blue)]
     window = widget.get_toplevel()
     surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, window.get_allocated_width(),
                                  window.get_allocated_height())
@@ -122,8 +125,8 @@ def _places(widget, colour):
     return found
 
 
-def _pixels(widget, colour):
-    return len(_places(widget, colour))
+def _pixels(widget, name):
+    return len(_places(widget, name))
 
 
 @pytest.fixture
@@ -185,6 +188,17 @@ def test_the_keyboard_is_ringed_and_nothing_moves(show, kind):
     assert _pixels(widget, RING) >= before[0] + 50
     assert (after.x, after.y, after.width, after.height) == (
         before[1].x, before[1].y, before[1].width, before[1].height)
+
+
+def test_the_ring_follows_a_desktop_that_changes_its_colours(show):
+    button = _button()
+    window = show(button)
+    _keyboard_on(window, button)
+    ringed = _pixels(button, RING)
+    with theme("@define-color theme_selected_bg_color #a51d2d; "
+               "@define-color theme_fg_color #101010;", KDE_COLORS):
+        _next_frames()
+        assert abs(_pixels(button, RING) - ringed) <= 10
 
 
 def test_only_the_open_tab_is_ringed(show):

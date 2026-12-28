@@ -4974,12 +4974,8 @@ msgid "{card} (not usable here, Automatic is used)"
 msgstr "{card} (здесь не используется, выбрано «Автоматически»)"
 
 #: prefs/hotkey_test.py
-msgid "<span color=\"#999999\">Not tested</span>"
-msgstr "<span color=\"#999999\">Не проверена</span>"
-
-#: prefs/hotkey_test.py
-msgid "<span color=\"#4CAF50\">✓ Working!</span>"
-msgstr "<span color=\"#4CAF50\">✓ Работает!</span>"
+msgid "✓ Working!"
+msgstr "✓ Работает!"
 
 #: prefs/hotkey_test.py
 msgid "Apply your hotkey change first"
@@ -6208,8 +6204,8 @@ msgid "TuxTalk backups (*.zip)"
 msgstr "Резервные копии TuxTalk (*.zip)"
 
 #: prefs/system.py
-msgid "<span color=\"#888888\">the folder you save your first backup to</span>"
-msgstr "<span color=\"#888888\">папка, в которую вы сохраните первую копию</span>"
+msgid "the folder you save your first backup to"
+msgstr "папка, в которую вы сохраните первую копию"
 
 #: prefs/system.py
 msgid "Pick one now with Change Folder…, or save a backup and its folder is used"
@@ -6423,12 +6419,12 @@ msgid "unknown"
 msgstr "неизвестна"
 
 #: prefs/system.py
-msgid "<span color='#4CAF50'><b>Update available!</b></span>"
-msgstr "<span color='#4CAF50'><b>Доступно обновление!</b></span>"
+msgid "<b>Update available!</b>"
+msgstr "<b>Доступно обновление!</b>"
 
 #: prefs/system.py
-msgid "<span color='#4CAF50'>You're up to date!</span>"
-msgstr "<span color='#4CAF50'>У вас последняя версия!</span>"
+msgid "You're up to date!"
+msgstr "У вас последняя версия!"
 
 #: prefs/system.py
 #, python-brace-format
@@ -6511,10 +6507,10 @@ msgstr ""
 
 #: prefs/system.py
 msgid ""
-"<span color='#4CAF50'>Extension updated!</span>\n"
+"Extension updated!\n"
 "Log out and log back in to activate the new version."
 msgstr ""
-"<span color='#4CAF50'>Расширение обновлено!</span>\n"
+"Расширение обновлено!\n"
 "Выйдите из сеанса и войдите снова, чтобы включить новую версию."
 
 #: prefs/system.py
@@ -6601,8 +6597,8 @@ msgid "{keys} won't work: with the hotkey helper a shortcut needs Ctrl, Alt or t
 msgstr "{keys} не будет работать: с помощником клавиш сочетание должно включать Ctrl, Alt или клавишу Windows. Выберите одно из списка в «Диктовка → Показать другие сочетания»"
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ Ready. Only TuxTalk's hotkey helper reads the keyboard, and it tells TuxTalk about its hotkeys, Right Ctrl or Right Alt going down, and Left Ctrl going down and up while Left Ctrl+Space is a dictation key, never what you type (except AltGr characters where a keyboard option puts AltGr on Left Alt, Super or Right Ctrl)</span>"
-msgstr "<span color=\"#4CAF50\">✓ Готово. Клавиатуру читает только помощник клавиш TuxTalk, и он сообщает TuxTalk лишь о своих клавишах, нажатии правого Ctrl или правого Alt, а также нажатии и отпускании левого Ctrl, когда левый Ctrl+Space — клавиша диктовки, но никогда о том, что вы печатаете (кроме символов AltGr, если параметр клавиатуры назначает AltGr на левый Alt, Super или правый Ctrl)</span>"
+msgid "✓ Ready. Only TuxTalk's hotkey helper reads the keyboard, and it tells TuxTalk about its hotkeys, Right Ctrl or Right Alt going down, and Left Ctrl going down and up while Left Ctrl+Space is a dictation key, never what you type (except AltGr characters where a keyboard option puts AltGr on Left Alt, Super or Right Ctrl)"
+msgstr "✓ Готово. Клавиатуру читает только помощник клавиш TuxTalk, и он сообщает TuxTalk лишь о своих клавишах, нажатии правого Ctrl или правого Alt, а также нажатии и отпускании левого Ctrl, когда левый Ctrl+Space — клавиша диктовки, но никогда о том, что вы печатаете (кроме символов AltGr, если параметр клавиатуры назначает AltGr на левый Alt, Super или правый Ctrl)"
 
 #: prefs/system_check.py
 #, python-brace-format
@@ -6624,20 +6620,20 @@ msgid "{where} has what's needed to find out why"
 msgstr "Всё нужное, чтобы выяснить причину, есть здесь: {where}"
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ Working</span>, through permissions your system gives you for each keyboard"
-msgstr "<span color=\"#4CAF50\">✓ Работает</span> через разрешения, которые система даёт вам для каждой клавиатуры"
+msgid "✓ Working, through permissions your system gives you for each keyboard"
+msgstr "✓ Работает через разрешения, которые система даёт вам для каждой клавиатуры"
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ Working</span>, through the 'input' group. TuxTalk's hotkey helper is safer: with it, other programs can't read what you type"
-msgstr "<span color=\"#4CAF50\">✓ Работает</span> через группу 'input'. Помощник клавиш TuxTalk безопаснее: с ним другие программы не могут читать то, что вы печатаете"
+msgid "✓ Working, through the 'input' group. TuxTalk's hotkey helper is safer: with it, other programs can't read what you type"
+msgstr "✓ Работает через группу 'input'. Помощник клавиш TuxTalk безопаснее: с ним другие программы не могут читать то, что вы печатаете"
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ Typing permissions configured correctly</span>"
-msgstr "<span color=\"#4CAF50\">✓ Права на печать настроены правильно</span>"
+msgid "✓ Typing permissions configured correctly"
+msgstr "✓ Права на печать настроены правильно"
 
 #: prefs/system_check.py
-msgid "<span color=\"#FF9800\">⚠ Permissions configured - please restart your computer</span>"
-msgstr "<span color=\"#FF9800\">⚠ Права настроены: перезагрузите компьютер</span>"
+msgid "⚠ Permissions configured - please restart your computer"
+msgstr "⚠ Права настроены: перезагрузите компьютер"
 
 #: prefs/system_check.py
 msgid "✓ Configured"
@@ -6727,8 +6723,8 @@ msgid "something needs your attention"
 msgstr "что-то требует вашего внимания"
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ everything is set up</span>"
-msgstr "<span color=\"#4CAF50\">✓ всё настроено</span>"
+msgid "✓ everything is set up"
+msgstr "✓ всё настроено"
 
 #: prefs/system_check.py
 #, python-brace-format
@@ -6769,8 +6765,8 @@ msgid "NVIDIA GPU detected: {name}"
 msgstr "Найден GPU NVIDIA: {name}"
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ NVIDIA GPU detected</span>"
-msgstr "<span color=\"#4CAF50\">✓ Найден GPU NVIDIA</span>"
+msgid "✓ NVIDIA GPU detected"
+msgstr "✓ Найден GPU NVIDIA"
 
 #: prefs/system_check.py
 msgid "CUDA isn't available: the speech library installed here was built without it."
@@ -6781,8 +6777,8 @@ msgid " Vulkan runs the models on your graphics card instead."
 msgstr " Вместо этого Vulkan запускает модели на вашей видеокарте."
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ CUDA libraries installed</span>"
-msgstr "<span color=\"#4CAF50\">✓ Библиотеки CUDA установлены</span>"
+msgid "✓ CUDA libraries installed"
+msgstr "✓ Библиотеки CUDA установлены"
 
 #: prefs/system_check.py
 #, python-brace-format
@@ -6795,8 +6791,8 @@ msgid "CUDA libraries not installed. To download them ({size}), choose CUDA as t
 msgstr "Библиотеки CUDA не установлены. Чтобы загрузить их ({size}), выберите Устройство CUDA в «Диктовка → Сменить модель или устройство»."
 
 #: prefs/system_check.py
-msgid "<span color=\"#9E9E9E\">⊘ No NVIDIA GPU detected</span>"
-msgstr "<span color=\"#9E9E9E\">⊘ GPU NVIDIA не найден</span>"
+msgid "⊘ No NVIDIA GPU detected"
+msgstr "⊘ GPU NVIDIA не найден"
 
 #: prefs/system_check.py
 msgid "CUDA needs an NVIDIA graphics card."
@@ -6990,24 +6986,24 @@ msgid "Setup Failed"
 msgstr "Настройка не удалась"
 
 #: prefs/system_check.py
-msgid "<span color=\"#9E9E9E\">⊘ Not available (requires GNOME desktop)</span>"
-msgstr "<span color=\"#9E9E9E\">⊘ Недоступно (нужен рабочий стол GNOME)</span>"
+msgid "⊘ Not available (requires GNOME desktop)"
+msgstr "⊘ Недоступно (нужен рабочий стол GNOME)"
 
 #: prefs/system_check.py
-msgid "<span color=\"#4CAF50\">✓ Extension installed and enabled</span>"
-msgstr "<span color=\"#4CAF50\">✓ Расширение установлено и включено</span>"
+msgid "✓ Extension installed and enabled"
+msgstr "✓ Расширение установлено и включено"
 
 #: prefs/system_check.py
-msgid "<span color=\"#FF9800\">⚠ Extension installed but not enabled</span>"
-msgstr "<span color=\"#FF9800\">⚠ Расширение установлено, но не включено</span>"
+msgid "⚠ Extension installed but not enabled"
+msgstr "⚠ Расширение установлено, но не включено"
 
 #: prefs/system_check.py
 msgid "✓ Installed"
 msgstr "✓ Установлено"
 
 #: prefs/system_check.py
-msgid "<span color=\"#FF9800\">⊘ Extension not installed</span>"
-msgstr "<span color=\"#FF9800\">⊘ Расширение не установлено</span>"
+msgid "⊘ Extension not installed"
+msgstr "⊘ Расширение не установлено"
 
 #: prefs/system_check.py
 msgid "Error checking extension:"
@@ -10895,8 +10891,8 @@ msgstr ""
 "Эта библиотека не установлена в вашей системе.</span>"
 
 #: first_run/welcome_dialog.py
-msgid "❌ <span color=\"#f44336\">PortAudio library not found</span>"
-msgstr "❌ <span color=\"#f44336\">Библиотека PortAudio не найдена</span>"
+msgid "❌ PortAudio library not found"
+msgstr "❌ Библиотека PortAudio не найдена"
 
 #: first_run/welcome_dialog.py
 msgid "Install PortAudio"
@@ -10939,12 +10935,12 @@ msgid "✅ Installed!"
 msgstr "✅ Установлено!"
 
 #: first_run/welcome_dialog.py
-msgid "✅ <span color=\"#4CAF50\">PortAudio library installed</span>"
-msgstr "✅ <span color=\"#4CAF50\">Библиотека PortAudio установлена</span>"
+msgid "✅ PortAudio library installed"
+msgstr "✅ Библиотека PortAudio установлена"
 
 #: first_run/welcome_dialog.py
-msgid "<span color=\"#4CAF50\"><b>PortAudio installed!</b> Audio recording is now available.</span>"
-msgstr "<span color=\"#4CAF50\"><b>PortAudio установлен!</b> Запись звука теперь доступна.</span>"
+msgid "<b>PortAudio installed!</b> Audio recording is now available."
+msgstr "<b>PortAudio установлен!</b> Запись звука теперь доступна."
 
 #: first_run/welcome_dialog.py
 msgid "PortAudio Installed!"
@@ -10961,8 +10957,8 @@ msgstr ""
 "Теперь TuxTalk может записывать звук с микрофона для распознавания речи."
 
 #: first_run/welcome_dialog.py
-msgid "<span color=\"#FF9800\">Installation cancelled. You can try again.</span>"
-msgstr "<span color=\"#FF9800\">Установка отменена. Можно попробовать снова.</span>"
+msgid "Installation cancelled. You can try again."
+msgstr "Установка отменена. Можно попробовать снова."
 
 #: first_run/welcome_dialog.py
 msgid "You can press the button to try again."
@@ -11098,8 +11094,8 @@ msgstr "Перезагрузите компьютер, чтобы заверши
 
 #: first_run/welcome_dialog.py
 #, python-brace-format
-msgid "<span color=\"#4CAF50\"><b>✓ Ready!</b> Permissions set.{restart}</span>"
-msgstr "<span color=\"#4CAF50\"><b>✓ Готово!</b> Права настроены.{restart}</span>"
+msgid "<b>✓ Ready!</b> Permissions set.{restart}"
+msgstr "<b>✓ Готово!</b> Права настроены.{restart}"
 
 #: first_run/welcome_dialog.py
 msgid "Typing Setup Complete!"
@@ -11126,8 +11122,8 @@ msgid "✅ Hotkey helper updated"
 msgstr "✅ Помощник клавиш обновлён"
 
 #: first_run/welcome_dialog.py
-msgid "<span color=\"#4CAF50\"><b>✓ Ready!</b> Hotkey helper updated.</span>"
-msgstr "<span color=\"#4CAF50\"><b>✓ Готово!</b> Помощник клавиш обновлён.</span>"
+msgid "<b>✓ Ready!</b> Hotkey helper updated."
+msgstr "<b>✓ Готово!</b> Помощник клавиш обновлён."
 
 #: first_run/welcome_dialog.py
 msgid "Hotkey Helper Updated"
@@ -11196,8 +11192,8 @@ msgid "<span style=\"italic\">(Requires logging out and back in after installati
 msgstr "<span style=\"italic\">(После установки нужно выйти из сеанса и войти снова)</span>"
 
 #: first_run/welcome_dialog.py
-msgid "<span foreground=\"#ff6b6b\"><b>This Flatpak can’t run on your desktop — get one of the packages above, then quit.</b></span>"
-msgstr "<span foreground=\"#ff6b6b\"><b>Этот Flatpak не может работать на вашем рабочем столе: скачайте один из пакетов выше, затем выйдите.</b></span>"
+msgid "<b>This Flatpak can’t run on your desktop — get one of the packages above, then quit.</b>"
+msgstr "<b>Этот Flatpak не может работать на вашем рабочем столе: скачайте один из пакетов выше, затем выйдите.</b>"
 
 #: first_run/welcome_dialog.py
 msgid "<span><b>Next:</b> TuxTalk downloads your speech model, then starts and prompts you to set your dictation key.</span>"

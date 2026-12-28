@@ -54,7 +54,7 @@ class WakeWords(Tab):
             self.check.get_accessible().set_description(NOT_INSTALLED)
             missing = Gtk.Label(label=NOT_INSTALLED, xalign=0)
             missing.set_line_wrap(True)
-            missing.set_opacity(0.7)
+            missing.get_style_context().add_class("dim-label")
             grid.attach(missing, 0, row, 2, 1)
             row += 1
 

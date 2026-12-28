@@ -20,6 +20,7 @@ from tuxtalk.ui import style as ui_style, window_fit
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.settings_schema import COMMAND_LANGUAGES
+from tuxtalk.ui.colors import colored
 from tuxtalk.ui.message_box import close_on_escape
 
 logger = setup_logger(__name__)
@@ -159,7 +160,7 @@ def _show_body(dialog):
     body.pack_start(tabs, True, True, 0)
     if hint_markup:
         hint = Gtk.Label()
-        hint.set_markup(f'<span size="small" color="#888888">{hint_markup}</span>')
+        hint.set_markup(colored("dim", f"<small>{hint_markup}</small>"))
         hint.set_xalign(0.5)
         hint.set_margin_top(6)
         hint.set_margin_bottom(4)

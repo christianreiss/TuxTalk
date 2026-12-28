@@ -11,6 +11,7 @@ from gi.repository import Gtk, GLib
 from tuxtalk.download_utils import failure_reason
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
+from tuxtalk.ui.colors import colored
 from tuxtalk.ui.style import add_screen_css
 
 logger = setup_logger(__name__)
@@ -38,32 +39,32 @@ def succeeded(results, name):
 _STYLE_CLASS = "tuxtalk-download-dialog"
 _CSS = b"""
     .tuxtalk-download-dialog {
-        background-color: #2b2b2b;
+        background-color: @tt_window;
     }
     .tuxtalk-download-dialog .task-box {
-        background-color: #363636;
+        background-color: @tt_card;
         border-radius: 8px;
         padding: 15px;
         margin: 8px;
     }
     .tuxtalk-download-dialog .task-title {
-        color: #ffffff;
+        color: @tt_text;
         font-weight: bold;
         font-size: 14px;
     }
     .tuxtalk-download-dialog .task-status {
-        color: #b8b8b8;
+        color: @tt_dim;
         font-size: 12px;
     }
     .tuxtalk-download-dialog progressbar {
         min-height: 20px;
     }
     .tuxtalk-download-dialog progressbar progress {
-        background-color: #4285f4;
+        background-color: @tt_mark;
         border-radius: 4px;
     }
     .tuxtalk-download-dialog progressbar trough {
-        background-color: #1a1a1a;
+        background-color: @tt_button;
         border-radius: 4px;
     }
 """
@@ -182,7 +183,7 @@ class UnifiedDownloadDialog:
         title_label = Gtk.Label()
         title_label.set_markup(
             f'<b>{GLib.markup_escape_text(task.name)}</b> '
-            f'<span size="small" alpha="70%">({GLib.markup_escape_text(task.size_text)})</span>')
+            + colored("dim", f"<small>({GLib.markup_escape_text(task.size_text)})</small>"))
         title_label.set_halign(Gtk.Align.START)
         title_label.get_style_context().add_class('task-title')
         header_box.pack_start(title_label, True, True, 0)
@@ -243,7 +244,7 @@ class UnifiedDownloadDialog:
 
         widgets = self.task_widgets[task]
         widgets['status'].set_markup(
-            '<span size="small" color="#ff6b6b">❌ ' + tr('Cancelled') + '</span>')
+            colored("bad", "❌ " + tr('Cancelled')))
         widgets['cancel_btn'].set_sensitive(False)
         widgets['cancel_btn'].set_label(tr("Cancelled"))
         widgets['cancel_btn'].get_accessible().set_name(
@@ -311,7 +312,7 @@ class UnifiedDownloadDialog:
                 pass
             elif success:
                 widgets['status'].set_markup(
-                    '<span size="small" color="#51cf66">✅ ' + tr('Complete!') + '</span>')
+                    colored("good", "✅ " + tr('Complete!')))
                 widgets['progress'].set_fraction(1.0)
                 widgets['progress'].set_text("100%")
                 widgets['cancel_btn'].set_label(tr("Done"))
@@ -319,8 +320,8 @@ class UnifiedDownloadDialog:
                     tr("{name} done").format(name=task.name))
             else:
                 why = failure_reason(*task.last_report) or tr("Failed")
-                widgets['status'].set_markup('<span size="small" color="#ff6b6b">❌ '
-                                             f'{GLib.markup_escape_text(why)}</span>')
+                widgets['status'].set_markup(
+                    colored("bad", f"❌ {GLib.markup_escape_text(why)}"))
                 widgets['cancel_btn'].set_label(tr("Failed"))
                 widgets['cancel_btn'].get_accessible().set_name(
                     tr("{name} failed").format(name=task.name))

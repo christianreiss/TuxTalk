@@ -1,4 +1,4 @@
-"""The splash screen before the first-run welcome: TuxTalk's icon on a dark
+"""The splash screen before the first-run welcome: TuxTalk's icon on a
 rounded box that fades in, glows and fades out again.
 
 fade_in is the ramp the welcome screen fades in with too.
@@ -35,14 +35,15 @@ def _glow_rule(step, shadows):
     return f".tt-splash image.glow-{step} {{ -gtk-icon-shadow: {shadow}; }}"
 
 
-# A transparent window around a rounded dark box. Every rule is scoped to
+# A transparent window around a rounded box. Every rule is scoped to
 # .tt-splash: the provider goes on the whole screen (see _load_css).
 _CSS = ("""
     window.tt-splash {
         background-color: transparent;
     }
     .tt-splash .splash-box {
-        background-color: #262626;
+        background-color: @tt_window;
+        color: @tt_text;
         border-radius: 16px;
         padding: 80px;
     }

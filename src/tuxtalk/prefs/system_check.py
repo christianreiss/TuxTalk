@@ -16,7 +16,7 @@ from tuxtalk.prefs.tab import Tab, fold, subheading
 from tuxtalk.ui.progress_window import run_with_progress
 from tuxtalk.hotkeys.uinput_helper import FIX_TYPING_LABEL
 from tuxtalk.hotkeys.dictation_keys import shown_name
-from tuxtalk.ui.style import WARNING_AMBER
+from tuxtalk.ui.colors import colored
 from tuxtalk.engines.whisper_vulkan import ENGINE_SIZE_TEXT
 
 logger = setup_logger(__name__)
@@ -102,19 +102,17 @@ def _typing_state(refused_shortcuts, keys=()):
     # Before the access check, which fails then too: Fix Typing and a
     # restart wouldn't help. A helper before 1.12 doesn't say (None).
     if installed and watched == 0:
-        return (f'<span color="{WARNING_AMBER}">⚠ '
-                f'{GLib.markup_escape_text(uinput_helper.HELPER_SEES_NO_KEYBOARD)}</span>',
-                None, False, False)
+        return _attention(GLib.markup_escape_text(uinput_helper.HELPER_SEES_NO_KEYBOARD))
     has_access, hotkeys_ok = _access(hello)
     running = answered if has_access else None
     versions = f'({GLib.markup_escape_text(running or "")} → {HELPER_VERSION})'
     if secure_input.needs_update(running, keys) and installed:
         # A TuxTalk update brought a helper it needs: the old one keeps
         # running until it's installed again.
-        return (f'<span color="{WARNING_AMBER}">⚠ '
-                + tr("This TuxTalk needs a newer hotkey helper {versions}. Update it to get "
-                     "the fixes your dictation keys need").format(versions=versions) + '</span>',
-                UPDATE_HELPER_LABEL, True, False)
+        return _attention(
+            tr("This TuxTalk needs a newer hotkey helper {versions}. Update it to get "
+               "the fixes your dictation keys need").format(versions=versions),
+            UPDATE_HELPER_LABEL)
     if running is not None:
         state = _helper_state(refused_shortcuts)
         if state[3] and installed and secure_input.is_older(running):
@@ -129,9 +127,8 @@ def _typing_state(refused_shortcuts, keys=()):
         # The service keeps trying an installed helper (connect_helper), so
         # a silent one means no hotkeys; installing it again starts it, and
         # the service connects within a second, with no restart.
-        return (f'<span color="{WARNING_AMBER}">⚠ '
-                f'{GLib.markup_escape_text(uinput_helper.HELPER_NOT_ANSWERING)}</span>',
-                UPDATE_HELPER_LABEL, True, False)
+        return _attention(GLib.markup_escape_text(uinput_helper.HELPER_NOT_ANSWERING),
+                          UPDATE_HELPER_LABEL)
     return _no_access_state(hotkeys_ok)
 
 
@@ -139,22 +136,21 @@ def _helper_state(refused_shortcuts):
     """_typing_state with the hotkey helper running."""
     from tuxtalk.hotkeys import uinput_helper
     if uinput_helper.check_user_in_input_group():
-        return (f'<span color="{WARNING_AMBER}">⚠ '
-                + tr("TuxTalk uses its hotkey helper, but you're still in the 'input' group, "
-                     "so other programs can still read your keyboard") + '</span>',
-                LEAVE_GROUP_LABEL, True, False)
+        return _attention(
+            tr("TuxTalk uses its hotkey helper, but you're still in the 'input' group, "
+               "so other programs can still read your keyboard"), LEAVE_GROUP_LABEL)
     if refused_shortcuts:
         bad = ", ".join(map(shown_name, refused_shortcuts))
-        return (f'<span color="{WARNING_AMBER}">⚠ '
-                + tr("{keys} won't work: with the hotkey helper a shortcut needs Ctrl, Alt or "
-                     "the Windows key. Pick one from the list in Dictation → Show more "
-                     "shortcuts")
-                .format(keys=GLib.markup_escape_text(bad)) + '</span>', _READY, False, False)
-    return (tr('<span color="#4CAF50">✓ Ready. Only TuxTalk\'s hotkey helper reads the '
-               'keyboard, and it tells TuxTalk about its hotkeys, Right Ctrl or Right Alt '
-               'going down, and Left Ctrl going down and up while Left Ctrl+Space is a '
-               'dictation key, never what you type (except AltGr characters where a keyboard '
-               'option puts AltGr on Left Alt, Super or Right Ctrl)</span>'), _READY, False, True)
+        return (colored("warning", "⚠ " + tr(
+            "{keys} won't work: with the hotkey helper a shortcut needs Ctrl, Alt or "
+            "the Windows key. Pick one from the list in Dictation → Show more "
+            "shortcuts").format(keys=GLib.markup_escape_text(bad))), _READY, False, False)
+    return (colored("good", tr(
+        '✓ Ready. Only TuxTalk\'s hotkey helper reads the '
+        'keyboard, and it tells TuxTalk about its hotkeys, Right Ctrl or Right Alt '
+        'going down, and Left Ctrl going down and up while Left Ctrl+Space is a '
+        'dictation key, never what you type (except AltGr characters where a keyboard '
+        'option puts AltGr on Left Alt, Super or Right Ctrl)')), _READY, False, True)
 
 
 def _reading_keyboards_state():
@@ -176,20 +172,20 @@ def _reading_keyboards_state():
                  tr("TuxTalk isn't allowed to open the keyboards {keyboards}, so their keys "
                     "never reach TuxTalk").format(keyboards=names))
         if helper_fits and helper_keyboard_access.helper_may_read([node for node, *_ in closed]):
-            return (f'<span color="{WARNING_AMBER}">⚠ {state}. '
-                    + tr("The hotkey helper reads every keyboard") + '</span>',
-                    SWITCH_TO_HELPER_LABEL, True, False)
+            return _attention(f"{state}. " + tr("The hotkey helper reads every keyboard"),
+                              SWITCH_TO_HELPER_LABEL)
         why = tr("{where} has what's needed to find out why").format(
             where=uinput_helper.REPORT_A_PROBLEM_PATH)
-        return f'<span color="{WARNING_AMBER}">⚠ {state}. {why}</span>', None, False, False
+        return _attention(f"{state}. {why}")
     if not uinput_helper.session_in_input_group():
-        return (tr('<span color="#4CAF50">✓ Working</span>, through permissions your system '
-                   'gives you for each keyboard'), _READY, False, True)
+        return (colored("good", tr('✓ Working, through permissions your system '
+                                   'gives you for each keyboard')), _READY, False, True)
     if helper_fits:
-        return (tr('<span color="#4CAF50">✓ Working</span>, through the \'input\' group. '
-                   'TuxTalk\'s hotkey helper is safer: with it, other programs '
-                   'can\'t read what you type'), SWITCH_TO_HELPER_LABEL, True, True)
-    return (tr('<span color="#4CAF50">✓ Typing permissions configured correctly</span>'),
+        return (colored("good", tr('✓ Working, through the \'input\' group. '
+                                   'TuxTalk\'s hotkey helper is safer: with it, other programs '
+                                   'can\'t read what you type')),
+                SWITCH_TO_HELPER_LABEL, True, True)
+    return (colored("good", tr('✓ Typing permissions configured correctly')),
             _READY, False, True)
 
 
@@ -201,8 +197,9 @@ def _no_access_state(hotkeys_ok):
     reading). With only the rule, Fix Typing stays offered: it runs usermod."""
     from tuxtalk.hotkeys import secure_input, uinput_helper
     if uinput_helper.check_udev_rule_exists() and uinput_helper.check_user_in_input_group():
-        return (tr('<span color="#FF9800">⚠ Permissions configured - '
-                   'please restart your computer</span>'), tr("✓ Configured"), False, False)
+        return (colored("warning", tr('⚠ Permissions configured - '
+                                      'please restart your computer')),
+                tr("✓ Configured"), False, False)
     # Without /dev/input the hotkey is never seen, so no mode of output can
     # help; say so rather than offer a fallback.
     # The same choice Fix Typing makes (uinput_helper.fix_permissions): the
@@ -213,7 +210,13 @@ def _no_access_state(hotkeys_ok):
     else:
         state = (tr("TuxTalk can't type until you run Fix Typing and restart") if hotkeys_ok
                  else tr("The dictation key won't work until you run Fix Typing and restart"))
-    return f'<span color="#FF9800">⚠ {state}</span>', FIX_TYPING_LABEL, True, False
+    return _attention(state, FIX_TYPING_LABEL)
+
+
+def _attention(state, button=None):
+    """_typing_state for something the user has to see to: *state* (markup)
+    in amber, and the *button* that fixes it, if one does."""
+    return colored("warning", f"⚠ {state}"), button, button is not None, False
 
 
 class SystemCheck(Tab):
@@ -406,12 +409,10 @@ class SystemCheck(Tab):
                 self.fold.set_open(True)
         if self._system_problems:
             self.fold.set_summary(
-                f'<span color="{WARNING_AMBER}">⚠ ' + tr('something needs your attention')
-                + '</span>',
-                dim=False)
+                colored("warning", "⚠ " + tr('something needs your attention')))
         else:
             self.fold.set_summary(
-                tr('<span color="#4CAF50">✓ everything is set up</span>'))
+                colored("good", tr('✓ everything is set up')))
 
     def _initial_gpu_check(self):
         """Perform initial GPU check when preferences window opens."""
@@ -435,11 +436,10 @@ class SystemCheck(Tab):
             widget.set_no_show_all(not waiting)
         if waiting:
             self.engine_update_label.set_markup(
-                f'<span color="{WARNING_AMBER}">⚠ '
-                + tr("A graphics engine update with a security fix is waiting. Without it, "
-                     "another account on this computer could make the engine unload its model "
-                     "or load a file. It's a {size} download.").format(size=ENGINE_SIZE_TEXT)
-                + '</span>')
+                colored("warning", "⚠ " + tr(
+                    "A graphics engine update with a security fix is waiting. Without it, "
+                    "another account on this computer could make the engine unload its model "
+                    "or load a file. It's a {size} download.").format(size=ENGINE_SIZE_TEXT)))
         self.report("engine", not waiting)
 
     def _on_update_engine_clicked(self, button):
@@ -488,11 +488,11 @@ class SystemCheck(Tab):
             if gpu_name:
                 if isinstance(gpu_name, str) and len(gpu_name) > 5:
                     self.gpu_status_label.set_markup(
-                        '<span color="#4CAF50">✓ ' + tr('NVIDIA GPU detected: {name}').format(
-                            name=GLib.markup_escape_text(gpu_name)) + '</span>')
+                        colored("good", "✓ " + tr('NVIDIA GPU detected: {name}').format(
+                            name=GLib.markup_escape_text(gpu_name))))
                 else:
                     self.gpu_status_label.set_markup(
-                        tr('<span color="#4CAF50">✓ NVIDIA GPU detected</span>'))
+                        colored("good", tr('✓ NVIDIA GPU detected')))
 
                 if not cuda_helper.ctranslate2_has_cuda():
                     text = tr("CUDA isn't available: the speech library installed here was "
@@ -502,7 +502,7 @@ class SystemCheck(Tab):
                     self.cuda_status_label.set_text(text)
                 elif has_cuda:
                     self.cuda_status_label.set_markup(
-                        tr('<span color="#4CAF50">✓ CUDA libraries installed</span>'))
+                        colored("good", tr('✓ CUDA libraries installed')))
                 elif on_vulkan:
                     self.cuda_status_label.set_text(tr(
                         "CUDA is another way to use this card ({size} download): choose it as "
@@ -510,13 +510,13 @@ class SystemCheck(Tab):
                             size=CUDA_SIZE_TEXT))
                 else:
                     self.cuda_status_label.set_markup(
-                        '<span color="#FF9800">' + tr(
+                        colored("warning", tr(
                             "CUDA libraries not installed. To download them ({size}), choose "
                             "CUDA as the Device in Dictation → Change model or device.")
-                        .format(size=CUDA_SIZE_TEXT) + '</span>')
+                                .format(size=CUDA_SIZE_TEXT)))
             else:
                 self.gpu_status_label.set_markup(
-                    tr('<span color="#9E9E9E">⊘ No NVIDIA GPU detected</span>'))
+                    colored("dim", tr('⊘ No NVIDIA GPU detected')))
                 self.cuda_status_label.set_text(tr("CUDA needs an NVIDIA graphics card."))
 
         except Exception as e:
@@ -729,9 +729,8 @@ class SystemCheck(Tab):
             self._check_typing_status()
             if "cancelled" in message.lower():
                 self.typing_status_label.set_markup(
-                    '<span color="#FF9800">⚠ ' + tr("Setup cancelled. Click {button} to try "
-                                                   "again").format(button=button.get_label())
-                    + '</span>')
+                    colored("warning", "⚠ " + tr("Setup cancelled. Click {button} to try "
+                                                 "again").format(button=button.get_label())))
             else:
                 show_message(self.window, Gtk.MessageType.ERROR, tr("Setup Failed"), message)
         return False
@@ -757,7 +756,7 @@ class SystemCheck(Tab):
 
             if not status['available']:
                 self.extension_status_label.set_markup(
-                    tr('<span color="#9E9E9E">⊘ Not available (requires GNOME desktop)</span>'))
+                    colored("dim", tr('⊘ Not available (requires GNOME desktop)')))
                 self.install_extension_button.set_sensitive(False)
                 self.uninstall_extension_button.set_sensitive(False)
                 # Its dialog explains how to reload GNOME Shell, which
@@ -768,10 +767,10 @@ class SystemCheck(Tab):
             if status['installed']:
                 if status['enabled']:
                     self.extension_status_label.set_markup(
-                        tr('<span color="#4CAF50">✓ Extension installed and enabled</span>'))
+                        colored("good", tr('✓ Extension installed and enabled')))
                 else:
                     self.extension_status_label.set_markup(
-                        tr('<span color="#FF9800">⚠ Extension installed but not enabled</span>'))
+                        colored("warning", tr('⚠ Extension installed but not enabled')))
                 self.install_extension_button.set_label(tr("✓ Installed"))
                 self.install_extension_button.set_sensitive(False)
                 self.uninstall_extension_button.set_sensitive(True)
@@ -779,7 +778,7 @@ class SystemCheck(Tab):
                 return status['enabled']
 
             self.extension_status_label.set_markup(
-                tr('<span color="#FF9800">⊘ Extension not installed</span>'))
+                colored("warning", tr('⊘ Extension not installed')))
             # It said "✓ Installed" until an uninstall in this window.
             self.install_extension_button.set_label(tr("Install Extension"))
             self.install_extension_button.set_sensitive(True)

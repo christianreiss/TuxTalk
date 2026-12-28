@@ -83,7 +83,7 @@ def test_a_cancelled_fix_says_so(monkeypatch):
 
 def test_status_text_is_escaped_and_short():
     text = "Installation failed:\n<stdin>: a & b\n" + "\n".join(f"line {i}" for i in range(30))
-    markup = wd._status_markup(text, "#f44336")
+    markup = wd._status_markup(text, "bad")
     assert "&lt;stdin&gt;" in markup and "&amp;" in markup
     assert "line 29" not in markup and "…" in markup
     assert Gtk.Label().set_markup(markup) is None  # valid markup

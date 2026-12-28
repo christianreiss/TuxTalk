@@ -12,7 +12,7 @@ from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import show_message
 from tuxtalk.prefs.tab import Page, Tab
-from tuxtalk.ui.style import WARNING_AMBER
+from tuxtalk.ui.colors import colored
 
 logger = setup_logger(__name__)
 
@@ -556,9 +556,9 @@ class WordsTab(Tab):
         if unreadable:
             path = GLib.markup_escape_text(config.CUSTOM_COMMANDS_PATH)
             self.read_problem.set_markup(
-                f'<span color="{WARNING_AMBER}" weight="bold">⚠ '
-                + tr("Your snippets file can't be read, so its snippets don't show here and "
-                     "nothing can be saved to it.") + '</span> '
+                colored("warning", "<b>⚠ " + tr(
+                    "Your snippets file can't be read, so its snippets don't show here and "
+                    "nothing can be saved to it.") + "</b>") + " "
                 + tr("Fix or move {path} and they come back.").format(path=path))
         self.read_problem.set_visible(unreadable)
 

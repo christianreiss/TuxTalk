@@ -31,6 +31,7 @@ from tuxtalk.hotkeys.hotkey_test_keys import (captured_key_problem, evdev_key_ac
 from tuxtalk.hotkeys.keyboard_devices import (RESCAN_SECONDS, close_devices, devices_with_events,
                                               open_new_keyboards)
 from tuxtalk.logger import setup_logger
+from tuxtalk.ui.colors import colored
 from tuxtalk.ui.style import framed_dialog
 
 logger = setup_logger(__name__)
@@ -50,7 +51,7 @@ def _capture_words():
 
 def _capture_prompt():
     """What Change Key asks for, shown while it waits."""
-    return ('<span background="#FFA500" color="white"> '
+    return ('<span background="#FFA500" color="black"> '
             + tr("Press F1 to F12, Right Ctrl, Right Alt, Scroll Lock or Left Ctrl+Space "
                  "to set the hotkey... (ESC to cancel)") + ' </span>')
 
@@ -87,7 +88,7 @@ def _hotkey_test_row(which, key):
     button.get_accessible().set_name(
         tr("Change the {name} key").format(name=_title(which).lower()))
     status = Gtk.Label(xalign=0)
-    status.set_markup('<span color="#999999">' + tr('Not tested') + '</span>')
+    status.set_markup(colored("dim", tr('Not tested')))
     row.pack_start(label, False, False, 0)
     row.pack_start(button, False, False, 0)
     row.pack_start(status, True, True, 0)
@@ -100,9 +101,9 @@ def _key_seen(service_can_read):
     keyboards, or reads them through a hotkey helper too old for the key
     (hotkey_test_keys.service_hears)."""
     if service_can_read:
-        return '<span color="#4CAF50">✓ ' + tr('Working!') + '</span>', tr("Working")
+        return colored("good", "✓ " + tr('Working!')), tr("Working")
     seen = tr("Seen, not active yet")
-    return f'<span color="#FF9800">✓ {seen}</span>', seen
+    return colored("warning", f"✓ {seen}"), seen
 
 
 def _hotkey_test_notice(service_can_read):
@@ -371,7 +372,7 @@ class HotkeyTestDialog:
         if problem:
             # Stay in capture mode so the user can press another key.
             self.capture_instruction.set_markup(
-                f'<span background="#E57373" color="white"> '
+                f'<span background="#E57373" color="black"> '
                 f'{GLib.markup_escape_text(problem)} {tr("(ESC to cancel)")} </span>')
             self._announce(self.capturing,
                            f'{problem} {tr("Press another key, or Esc to cancel.")}')
@@ -462,7 +463,7 @@ class HotkeyTestDialog:
             self.keyboard_notice.hide()
         else:
             self.keyboard_notice.set_markup(
-                f'<span color="#FF9800">{GLib.markup_escape_text(notice)}</span>')
+                colored("warning", GLib.markup_escape_text(notice)))
             self.keyboard_notice.show()
         return False        # also run from GLib.idle_add: once
 

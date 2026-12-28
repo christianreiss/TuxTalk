@@ -12,6 +12,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
+from gtk_colors import named  # noqa: E402
 from gtk_keys import click, search_for, settle, wheel_down  # noqa: E402
 from gtk_text import is_shown, widgets  # noqa: E402
 from tuxtalk.prefs import search as prefs_search  # noqa: E402
@@ -277,8 +278,10 @@ def test_the_arrows_move_through_the_results_and_escape_comes_back(prefs_window)
     assert window.search.stack.get_visible_child_name() == "tabs"
 
 
-_BLUE = (0x8a, 0xb4, 0xf8)          # the search's blue
-_OUTLINE = (*_BLUE, 255)
+def _mark():
+    """The accent as the search marks what it found with it, opaque."""
+    rgba = named("tt_mark")
+    return tuple(round(part * 255) for part in (rgba.red, rgba.green, rgba.blue, 1))
 
 
 def _drawn(button, state):
@@ -300,17 +303,17 @@ def _drawn(button, state):
 
 
 def _tinted(pixel, alpha):
-    """Whether *pixel* is the search's blue at *alpha*, give or take
+    """Whether *pixel* is the search's mark at *alpha*, give or take
     rounding."""
-    wanted = (*(c * alpha for c in _BLUE), 255 * alpha)
-    return all(abs(got - want) <= 1 for got, want in zip(pixel, wanted, strict=True))
+    return pixel == pytest.approx([part * alpha for part in _mark()], abs=1)
 
 
 def _lit_as_chosen(column):
-    """Filled with the search's blue and outlined in it, two pixels deep at
+    """Filled with the search's mark and outlined in it, two pixels deep at
     the top and the bottom."""
     return (_tinted(column[len(column) // 2], 0.18)
-            and column[:5].count(_OUTLINE) == 2 and column[-5:].count(_OUTLINE) == 2)
+            and sum(_tinted(pixel, 1) for pixel in column[:5]) == 2
+            and sum(_tinted(pixel, 1) for pixel in column[-5:]) == 2)
 
 
 def test_the_result_the_arrows_are_on_is_lit(prefs_window):
@@ -342,9 +345,12 @@ def test_a_result_under_the_pointer_is_faintly_tinted_and_the_rest_not_at_all(pr
     window = prefs_window()
     search_for(window.search.box, "hotkey")
     under_pointer = _drawn(window.search.buttons[0], Gtk.StateFlags.PRELIGHT)
-    assert _OUTLINE not in under_pointer
-    assert _tinted(under_pointer[len(under_pointer) // 2], 0.07)
-    assert set(_drawn(window.search.buttons[1], Gtk.StateFlags.NORMAL)) == {(0, 0, 0, 0)}
+    assert not any(_tinted(pixel, 1) for pixel in under_pointer)
+    card, = set(_drawn(window.search.buttons[1], Gtk.StateFlags.NORMAL))
+    red, green, blue, alpha = card
+    assert red == green == blue and alpha == 255
+    tinted = [part + 0.07 * (lit - part) for part, lit in zip(card, _mark(), strict=True)]
+    assert under_pointer[len(under_pointer) // 2] == pytest.approx(tinted, abs=1)
 
 
 def test_ctrl_f_puts_the_keyboard_in_the_box(prefs_window):

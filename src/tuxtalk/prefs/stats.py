@@ -6,6 +6,7 @@ from gi.repository import Gtk
 
 from tuxtalk.service import stats as stats_module
 from tuxtalk.i18n import ntr, number, tr
+from tuxtalk.ui import colors
 from tuxtalk.ui.message_box import show_message
 from tuxtalk.plain_words import date_said
 from tuxtalk.prefs.tab import Page, Tab, subheading
@@ -195,6 +196,7 @@ class StatsTab(Tab):
 
         style = widget.get_style_context()
         fg = style.get_color(Gtk.StateFlags.NORMAL)
+        bar = colors.rgba("good")
 
         # Baseline
         cr.set_source_rgba(fg.red, fg.green, fg.blue, 0.25)
@@ -208,10 +210,7 @@ class StatsTab(Tab):
             if words and most:
                 h = max(2, plot_h * words / most)
                 is_today = i == len(daily) - 1
-                if is_today:
-                    cr.set_source_rgb(0.30, 0.69, 0.31)      # TuxTalk green
-                else:
-                    cr.set_source_rgba(0.30, 0.69, 0.31, 0.55)
+                cr.set_source_rgba(bar.red, bar.green, bar.blue, 1 if is_today else 0.6)
                 cr.rectangle(x, top + plot_h - h, bar_w, h)
                 cr.fill()
             # Day-of-month under each bar

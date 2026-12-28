@@ -45,14 +45,6 @@ def test_a_screen_reader_hears_the_summary_with_the_button():
     assert fold.button.get_accessible().get_description() == "cheat sheet Ctrl+Alt+V"
 
 
-def test_a_warning_beside_the_button_is_not_dimmed():
-    fold = Fold("Show system check", "Hide system check", "System check")
-    fold.set_summary("✓ everything is set up")
-    assert fold.summary.get_opacity() < 1
-    fold.set_summary("⚠ something needs your attention", dim=False)
-    assert fold.summary.get_opacity() == 1
-
-
 def test_no_window_uses_the_expander_arrow():
     users = [p.name for p in SRC.rglob("*.py") if "Gtk.Expander" in p.read_text()]
     assert users == []

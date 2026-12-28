@@ -19,6 +19,7 @@ from tuxtalk.engines import recommend as rec
 from tuxtalk.i18n import tr
 from tuxtalk.languages import LANGUAGES, language_label, language_name
 from tuxtalk.plain_words import listed
+from tuxtalk.ui.colors import colored
 
 # Beside the language chosen, up to this many more.
 _MORE_LANGUAGES = 4
@@ -189,7 +190,7 @@ class SetupCard(Gtk.Box):
         lang_row.pack_start(self.lang_combo, False, False, 0)
         # Not the desktop's language: the one spoken into the microphone.
         speak_hint = Gtk.Label(xalign=0)
-        speak_hint.set_markup('<span alpha="70%">' + tr('(the language you speak)') + '</span>')
+        speak_hint.set_markup(colored("dim", tr('(the language you speak)')))
         lang_row.pack_start(speak_hint, False, False, 0)
         return lang_row
 

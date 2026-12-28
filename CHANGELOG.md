@@ -71,6 +71,23 @@ before 0.15.0, so older entries use that name.
   own, so more of each tab shows without scrolling. Help and Voice
   Commands are tightened the same way (#71, thanks to sxe).
 
+- TuxTalk's windows are light or dark as your desktop is, in its colors, and
+  change with it while they're open. They were dark whatever you had set, and
+  on a light desktop some texts were dark on dark and lists were white.
+
+- Preferences, Help and Voice Commands are calmer to look at: titles are in
+  the text's color at a modest size, cards have no outline, and the
+  scrollbar is thin and grey. Your accent color now marks only what's
+  chosen, focused or clickable.
+
+- The tabs of Preferences, Help and Voice Commands are words with a line
+  under each, in your accent color under the open one. They no longer shift
+  when you click another one.
+
+- With a light desktop theme, Preferences, Help and Voice Commands no longer
+  have white lines on every button and dropdown, under the tabs and beside
+  the scrollbar.
+
 - Every dropdown, number box and search box in Preferences and Help is now
   one height, and every button another. The language list, the number
   boxes and a few buttons beside them stood taller than the rest. The
@@ -284,9 +301,10 @@ before 0.15.0, so older entries use that name.
   the emoji in front of them.
 
 - In Preferences, Help and Voice Commands, the control the keyboard is on has
-  a blue ring, also on KDE's Breeze theme, where it looked like every other
-  one. The button Enter presses, such as OK, has a light edge. Tab
-  scrolls far enough that the "more below" fade doesn't hide it.
+  a ring in your accent color, also on KDE's Breeze theme, where it looked
+  like every other one. The button Enter presses, such as OK, has an edge in
+  the color of its words. Tab scrolls far enough that the "more below" fade
+  doesn't hide it.
 
 ## [0.29.0] - 2026-12-21
 

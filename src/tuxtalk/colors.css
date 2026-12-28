@@ -1,0 +1,91 @@
+/* The colours of TuxTalk's windows, by name, for its stylesheets
+ * (prefs_style.css) and its texts (ui/colors.py).
+ *
+ * All of them come from the desktop's theme (@theme_bg_color and so on), so
+ * the windows are light or dark as the desktop is, in its accent, and change
+ * with it while they're open. Where a theme has no colour for something, it's
+ * mixed from two it has, more of the text's colour making it stand out more
+ * in a light theme and in a dark one alike.
+ *
+ * Words reach 4.5:1 (WCAG AA) and the edges of controls 3:1 on both
+ * backgrounds, in Breeze, Adwaita and Yaru, light and dark, with any accent
+ * from black to yellow: tests/ui/test_colors.py measures them.
+ */
+
+/* What things are drawn on: the window, and a card of settings or a field,
+   which are white in a light theme and darker than the window in a dark one. */
+@define-color tt_window @theme_bg_color;
+@define-color tt_card @theme_base_color;
+
+/* Words, a line that explains, and what can't be used now. */
+@define-color tt_text @theme_fg_color;
+@define-color tt_dim mix(@theme_fg_color, @theme_bg_color, 0.23);
+@define-color tt_off @insensitive_fg_color;
+
+/* Controls, and the lines between things, which only part them. */
+@define-color tt_button mix(@theme_base_color, @theme_fg_color, 0.08);
+@define-color tt_button_hover mix(@theme_base_color, @theme_fg_color, 0.16);
+@define-color tt_edge mix(@theme_bg_color, @theme_fg_color, 0.56);
+@define-color tt_line mix(@theme_bg_color, @theme_fg_color, 0.24);
+
+/* The accent marks what is chosen, focused or clickable, never a title. By
+   itself it can be anything from hard to see to unreadable: a dark purple in
+   a dark theme was 1.2:1. So a link is mostly the text's colour, a line or an
+   edge half of it, and what's chosen is filled with a tint, which the text's
+   own colour can be read on. */
+@define-color tt_link mix(@theme_selected_bg_color, @theme_fg_color, 0.66);
+@define-color tt_mark mix(@theme_selected_bg_color, @theme_fg_color, 0.53);
+@define-color tt_chosen mix(@theme_base_color, @theme_selected_bg_color, 0.25);
+@define-color tt_chosen_hover mix(@theme_base_color, @theme_selected_bg_color, 0.33);
+
+/* How something is doing. */
+@define-color tt_good mix(#2e9e4a, @theme_fg_color, 0.48);
+@define-color tt_warning mix(#d98200, @theme_fg_color, 0.48);
+@define-color tt_bad mix(#d0342c, @theme_fg_color, 0.5);
+
+/* GTK's own class for a line that explains, in one grey here: seen through,
+   as themes draw it, it was hard to read in some. */
+.dim-label {
+    opacity: 1;
+    color: @tt_dim;
+}
+
+/* Links, in text and as buttons, and the words on a progress bar: themes
+   give them the plain accent or a blue of their own, too dim in some. */
+*:link,
+*:visited,
+button.link > label {
+    color: @tt_link;
+}
+
+progressbar > text {
+    color: @tt_text;
+}
+
+/* The button to go on with (Continue, OK): white on the accent, as many
+   themes draw it, can be read on few accents. */
+button.suggested-action {
+    background: @tt_chosen;
+    border-color: @tt_mark;
+    color: @tt_text;
+    text-shadow: none;
+}
+
+button.suggested-action:hover {
+    background: @tt_chosen_hover;
+}
+
+/* Help's and Voice Commands' cards, a colour per group: the band behind a
+   card's heading, and the heading. */
+@define-color tt_dictation_band mix(@theme_base_color, #3a7bd5, 0.25);
+@define-color tt_dictation mix(#3a7bd5, @theme_fg_color, 0.6);
+@define-color tt_fixing_band mix(@theme_base_color, #c98a1b, 0.25);
+@define-color tt_fixing mix(#c98a1b, @theme_fg_color, 0.6);
+@define-color tt_editing_band mix(@theme_base_color, #5a9e3a, 0.25);
+@define-color tt_editing mix(#5a9e3a, @theme_fg_color, 0.6);
+@define-color tt_apps_band mix(@theme_base_color, #7a64d0, 0.25);
+@define-color tt_apps mix(#7a64d0, @theme_fg_color, 0.6);
+@define-color tt_keys_band mix(@theme_base_color, #1f9e86, 0.25);
+@define-color tt_keys mix(#1f9e86, @theme_fg_color, 0.6);
+@define-color tt_sound_band mix(@theme_base_color, #d0603a, 0.25);
+@define-color tt_sound mix(#d0603a, @theme_fg_color, 0.6);

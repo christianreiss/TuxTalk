@@ -10,8 +10,9 @@ stays free while it plays.
 import threading
 
 import gi
+gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
-from gi.repository import GLib, Gtk  # noqa: E402
+from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
 import numpy as np  # noqa: E402
 import sounddevice as sd  # noqa: E402
@@ -20,6 +21,7 @@ from tuxtalk.audio import beeps, mic_stream, silence  # noqa: E402
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger  # noqa: E402
 from tuxtalk.sound import microphones
+from tuxtalk.ui import colors
 
 logger = setup_logger(__name__)
 
@@ -52,7 +54,7 @@ class SegmentedVUMeter(Gtk.DrawingArea):
     - Yellow: Getting loud (60-80%)
     - Red: Danger/clipping zone (80-100%)
 
-    Unlit segments are shown in dark gray.
+    Unlit segments are shown in gray.
     """
 
     def __init__(self, num_segments=20):
@@ -63,38 +65,13 @@ class SegmentedVUMeter(Gtk.DrawingArea):
         self.set_size_request(200, 20)
         self.connect("draw", self._on_draw)
 
-        # Colors for segments based on position (as RGB tuples, 0-1 range)
-        # Bright, vivid colors like a real VU meter / LED display
-        # Green zone: 0-60% of segments
-        # Yellow zone: 60-80% of segments
-        # Red zone: 80-100% of segments
-        self.color_green = (0.0, 0.90, 0.46)     # #00E676 - bright lime green
-        self.color_yellow = (1.0, 0.84, 0.0)     # #FFD600 - bright yellow
-        self.color_red = (1.0, 0.09, 0.27)       # #FF1744 - bright red
-        self.color_off = (0.18, 0.18, 0.18)      # #2E2E2E - dark gray for unlit
-        self.color_border = (0.12, 0.12, 0.12)   # #1F1F1F - darker border
-
     def set_value(self, level):
         """Set the meter level (0.0 to 1.0)."""
         self.level = max(0.0, min(1.0, level))
         self.queue_draw()
 
-    def _get_segment_color(self, segment_index, is_lit):
-        """Get the color for a segment based on its position and lit state."""
-        if not is_lit:
-            return self.color_off
-
-        position = segment_index / self.num_segments
-
-        if position < 0.60:
-            return self.color_green   # Green zone (0-60%)
-        elif position < 0.80:
-            return self.color_yellow  # Yellow zone (60-80%)
-        else:
-            return self.color_red     # Red zone (80-100%)
-
     def _on_draw(self, widget, cr):
-        """Draw the segmented meter."""
+        """Draw the segmented meter, in the colours of the theme there is."""
         width = widget.get_allocated_width()
         height = widget.get_allocated_height()
 
@@ -103,23 +80,14 @@ class SegmentedVUMeter(Gtk.DrawingArea):
         segment_width = (width - total_gaps) / self.num_segments
         segment_height = height - 4  # Leave some margin
 
+        unlit, green, yellow, red = map(colors.rgba, ("line", "good", "warning", "bad"))
         lit_segments = int(self.level * self.num_segments)
         for i in range(self.num_segments):
-            x = i * (segment_width + segment_gap)
-            y = 2  # Top margin
-
-            is_lit = i < lit_segments
-            color = self._get_segment_color(i, is_lit)
-
-            cr.set_source_rgb(*color)
-            cr.rectangle(x, y, segment_width, segment_height)
+            position = i / self.num_segments
+            lit = green if position < 0.60 else yellow if position < 0.80 else red
+            Gdk.cairo_set_source_rgba(cr, lit if i < lit_segments else unlit)
+            cr.rectangle(i * (segment_width + segment_gap), 2, segment_width, segment_height)
             cr.fill()
-
-            # A subtle border round each segment, like separate LEDs.
-            cr.set_source_rgb(*self.color_border)
-            cr.rectangle(x, y, segment_width, segment_height)
-            cr.set_line_width(1)
-            cr.stroke()
 
         return False
 

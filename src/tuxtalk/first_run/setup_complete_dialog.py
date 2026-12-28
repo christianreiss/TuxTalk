@@ -14,6 +14,7 @@ from tuxtalk.config import saved_dictation_key
 from tuxtalk.hotkeys.dictation_keys import shown_name, switched_off
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
+from tuxtalk.ui.colors import colored
 from tuxtalk.ui.message_box import show_message
 from tuxtalk.ui.style import more_below_bar
 from tuxtalk.ui.web_links import follow_links
@@ -174,9 +175,9 @@ def _notes(vbox, extension_installed):
         False, False, 0)
     if extension_installed:
         vbox.pack_start(_note(
-            '<span color="#FF9800">' + tr('<b>Log out and back in</b> to start the '
-                                         'GNOME extension (TuxTalk in the top bar).')
-            + '</span>'), False, False, 0)
+            colored("warning", tr('<b>Log out and back in</b> to start the '
+                                  'GNOME extension (TuxTalk in the top bar).'))),
+            False, False, 0)
 
 
 def _restart_reminder(vbox):
@@ -327,9 +328,9 @@ def show_setup_complete_dialog(appimage_installed=False, launcher_created=False,
     ready = (tr('TuxTalk is ready to use.') if not needs_restart else
              tr('TuxTalk is ready to use once your computer restarts.'))
     vbox.pack_start(_centered(ready if model_ready else
-                              '<span color="#FF9800">' + tr(
+                              colored("warning", tr(
                                   '<b>The speech model isn\'t downloaded yet.</b>\n'
-                                  'TuxTalk asks to download it when it starts.') + '</span>',
+                                  'TuxTalk asks to download it when it starts.')),
                               top=4), False, False, 0)
     _install_summary(vbox, appimage_installed, launcher_created)
     sep = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)

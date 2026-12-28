@@ -54,8 +54,9 @@ each module's docstring what it is for.
   (`menu.py`), the D-Bus service the GNOME extension calls, `tuxtalk
   --toggle`, automatic updates (`self_update.py`).
 - `ui/`: what every window shares: the style (`style.py`, with the Fold
-  button and the emoji font), fitting windows to the screen, message boxes,
-  progress windows, floating notes, notifications.
+  button and the emoji font), colored words (`colors.py`), following the
+  desktop's light or dark (`desktop_theme.py`), fitting windows to the
+  screen, message boxes, progress windows, floating notes, notifications.
 - `wake/`: the wake word (TuxTalk Labs).
 
 ## The top level
@@ -76,7 +77,8 @@ each module's docstring what it is for.
 - **Files beside the code**, found through `package_files.py`: `fonts/` (the
   emoji font), `icons/`, `models/` (the voice detector), `words/` (word
   lists), `translations/` (Help's in `translations/help/`), `prefs_style.css`
-  and the .rpm signing key an update imports.
+  with the colors it uses in `colors.css`, and the .rpm signing key an update
+  imports.
 
 ## The portable brain
 

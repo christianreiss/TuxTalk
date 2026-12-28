@@ -20,6 +20,7 @@ from tuxtalk.ui import style as ui_style  # noqa: E402
 from tuxtalk.config import load_config  # noqa: E402
 from tuxtalk.i18n import tr  # noqa: E402
 from tuxtalk.logger import setup_logger  # noqa: E402
+from tuxtalk.ui.colors import colored  # noqa: E402
 from tuxtalk.ui.message_box import close_on_escape  # noqa: E402
 
 logger = setup_logger(__name__)
@@ -123,9 +124,8 @@ class TourWindow:
             box.pack_start(widget, False, False, 0)
         if tour.needs and not getattr(load_config(), tour.needs, False):
             needs = Gtk.Label(xalign=0, wrap=True, max_width_chars=60)
-            needs.set_markup('<span color="#FF9800">' + tr(
-                "Turn on <b>{where}</b> first, and click Apply there.").format(where=tour.where)
-                + '</span>')
+            needs.set_markup(colored("warning", tr(
+                "Turn on <b>{where}</b> first, and click Apply there.").format(where=tour.where)))
             box.pack_start(needs, False, False, 0)
         self._say_off_keys(box)
         # Tab leaves the box for the buttons, as everywhere else.
@@ -138,7 +138,7 @@ class TourWindow:
         frame.add(scroll)
         box.pack_start(frame, True, True, 0)
         self.worked = Gtk.Label(xalign=0)
-        self.worked.set_markup('<span color="#4CAF50"><b>' + tr("✓ That worked.") + '</b></span>')
+        self.worked.set_markup(colored("good", "<b>" + tr("✓ That worked.") + "</b>"))
         self.worked.set_no_show_all(True)
         box.pack_start(self.worked, False, False, 0)
         box.pack_start(self._buttons(), False, False, 0)
@@ -152,7 +152,7 @@ class TourWindow:
         note = help_text.off_key_note(" ".join(step.text for step in steps))
         if note:
             label = Gtk.Label(xalign=0, wrap=True, max_width_chars=60)
-            label.set_markup(f'<span color="#FF9800">{note}</span>')
+            label.set_markup(colored("warning", note))
             box.pack_start(label, False, False, 0)
 
     def _buttons(self):

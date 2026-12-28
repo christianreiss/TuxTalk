@@ -53,7 +53,7 @@ class Page(Gtk.Box):
 
 
 def section_title(text):
-    """A section's title, large and bright (prefs_style.css)."""
+    """A section's title, bold and bright (prefs_style.css)."""
     label = Gtk.Label(label=text, xalign=0)
     label.get_style_context().add_class("section-title")
     return label
@@ -266,9 +266,9 @@ def tip_label(name, tooltip):
 
 
 def subheading(text):
-    """A small heading inside a section or fold, in the accent colour with a
-    line under it (prefs_style.css), so the groups in a long fold such as
-    Fine-tuning stand apart instead of running together."""
+    """A small heading inside a section or fold, bold with a line under it
+    (prefs_style.css), so the groups in a long fold such as Fine-tuning
+    stand apart instead of running together."""
     label = Gtk.Label(label=text, xalign=0)
     label.get_style_context().add_class("subheading")
     label.set_hexpand(True)         # its line runs the width of the fold

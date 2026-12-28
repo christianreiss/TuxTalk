@@ -17,9 +17,11 @@ Half of this is worse than none: screen-wide with unscoped selectors would
 repaint unrelated windows.
 """
 
+import re
 
 import pytest
 from conftest import unscoped_selectors
+from gtk_colors import background, contrast, drawn, font, named, shown_on, theme
 from places import SRC
 
 CSS = SRC / "prefs_style.css"
@@ -50,13 +52,19 @@ def test_the_scope_check_catches_each_unscoped_selector(css, unscoped):
 
 
 def test_stylesheet_reaches_the_widgets_inside_the_window(prefs_window):
-    """A window-scoped provider never reaches child widgets: a label would
-    keep the theme's colour instead of the sheet's #d4d4d4."""
+    """A window-scoped provider never reaches child widgets: a button would
+    keep the theme's padding instead of the sheet's."""
     from gi.repository import Gtk
     from gtk_text import find
-    label = find(prefs_window().window, Gtk.Label, "Stop after")
-    color = label.get_style_context().get_color(Gtk.StateFlags.NORMAL)
-    assert [round(c * 255) for c in (color.red, color.green, color.blue)] == [0xd4] * 3
+    style = find(prefs_window().window, Gtk.Button, "Test Hotkeys").get_style_context()
+    assert style.get_padding(Gtk.StateFlags.NORMAL).left == 14
+
+
+def test_every_color_the_stylesheet_names_is_one_of_colors_css(prefs_window):
+    """GTK draws a colour it doesn't know as if the rule weren't there."""
+    named = set(re.findall(r"@(tt_\w+)", CSS.read_text()))
+    look = prefs_window().window.get_style_context()
+    assert named and [name for name in sorted(named) if not look.lookup_color(name)[0]] == []
 
 
 def test_prefs_window_carries_the_scope_class(prefs_window):
@@ -75,96 +83,159 @@ def test_stylesheet_parses():
         pytest.fail(f"prefs_style.css does not parse: {exc}")
 
 
-def test_every_tab_has_an_outline_not_only_the_open_one(prefs_window):
-    """Unselected tabs drew no edge at all, so on Breeze dark the row read
-    as words run together, not tabs. GTK 3's tabs are CSS nodes, not
-    widgets, so the style is read for the node path notebook > header >
-    tabs > tab."""
+def _node(widget, names, state):
+    """The style in *state* of the parts *names* of *widget*, each in the one
+    before: a tab and a scrollbar's slider are CSS nodes, not widgets."""
+    from gi.repository import Gtk
+    path = widget.get_path().copy()
+    for name in names:
+        path.iter_set_object_name(path.append_type(Gtk.Widget), name)
+    style = Gtk.StyleContext()
+    style.set_screen(widget.get_screen())
+    style.set_path(path)
+    style.set_state(state)
+    return style
+
+
+def _tab(notebook, state):
+    return _node(notebook, ("header", "tabs", "tab"), state)
+
+
+def test_every_tab_has_a_line_of_its_own_not_only_the_open_one(prefs_window):
+    """Closed tabs drew no edge at all, so on Breeze dark the row read as
+    words run together, not tabs."""
     from gi.repository import Gtk
     notebook = prefs_window().notebook
-    path = notebook.get_path().copy()
-    for node in ("header", "tabs", "tab"):
-        path.iter_set_object_name(path.append_type(Gtk.Widget), node)
-    tab = Gtk.StyleContext()
-    tab.set_screen(notebook.get_screen())
-    tab.set_path(path)
-    edge = tab.get_border(Gtk.StateFlags.NORMAL)
-    assert edge.left >= 1 and edge.right >= 1 and edge.top >= 1
+    for state in (Gtk.StateFlags.NORMAL, Gtk.StateFlags.CHECKED):
+        tab = _tab(notebook, state)
+        assert tab.get_border(state).bottom >= 1
+        line = drawn(tab, state, 30, 29)
+        assert line.alpha == 1 and contrast(line, shown_on(notebook)) >= 1.5
+        assert tab.get_margin(state).left + tab.get_margin(state).right >= 2
 
 
-def _contrast(rgb, background):
-    """WCAG's contrast ratio of two (r, g, b) colours in 0..1."""
-    def luminance(colour):
-        lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in colour]
-        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
-    light, dark = sorted((luminance(rgb), luminance(background)), reverse=True)
-    return (light + 0.05) / (dark + 0.05)
-
-
-def _shown_on(widget):
-    """The background *widget*'s text is drawn on: its own, or the nearest
-    widget's around it that has one."""
+def test_the_words_of_the_tabs_keep_their_place_when_another_is_opened(prefs_window):
+    """The open tab's words were bolder, and so wider, than the closed ones':
+    the row shifted with every click."""
     from gi.repository import Gtk
-    while widget is not None:
-        background = widget.get_style_context().get_property("background-color",
-                                                             Gtk.StateFlags.NORMAL)
-        if background.alpha > 0:
-            return background
-        widget = widget.get_parent()
-    raise AssertionError("nothing under it has a background")
+
+    def room(state):
+        tab = _tab(notebook, state)
+        sides = [getattr(tab, f"get_{part}")(state) for part in ("margin", "border", "padding")]
+        return [(side.top, side.right, side.bottom, side.left) for side in sides]
+    notebook = prefs_window().notebook
+    assert room(Gtk.StateFlags.NORMAL) == room(Gtk.StateFlags.CHECKED)
+    opened, closed = (notebook.get_tab_label(notebook.get_nth_page(number)) for number in (0, 1))
+    assert font(opened) == font(closed)
 
 
-def _checked_tab(notebook):
-    """The selected tab's style: a CSS node, not a widget."""
+def test_the_open_tabs_words_stand_out_more_than_the_others(prefs_window):
     from gi.repository import Gtk
-    path = notebook.get_path().copy()
-    for node in ("header", "tabs", "tab"):
-        path.iter_set_object_name(path.append_type(Gtk.Widget), node)
-    tab = Gtk.StyleContext()
-    tab.set_screen(notebook.get_screen())
-    tab.set_path(path)
-    tab.set_state(Gtk.StateFlags.CHECKED)
-    return tab
+    notebook = prefs_window().notebook
+    opened, closed = (
+        contrast(notebook.get_tab_label(notebook.get_nth_page(number)).get_style_context()
+                 .get_color(Gtk.StateFlags.NORMAL), shown_on(notebook)) for number in (0, 1))
+    assert opened > closed
 
 
-def _accent_texts(window):
-    """(what, its colour, the background it's on) for text drawn in the
-    accent: a section title, a subheading, a frame's label, the selected tab."""
-    from gi.repository import Gtk
-    widgets = list(_all_widgets(window))
-    for what in ("section-title", "subheading"):
-        label = next(w for w in widgets if isinstance(w, Gtk.Label)
-                     and w.get_style_context().has_class(what))
-        yield what, label.get_style_context().get_color(Gtk.StateFlags.NORMAL), _shown_on(label)
-    frame = next(w for w in widgets if isinstance(w, Gtk.Frame) and w.get_label_widget())
-    label = frame.get_label_widget()
-    yield "frame label", label.get_style_context().get_color(Gtk.StateFlags.NORMAL), \
-        _shown_on(label)
-    tab = _checked_tab(next(w for w in widgets if isinstance(w, Gtk.Notebook)))
-    yield ("selected tab", tab.get_color(Gtk.StateFlags.CHECKED),
-           tab.get_property("background-color", Gtk.StateFlags.CHECKED))
+# Desktop accents from black through dark ones to the light yellow.
+ACCENTS = ["#000000", "#000080", "#1c2b5a", "#613583", "#a51d2d", "#3daee9", "#f6d32d"]
 
 
-@pytest.mark.parametrize("accent", ["#000000", "#000080", "#1c2b5a", "#613583", "#a51d2d",
-                                    "#3daee9", "#f6d32d"])
-def test_text_in_the_accent_colour_is_readable_wherever_it_sits(prefs_window, accent):
-    """A navy or dark purple desktop accent, darkened as the headings had
-    it, was 1.2:1 to 2.3:1 on Preferences' background: hard to read, and
-    mixed half with white, navy was still 3.8:1 on a selected tab. WCAG asks
-    4.5:1 for text."""
+@pytest.mark.parametrize("accent", ACCENTS)
+def test_links_are_readable_whatever_the_accent(prefs_window, accent):
+    """A navy or dark purple desktop accent was 1.2:1 to 2.3:1 on
+    Preferences' background: hard to read. WCAG asks 4.5:1 for text."""
     from gi.repository import Gtk
     window = prefs_window().window
-    theme = Gtk.CssProvider()
-    theme.load_from_data(f"@define-color theme_selected_bg_color {accent};".encode())
-    screen = window.get_screen()
-    Gtk.StyleContext.add_provider_for_screen(screen, theme, Gtk.STYLE_PROVIDER_PRIORITY_USER)
-    try:
-        for what, color, background in _accent_texts(window):
-            ratio = _contrast((color.red, color.green, color.blue),
-                              (background.red, background.green, background.blue))
-            assert ratio >= 4.5, f"{accent}, {what}: {ratio:.1f}:1"
-    finally:
-        Gtk.StyleContext.remove_provider_for_screen(screen, theme)
+    link = next(w for w in _all_widgets(window) if isinstance(w, Gtk.LinkButton)).get_child()
+    with theme(f"@define-color theme_selected_bg_color {accent};"):
+        text = link.get_style_context().get_color(Gtk.StateFlags.NORMAL)
+        assert contrast(text, shown_on(link)) >= 4.5
+
+
+@pytest.mark.parametrize("accent", ACCENTS)
+def test_the_line_under_the_open_tab_shows_whatever_the_accent(prefs_window, accent):
+    """It says which tab is open: WCAG asks 3:1 of such a part."""
+    from gi.repository import Gtk
+    prefs = prefs_window()
+    opened = Gtk.StateFlags.CHECKED
+    with theme(f"@define-color theme_selected_bg_color {accent};"):
+        line = drawn(_tab(prefs.notebook, opened), opened, 30, 29)
+        assert contrast(line, shown_on(prefs.notebook)) >= 3
+
+
+@pytest.mark.parametrize("state", ["NORMAL", "PRELIGHT"])
+def test_the_scrollbars_slider_shows_on_the_page_and_on_a_list(prefs_window, state):
+    from gi.repository import Gtk
+    window = prefs_window().window
+    state = getattr(Gtk.StateFlags, state)
+    slider = background(_node(window, ("scrollbar", "trough", "slider"), state), state)
+    for page in ("tt_window", "tt_card"):
+        assert slider.alpha == 1 and contrast(slider, named(page)) >= 3
+
+
+def test_the_button_to_go_on_with_stands_out_in_a_window_of_any_look(prefs_window):
+    """Continue, OK, Report a Problem: a tint of the accent, in the windows
+    with TuxTalk's own look and in the others."""
+    from gi.repository import Gtk
+    look, others = prefs_window().window, Gtk.Window()
+    for window in (look, others):
+        button = Gtk.Button(label="Continue")
+        button.get_style_context().add_class("suggested-action")
+        if window is look:
+            next(w for w in _all_widgets(look) if isinstance(w, Gtk.Grid)).add(button)
+        else:
+            window.add(button)
+        assert contrast(background(button.get_style_context()), named("tt_chosen")) < 1.02
+    others.destroy()
+
+
+def test_a_light_themes_shadows_leave_no_white_edges(prefs_window):
+    """Breeze under KDE's light colours draws light edges, most of them as
+    shadows, which stayed on this dark window: a white line on every button
+    and dropdown, under the tabs and beside the scrollbar."""
+    prefs = prefs_window()
+    for tab in ("dictation", "sound"):
+        prefs.select_tab(tab)
+        plain = _picture(prefs.window)
+        with theme("notebook, header, tab, button, entry, spinbutton, check, trough, slider "
+                   "{ box-shadow: inset 0 0 0 1px white; } "
+                   "scrollbar { border-left: 1px solid white; }"):
+            assert _picture(prefs.window) == plain, tab
+
+
+def test_the_focus_is_marked_once_and_a_found_setting_stays_outlined(prefs_window):
+    """A theme's shadow on the focused control gives way to TuxTalk's ring
+    (test_prefs_keyboard_focus.py). The search's outline is a shadow too, on
+    a control that has lost the focus as well."""
+    from gi.repository import Gdk, Gtk
+    window = prefs_window().window
+    focused, red = Gtk.StateFlags.FOCUSED, Gdk.RGBA(1, 0, 0, 1)
+
+    def first(kind):
+        return next(w for w in _all_widgets(window) if isinstance(w, kind))
+    with theme("*:focus { box-shadow: inset 0 0 0 9px red; }"):
+        tick = _node(first(Gtk.CheckButton), ("check",), focused)
+        assert not drawn(tick, focused, 5, 15).equal(red)
+        for kind in (Gtk.Button, Gtk.Entry, Gtk.SpinButton):
+            style = first(kind).get_style_context()
+            assert not drawn(style, focused, 5, 15).equal(red), kind
+            style.add_class("prefs-found")
+            outline = drawn(style, Gtk.StateFlags.NORMAL, -1, 15)
+            assert contrast(outline, named("tt_mark")) < 1.02, kind
+
+
+def _picture(window):
+    """The bytes of *window* as it's drawn now."""
+    import cairo
+    from gi.repository import Gtk
+    while Gtk.events_pending():
+        Gtk.main_iteration()
+    surface = cairo.ImageSurface(cairo.FORMAT_RGB24, window.get_allocated_width(),
+                                 window.get_allocated_height())
+    window.draw(cairo.Context(surface))
+    return bytes(surface.get_data())
 
 
 def _all_widgets(widget):
