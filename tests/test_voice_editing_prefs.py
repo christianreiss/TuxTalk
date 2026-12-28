@@ -1,5 +1,6 @@
 """Voice editing in Preferences and Help: the switch on the Labs tab, and
 what Help says about it."""
+import time
 
 from tuxtalk.ai import download as ai_download
 
@@ -283,13 +284,17 @@ def test_the_paused_line_starts_where_the_tickboxs_words_do(prefs_window, monkey
     monkeypatch.setattr(ai_pause, "is_paused", lambda: True)
     prefs = prefs_window(ai_corrections=True, voice_editing=True)
     prefs.window.show_all()
-    starts = {}
+    seen = set()
     for tab in range(prefs.notebook.get_n_pages()):
         prefs.notebook.set_current_page(tab)
         settle()
         for key, note in prefs.ai._paused_notes.items():
             if note.get_mapped():
-                starts[key] = (note.get_allocation().x,
-                               prefs.ai.checks[key].get_child().get_allocation().x)
-    assert set(starts) == {"ai_corrections", "voice_editing"}
-    assert all(note == words for note, words in starts.values()), starts
+                seen.add(key)
+                words = prefs.ai.checks[key].get_child()
+                deadline = time.monotonic() + 2      # GTK lays it out in its next frame
+                while (note.get_allocation().x != words.get_allocation().x
+                       and time.monotonic() < deadline):
+                    settle()
+                assert note.get_allocation().x == words.get_allocation().x, key
+    assert seen == {"ai_corrections", "voice_editing"}
