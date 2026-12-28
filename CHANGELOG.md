@@ -15,6 +15,9 @@ before 0.15.0, so older entries use that name.
   processor, so are the next ones, and TuxTalk tries the card again by itself,
   going back once it works. No second download is needed.
 
+- When a speech engine or the AI crashes in its own process, the computer no
+  longer saves a crash dump of it, which could hold what you had just said.
+
 - Let go of the key in the middle of a sentence and carry on with the next
   dictation, and it stays one sentence: "I went to the. Store and bought
   milk." is now "I went to the store and bought milk." With Parakeet,

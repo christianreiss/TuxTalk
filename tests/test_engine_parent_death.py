@@ -8,6 +8,7 @@ starts through engine_launcher, a process of its own; these tests start
 real ones.
 """
 import os
+import resource
 import signal
 import subprocess
 import sys
@@ -69,6 +70,18 @@ def test_a_launcher_whose_service_died_first_starts_nothing(tmp_path):
     command[command.index(str(os.getpid()))] = "1"
     assert subprocess.run(command, env=env).returncode == engine_launcher.PARENT_GONE
     assert not marker.exists()
+
+
+def test_an_engine_that_crashes_leaves_no_dump_of_what_it_heard():
+    """The engine can't allow itself one either: both limits are set. At 0 a
+    crash handler such as systemd's would still be given the dump."""
+    code = "import resource; print(*resource.getrlimit(resource.RLIMIT_CORE))"
+    command, env = engine_process.parent_death_command([sys.executable, "-c", code])
+    limits = subprocess.run(command, env=env, capture_output=True, text=True).stdout.split()
+    if resource.getrlimit(resource.RLIMIT_CORE)[1] == 0:
+        assert limits == ["0", "0"]
+    else:
+        assert limits == ["1", "1"]
 
 
 def test_the_engine_gets_its_own_libraries_and_the_launcher_the_services(monkeypatch):

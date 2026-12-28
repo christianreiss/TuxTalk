@@ -18,10 +18,12 @@ folder comes first on sys.path; no module here is named like a standard one.)
 The environment is the engine's, except that LD_LIBRARY_PATH is still the
 service's (Python itself may need it, as in the AppImage); the engine's
 arrives in ENGINE_LIBRARY_PATH and is put in place just before the exec.
-MangoHud's overlay is turned off for every engine.
+MangoHud's overlay is turned off for every engine, and so are core dumps: an
+engine that crashes would leave a file with what it heard or read in it.
 """
 import ctypes
 import os
+import resource
 import signal
 import sys
 
@@ -31,6 +33,9 @@ ENGINE_LIBRARY_PATH = "TUXTALK_ENGINE_LIBRARY_PATH"
 PARENT_GONE = 70
 NO_SIGNAL = 71
 NO_ENGINE = 72
+# At 0 the kernel still hands the dump to a crash handler (systemd's, Ubuntu's
+# apport); at 1 byte it makes none, for a handler or a file.
+NO_CORE_DUMP = 1
 
 
 def main(argv):
@@ -47,6 +52,9 @@ def main(argv):
     # fires, and this process belongs to someone else already.
     if os.getppid() != service_pid:
         return PARENT_GONE
+    # A hard limit of 0 can't be raised to 1, and makes no file already.
+    if resource.getrlimit(resource.RLIMIT_CORE)[1] != 0:
+        resource.setrlimit(resource.RLIMIT_CORE, (NO_CORE_DUMP, NO_CORE_DUMP))
     libs = os.environ.pop(ENGINE_LIBRARY_PATH, None)
     if libs is not None:
         os.environ["LD_LIBRARY_PATH"] = libs
