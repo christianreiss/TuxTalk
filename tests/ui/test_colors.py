@@ -53,6 +53,21 @@ def test_words_and_controls_can_be_seen_in_a_light_and_a_dark_theme(name, accent
                 assert contrast(named(f"tt_{group}"), named(behind)) >= 4.5, (group, behind)
 
 
+@pytest.fixture
+def dark_or_light():
+    """dark_or_light("Adwaita Dark"): the desktop changes to that theme."""
+    settings = Gtk.Settings.get_default()
+    # The desktop's own may not be installed here, and has no dark variant then.
+    settings.set_property("gtk-theme-name", "Adwaita")
+
+    def change(name):
+        settings.set_property("gtk-application-prefer-dark-theme", name.endswith("Dark"))
+        drawn_again()
+    yield change
+    for name in ("gtk-theme-name", "gtk-application-prefer-dark-theme"):
+        settings.reset_property(name)
+
+
 @pytest.mark.parametrize("first, then", [("Breeze", "Breeze Dark"), ("Breeze Dark", "Breeze")])
 def test_a_warning_follows_kdes_colours_changing_under_the_same_theme(first, then):
     """KDE keeps the theme's name and puts new colours over it."""
@@ -71,6 +86,20 @@ def test_a_warning_follows_kdes_colours_changing_under_the_same_theme(first, the
             words = Gdk.RGBA()
             words.parse(colors.SPAN.search(label.get_label())[0])
             assert contrast(words, named("tt_window")) >= 4.5
+    window.destroy()
+
+
+@pytest.mark.parametrize("first, then", [("Adwaita", "Adwaita Dark"), ("Adwaita Dark", "Adwaita")])
+def test_links_in_release_notes_follow_too(dark_or_light, first, then):
+    from tuxtalk.help.notes_text import NotesView
+    dark_or_light(first)
+    notes = NotesView("Read [more](https://example.org)")
+    window = Gtk.Window()
+    window.add(notes.view)
+    window.show_all()
+    dark_or_light(then)
+    link = notes.view.get_buffer().get_tag_table().lookup(next(iter(notes.links)))
+    assert contrast(link.props.foreground_rgba, named("tt_card")) >= 4.5
     window.destroy()
 
 

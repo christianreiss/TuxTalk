@@ -438,11 +438,6 @@ def even_rows(combo):
     cell.set_fixed_size(-1, line + 2 * cell.props.ypad)
 
 
-# The amber of TuxTalk's warnings (an unsafe setting, a backup never saved,
-# dictations in a report's log).
-WARNING_AMBER = "#e6aa3c"
-
-
 EMOJI_FONT = package_file("fonts", "tuxtalk-emoji.ttf")
 
 

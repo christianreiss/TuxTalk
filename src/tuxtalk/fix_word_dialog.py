@@ -24,7 +24,7 @@ from tuxtalk.service.history import get_entries, preview
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
 from tuxtalk.ui.message_box import close_on_escape, show_message
-from tuxtalk.ui.style import WARNING_AMBER
+from tuxtalk.ui.colors import colored
 
 logger = setup_logger(__name__)
 
@@ -123,9 +123,9 @@ class _FixWordDialog:
         if not in_place:
             tip = Gtk.Label(xalign=0)
             tip.set_line_wrap(True)
-            tip.set_markup('<span alpha="70%">' + tr(
+            tip.set_markup(colored("dim", tr(
                 "Tip: right after dictating, you can also just say \u201cfix that word\u201d. It "
-                "fixes the word in your text for you.") + '</span>')
+                "fixes the word in your text for you.")))
             box.pack_start(tip, False, False, 0)
 
         box.pack_start(self._words_view(), True, True, 0)
@@ -209,7 +209,7 @@ class _FixWordDialog:
         # The picked words get their own highlight: the normal selection fades
         # to nearly nothing once focus moves to the "Should be" box.
         self.picked_tag = self.view.get_buffer().create_tag(
-            "picked", background="#3584e4", foreground="#ffffff")
+            "picked", background="#1c71d8", foreground="#ffffff")
         # False: the text box must still get the release itself. idle_add's
         # return value (a source id) read as "handled", so the box never saw
         # the button come up and ignored every click after the first pick.
@@ -310,8 +310,7 @@ class _FixWordDialog:
 
     def _show_warning(self, text):
         if text:
-            self.warning_label.set_markup(
-                f'<span foreground="{WARNING_AMBER}">{GLib.markup_escape_text(text)}</span>')
+            self.warning_label.set_markup(colored("warning", GLib.markup_escape_text(text)))
             self.warning_label.show()
         else:
             self.warning_label.hide()

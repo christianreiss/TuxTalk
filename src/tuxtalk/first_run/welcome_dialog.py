@@ -20,7 +20,8 @@ from tuxtalk import config, languages
 from tuxtalk.desktop import extension_helper
 from tuxtalk.hotkeys import secure_input
 from tuxtalk.ui.message_box import show_message
-from tuxtalk.ui.style import WARNING_AMBER, add_screen_css, animations_on, more_below_bar
+from tuxtalk.ui.colors import colored
+from tuxtalk.ui.style import add_screen_css, animations_on, more_below_bar
 
 from tuxtalk.hotkeys.dictation_keys import shown_name
 from tuxtalk.first_run.flatpak_welcome import (build_shortcut_setup_section,
@@ -81,8 +82,8 @@ def _no_keyboard_label():
     """The welcome screen's line for a hotkey helper that reads no keyboard."""
     from tuxtalk.hotkeys.uinput_helper import HELPER_SEES_NO_KEYBOARD
     label = Gtk.Label(xalign=0)
-    label.set_markup(f'<span color="{WARNING_AMBER}">⚠ '
-                     f'{GLib.markup_escape_text(HELPER_SEES_NO_KEYBOARD)}.</span>')
+    label.set_markup(
+        colored("warning", f"⚠ {GLib.markup_escape_text(HELPER_SEES_NO_KEYBOARD)}."))
     label.set_line_wrap(True)
     label.set_max_width_chars(70)
     label.set_margin_start(10)
@@ -184,7 +185,8 @@ _CSS = b"""
 
 
 def _status_markup(text, color, max_lines=4):
-    """Pango markup for a status label: escaped, and at most *max_lines* lines.
+    """Pango markup for a status label in *color* (ui.colors): escaped, and at
+    most *max_lines* lines.
 
     The helpers' messages carry raw package-manager output: a '<' or '&'
     would make the markup invalid and blank the label, and dozens of lines
@@ -193,7 +195,7 @@ def _status_markup(text, color, max_lines=4):
     lines = [line for line in str(text).splitlines() if line.strip()]
     if len(lines) > max_lines:
         lines = lines[:max_lines] + ["…"]
-    return f'<span color="{color}">{GLib.markup_escape_text(chr(10).join(lines))}</span>'
+    return colored(color, GLib.markup_escape_text("\n".join(lines)))
 
 
 def _fix_typing_steps():
@@ -649,7 +651,7 @@ class WelcomeDialog:
             tr('⚠️ Audio Library Required'),
             tr('<span>TuxTalk needs PortAudio to record audio from your microphone.\n'
                'This library is not installed on your system.</span>'),
-            tr('❌ <span color="#f44336">PortAudio library not found</span>'),
+            colored("bad", tr('❌ PortAudio library not found')),
             tr('Install PortAudio'),
             [tr("📦 Installs the PortAudio library using your package manager"),
              tr("🎤 Enables microphone recording for speech recognition")],
@@ -679,7 +681,7 @@ class WelcomeDialog:
             button.set_sensitive(True)
             button.set_label(tr("📦 Install PortAudio (Recommended)"))
             self.portaudio_status_label.set_markup(
-                _status_markup(tr("Error: {error}").format(error=outcome), "#f44336"))
+                _status_markup(tr("Error: {error}").format(error=outcome), "bad"))
             self._say_it_failed(tr("PortAudio Wasn't Installed"),
                                 tr("Error: {error}").format(error=outcome))
             return
@@ -687,10 +689,10 @@ class WelcomeDialog:
         if success:
             button.set_label(tr("✅ Installed!"))
             self.portaudio_initial_status.set_markup(
-                tr('✅ <span color="#4CAF50">PortAudio library installed</span>'))
+                colored("good", tr('✅ PortAudio library installed')))
             self.portaudio_status_label.set_markup(
-                tr('<span color="#4CAF50"><b>PortAudio installed!</b> '
-                   'Audio recording is now available.</span>'))
+                colored("good", tr('<b>PortAudio installed!</b> '
+                                   'Audio recording is now available.')))
 
             self.needs_portaudio_install = False
 
@@ -706,9 +708,9 @@ class WelcomeDialog:
 
             if "cancelled" in message.lower():
                 self.portaudio_status_label.set_markup(
-                    tr('<span color="#FF9800">Installation cancelled. You can try again.</span>'))
+                    colored("warning", tr('Installation cancelled. You can try again.')))
             else:
-                self.portaudio_status_label.set_markup(_status_markup(message, "#f44336"))
+                self.portaudio_status_label.set_markup(_status_markup(message, "bad"))
                 self._say_it_failed(tr("PortAudio Wasn't Installed"), message)
 
     def _say_it_failed(self, title, why):
@@ -920,7 +922,7 @@ class WelcomeDialog:
             button.set_sensitive(True)
             button.set_label(self._fix_label)
             self.typing_status_label.set_markup(
-                _status_markup(tr("Error: {error}").format(error=outcome), "#f44336"))
+                _status_markup(tr("Error: {error}").format(error=outcome), "bad"))
             return
 
         if outcome["typing_set_up"]:
@@ -941,7 +943,7 @@ class WelcomeDialog:
 
             restart_note = " " + tr("Restart your computer to complete.") if needs_restart else ""
             self.typing_status_label.set_markup(
-                tr('<span color="#4CAF50"><b>✓ Ready!</b> Permissions set.{restart}</span>').format(
+                colored("good", tr('<b>✓ Ready!</b> Permissions set.{restart}')).format(
                     restart=restart_note)
             )
 
@@ -957,7 +959,7 @@ class WelcomeDialog:
             button.set_sensitive(True)
             button.set_label(self._fix_label)
             result_text = "\n".join(outcome["results"]) or tr("Setup was cancelled")
-            self.typing_status_label.set_markup(_status_markup(result_text, "#FF9800"))
+            self.typing_status_label.set_markup(_status_markup(result_text, "warning"))
 
     def _report_lights_update(self, button):
         """Update Helper worked where only Num Lock needed it: typing was set
@@ -967,7 +969,7 @@ class WelcomeDialog:
         if self._typing_step_status is not None:
             self._typing_step_status.set_markup(tr("✅ Hotkey helper updated"))
         self.typing_status_label.set_markup(
-            tr('<span color="#4CAF50"><b>✓ Ready!</b> Hotkey helper updated.</span>'))
+            colored("good", tr('<b>✓ Ready!</b> Hotkey helper updated.')))
         show_message(self.dialog, Gtk.MessageType.INFO, tr("Hotkey Helper Updated"),
                      tr("Num Lock and Caps Lock now stay as they were after each dictation."))
 
@@ -981,7 +983,7 @@ class WelcomeDialog:
         if self._typing_step_status is not None:
             self._typing_step_status.set_markup(tr("✅ Typing permissions OK"))
         self.typing_status_label.set_markup(
-            _status_markup(f"{HELPER_SEES_NO_KEYBOARD}.", WARNING_AMBER))
+            _status_markup(f"{HELPER_SEES_NO_KEYBOARD}.", "warning"))
         # In a box: "Set it up" goes straight on afterwards, past the line.
         show_message(self.dialog, Gtk.MessageType.WARNING, tr("The dictation keys can't work yet"),
                      f"{HELPER_SEES_NO_KEYBOARD}.")
@@ -1015,11 +1017,11 @@ class WelcomeDialog:
             self.extension_check.set_active(True)
             no_tray = Gtk.Label(xalign=0)
             no_tray.set_markup(
-                f'<span color="{WARNING_AMBER}">'
-                + tr('<b>⚠️ Recommended here: this desktop has no system tray.</b>\n'
-                     'Without the extension, TuxTalk has no menu on screen. Its menu '
-                     '(Preferences, Transcribe a File and more) then opens only when you '
-                     'start TuxTalk again from your apps.') + '</span>')
+                colored("warning", tr(
+                    '<b>⚠️ Recommended here: this desktop has no system tray.</b>\n'
+                    'Without the extension, TuxTalk has no menu on screen. Its menu '
+                    '(Preferences, Transcribe a File and more) then opens only when you '
+                    'start TuxTalk again from your apps.')))
             no_tray.set_line_wrap(True)
             no_tray.set_max_width_chars(60)
             no_tray.set_margin_start(30)
@@ -1084,8 +1086,8 @@ class WelcomeDialog:
             # "continue" — only quit. The AppImage download button sits above.
             next_label = Gtk.Label()
             next_label.set_markup(
-                tr('<span foreground="#ff6b6b"><b>This Flatpak can’t run on your '
-                   'desktop — get one of the packages above, then quit.</b></span>'))
+                colored("bad", tr('<b>This Flatpak can’t run on your '
+                                  'desktop — get one of the packages above, then quit.</b>')))
             next_label.set_halign(Gtk.Align.CENTER)
             next_label.set_line_wrap(True)
             next_label.set_margin_top(10)

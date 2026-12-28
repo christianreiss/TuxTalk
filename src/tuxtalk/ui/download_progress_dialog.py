@@ -11,6 +11,7 @@ from gi.repository import Gtk, GLib
 from tuxtalk.download_utils import failure_reason
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
+from tuxtalk.ui.colors import colored
 from tuxtalk.ui.style import add_screen_css
 
 logger = setup_logger(__name__)
@@ -182,7 +183,7 @@ class UnifiedDownloadDialog:
         title_label = Gtk.Label()
         title_label.set_markup(
             f'<b>{GLib.markup_escape_text(task.name)}</b> '
-            f'<span size="small" alpha="70%">({GLib.markup_escape_text(task.size_text)})</span>')
+            + colored("dim", f"<small>({GLib.markup_escape_text(task.size_text)})</small>"))
         title_label.set_halign(Gtk.Align.START)
         title_label.get_style_context().add_class('task-title')
         header_box.pack_start(title_label, True, True, 0)
@@ -243,7 +244,7 @@ class UnifiedDownloadDialog:
 
         widgets = self.task_widgets[task]
         widgets['status'].set_markup(
-            '<span size="small" color="#ff6b6b">❌ ' + tr('Cancelled') + '</span>')
+            colored("bad", "❌ " + tr('Cancelled')))
         widgets['cancel_btn'].set_sensitive(False)
         widgets['cancel_btn'].set_label(tr("Cancelled"))
         widgets['cancel_btn'].get_accessible().set_name(
@@ -311,7 +312,7 @@ class UnifiedDownloadDialog:
                 pass
             elif success:
                 widgets['status'].set_markup(
-                    '<span size="small" color="#51cf66">✅ ' + tr('Complete!') + '</span>')
+                    colored("good", "✅ " + tr('Complete!')))
                 widgets['progress'].set_fraction(1.0)
                 widgets['progress'].set_text("100%")
                 widgets['cancel_btn'].set_label(tr("Done"))
@@ -319,8 +320,8 @@ class UnifiedDownloadDialog:
                     tr("{name} done").format(name=task.name))
             else:
                 why = failure_reason(*task.last_report) or tr("Failed")
-                widgets['status'].set_markup('<span size="small" color="#ff6b6b">❌ '
-                                             f'{GLib.markup_escape_text(why)}</span>')
+                widgets['status'].set_markup(
+                    colored("bad", f"❌ {GLib.markup_escape_text(why)}"))
                 widgets['cancel_btn'].set_label(tr("Failed"))
                 widgets['cancel_btn'].get_accessible().set_name(
                     tr("{name} failed").format(name=task.name))

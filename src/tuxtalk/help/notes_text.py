@@ -8,6 +8,7 @@ import re
 from gi.repository import Gdk, GLib, Gtk, Pango
 
 from tuxtalk.logger import setup_logger
+from tuxtalk.ui import colors
 from tuxtalk.ui.web_links import show_web_page
 
 logger = setup_logger(__name__)
@@ -29,6 +30,7 @@ class NotesView:
         self.view.connect("button-release-event", self._on_click)
         self.view.connect("key-press-event", self._on_key)
         self.view.connect("motion-notify-event", self._on_motion)
+        self.view.connect("style-updated", self._color_links)     # the desktop's theme changed
         self.show(text)
 
     def show(self, text):
@@ -45,11 +47,18 @@ class NotesView:
             words, url = ((match.group(1), match.group(2)) if match.group(1)
                           else (match.group(3),) * 2)
             name = f"link-{len(self.links)}"
-            buffer.create_tag(name, foreground="#5a9bff", underline=Pango.Underline.SINGLE)
+            buffer.create_tag(name, underline=Pango.Underline.SINGLE)
             self.links[name] = url
             buffer.insert_with_tags_by_name(buffer.get_end_iter(), words, name)
             done = match.end()
         buffer.insert(buffer.get_end_iter(), text[done:])
+        self._color_links()
+
+    def _color_links(self, *_args):
+        """Give each link the colour links have now."""
+        table = self.view.get_buffer().get_tag_table()
+        for name in self.links:
+            table.lookup(name).props.foreground = colors.number("link") or None
 
     def link_at(self, text_iter):
         """The address of the link at *text_iter*, or None."""

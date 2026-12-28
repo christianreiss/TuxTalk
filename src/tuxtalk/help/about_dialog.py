@@ -116,7 +116,7 @@ def _header(content):
     # line lets people who knew the old name know they have the right app.
     formerly_label = Gtk.Label()
     formerly_label.set_markup('<span size="small"><i>' + tr("Formerly TalkType") + '</i></span>')
-    formerly_label.set_opacity(0.75)
+    formerly_label.get_style_context().add_class("dim-label")
     content.pack_start(formerly_label, False, False, 0)
 
     desc_label = Gtk.Label(
@@ -142,7 +142,7 @@ def _credits(content):
              "(Apache 2.0).") + '</span>')
     credit_label.set_justify(Gtk.Justification.CENTER)
     credit_label.set_line_wrap(True)
-    credit_label.set_opacity(0.7)
+    credit_label.get_style_context().add_class("dim-label")
     content.pack_start(credit_label, False, False, 0)
 
 

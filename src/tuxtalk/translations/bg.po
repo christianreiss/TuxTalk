@@ -10631,8 +10631,8 @@ msgstr ""
 "Тази библиотека не е инсталирана на системата ви.</span>"
 
 #: first_run/welcome_dialog.py
-msgid "❌ <span color=\"#f44336\">PortAudio library not found</span>"
-msgstr "❌ <span color=\"#f44336\">Библиотеката PortAudio не е намерена</span>"
+msgid "❌ PortAudio library not found"
+msgstr "❌ Библиотеката PortAudio не е намерена"
 
 #: first_run/welcome_dialog.py
 msgid "Install PortAudio"
@@ -10675,12 +10675,12 @@ msgid "✅ Installed!"
 msgstr "✅ Инсталирано!"
 
 #: first_run/welcome_dialog.py
-msgid "✅ <span color=\"#4CAF50\">PortAudio library installed</span>"
-msgstr "✅ <span color=\"#4CAF50\">Библиотеката PortAudio е инсталирана</span>"
+msgid "✅ PortAudio library installed"
+msgstr "✅ Библиотеката PortAudio е инсталирана"
 
 #: first_run/welcome_dialog.py
-msgid "<span color=\"#4CAF50\"><b>PortAudio installed!</b> Audio recording is now available.</span>"
-msgstr "<span color=\"#4CAF50\"><b>PortAudio е инсталиран!</b> Записът на звук вече е наличен.</span>"
+msgid "<b>PortAudio installed!</b> Audio recording is now available."
+msgstr "<b>PortAudio е инсталиран!</b> Записът на звук вече е наличен."
 
 #: first_run/welcome_dialog.py
 msgid "PortAudio Installed!"
@@ -10697,8 +10697,8 @@ msgstr ""
 "Сега TuxTalk може да записва звук от микрофона ви за разпознаване на реч."
 
 #: first_run/welcome_dialog.py
-msgid "<span color=\"#FF9800\">Installation cancelled. You can try again.</span>"
-msgstr "<span color=\"#FF9800\">Инсталирането е отменено. Можете да опитате отново.</span>"
+msgid "Installation cancelled. You can try again."
+msgstr "Инсталирането е отменено. Можете да опитате отново."
 
 #: first_run/welcome_dialog.py
 msgid "You can press the button to try again."
@@ -10834,8 +10834,8 @@ msgstr "Рестартирайте компютъра, за да завърши.
 
 #: first_run/welcome_dialog.py
 #, python-brace-format
-msgid "<span color=\"#4CAF50\"><b>✓ Ready!</b> Permissions set.{restart}</span>"
-msgstr "<span color=\"#4CAF50\"><b>✓ Готово!</b> Правата са зададени.{restart}</span>"
+msgid "<b>✓ Ready!</b> Permissions set.{restart}"
+msgstr "<b>✓ Готово!</b> Правата са зададени.{restart}"
 
 #: first_run/welcome_dialog.py
 msgid "Typing Setup Complete!"
@@ -10862,8 +10862,8 @@ msgid "✅ Hotkey helper updated"
 msgstr "✅ Помощникът за клавиши е обновен"
 
 #: first_run/welcome_dialog.py
-msgid "<span color=\"#4CAF50\"><b>✓ Ready!</b> Hotkey helper updated.</span>"
-msgstr "<span color=\"#4CAF50\"><b>✓ Готово!</b> Помощникът за клавиши е обновен.</span>"
+msgid "<b>✓ Ready!</b> Hotkey helper updated."
+msgstr "<b>✓ Готово!</b> Помощникът за клавиши е обновен."
 
 #: first_run/welcome_dialog.py
 msgid "Hotkey Helper Updated"
@@ -10932,8 +10932,8 @@ msgid "<span style=\"italic\">(Requires logging out and back in after installati
 msgstr "<span style=\"italic\">(Изисква излизане и повторно влизане след инсталирането)</span>"
 
 #: first_run/welcome_dialog.py
-msgid "<span foreground=\"#ff6b6b\"><b>This Flatpak can’t run on your desktop — get one of the packages above, then quit.</b></span>"
-msgstr "<span foreground=\"#ff6b6b\"><b>Този Flatpak не може да работи на вашия работен плот: вземете някой от пакетите по-горе, после излезте.</b></span>"
+msgid "<b>This Flatpak can’t run on your desktop — get one of the packages above, then quit.</b>"
+msgstr "<b>Този Flatpak не може да работи на вашия работен плот: вземете някой от пакетите по-горе, после излезте.</b>"
 
 #: first_run/welcome_dialog.py
 msgid "<span><b>Next:</b> TuxTalk downloads your speech model, then starts and prompts you to set your dictation key.</span>"

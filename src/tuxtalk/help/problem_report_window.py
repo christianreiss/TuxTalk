@@ -15,7 +15,7 @@ from tuxtalk.ui import web_links
 from tuxtalk.desktop import detect as desktop_detect
 from tuxtalk.i18n import tr
 from tuxtalk.logger import setup_logger
-from tuxtalk.ui.style import WARNING_AMBER
+from tuxtalk.ui.colors import colored
 
 logger = setup_logger(__name__)
 
@@ -80,11 +80,9 @@ class ReportWindow:
         # Shown once the report is in, if its log had dictated words.
         self.warning = Gtk.Label(xalign=0, no_show_all=True)
         self.warning.set_line_wrap(True)
-        self.warning.set_markup(
-            f"<span foreground='{WARNING_AMBER}'>"
-            + tr("<b>TuxTalk's log had some of what you dictated in it</b>, from when logging "
-                 "it was on (Preferences → Text → Fine-tuning). It's left out of this report.")
-            + "</span>")
+        self.warning.set_markup(colored("warning", tr(
+            "<b>TuxTalk's log had some of what you dictated in it</b>, from when logging "
+            "it was on (Preferences → Text → Fine-tuning). It's left out of this report.")))
         box.pack_start(self.warning, False, False, 0)
 
         self.view = Gtk.TextView(editable=False, cursor_visible=False, monospace=True)
