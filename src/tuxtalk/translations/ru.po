@@ -1832,6 +1832,10 @@ msgid "Voice editing's AI is still starting. Try again in a few seconds."
 msgstr "ИИ правки голосом ещё запускается. Попробуйте снова через несколько секунд."
 
 #: commands/edit_notices.py
+msgid "The AI is paused, so nothing was changed. Choose Resume the AI in the TuxTalk menu, then try again."
+msgstr "ИИ приостановлен, поэтому ничего не изменено. Выберите «Возобновить ИИ» в меню TuxTalk и попробуйте снова."
+
+#: commands/edit_notices.py
 msgid "Select the text to change first. Then hold Shift, press your dictation key with it, and say how to change it."
 msgstr "Сначала выделите текст, который нужно изменить. Затем удерживайте Shift, нажмите вместе с ним клавишу диктовки и скажите, как его изменить."
 
@@ -1932,6 +1936,10 @@ msgid "TuxTalk couldn't change the tone, so your words are typed as you said the
 msgstr "TuxTalk не смог изменить тон, поэтому ваши слова напечатаны так, как вы их сказали."
 
 #: commands/edit_notices.py
+msgid "The AI is paused, so your words are typed as you said them. To change the tone, choose Resume the AI in the TuxTalk menu first."
+msgstr "ИИ приостановлен, поэтому ваши слова напечатаны так, как вы их сказали. Чтобы изменить тон, сначала выберите «Возобновить ИИ» в меню TuxTalk."
+
+#: commands/edit_notices.py
 msgid "The tone wasn't changed: the rewrite changed a number or a “not”, or added too much, so your text stays as it was."
 msgstr "Тон не изменён: переписанный текст менял число или «not» или добавлял слишком много, поэтому ваш текст остался прежним."
 
@@ -1942,6 +1950,10 @@ msgstr "Включите ИИ правки голосом в Параметра�
 #: commands/edit_notices.py
 msgid "The AI is still starting"
 msgstr "ИИ ещё запускается"
+
+#: commands/edit_notices.py
+msgid "AI paused, resume it in the menu"
+msgstr "ИИ приостановлен, возобновите его в меню"
 
 #: commands/edit_notices.py
 msgid "Select some text first"
@@ -2034,6 +2046,10 @@ msgstr "Уже отправлено. Нажмите клавишу раньше"
 #: commands/edit_notices.py
 msgid "Tone not changed, typed as said"
 msgstr "Тон не изменён, напечатано как сказано"
+
+#: commands/edit_notices.py
+msgid "The AI is paused, typed as said"
+msgstr "ИИ приостановлен, напечатано как сказано"
 
 #: commands/edit_notices.py
 msgid "Tone not changed, your text kept"
@@ -2301,6 +2317,14 @@ msgstr "Приостановить слово активации (слушает
 #, python-brace-format
 msgid "Pause Wake Word (waiting: {state})"
 msgstr "Приостановить слово активации (ожидание: {state})"
+
+#: tray/extension_words.py tray/items.py tray/menu.py tray/menu_window.py
+msgid "Pause the AI"
+msgstr "Приостановить ИИ"
+
+#: tray/extension_words.py tray/items.py
+msgid "Resume the AI (paused)"
+msgstr "Возобновить ИИ (приостановлен)"
 
 #: tray/extension_words.py tray/menu_window.py tray/menu.py
 msgid "Recent Dictations"
@@ -4343,6 +4367,10 @@ msgstr "Движок ИИ"
 #: prefs/ai.py
 msgid "The AI download did not finish"
 msgstr "Загрузка ИИ не завершилась"
+
+#: prefs/ai.py
+msgid "The AI is paused. To use it again, choose Resume the AI in the TuxTalk menu."
+msgstr "ИИ приостановлен. Чтобы снова им пользоваться, выберите «Возобновить ИИ» в меню TuxTalk."
 
 #: prefs/ai.py
 msgid "Check your internet connection and try turning the option on again."
@@ -7255,6 +7283,10 @@ msgstr ""
 "печатаются точно так, как сказаны.\n"
 "\n"
 "Нужна разовая загрузка около {size} и примерно {memory} памяти, пока он включён."
+
+#: prefs/text.py
+msgid "Pause the AI in the TuxTalk menu frees that memory for a while, for a game."
+msgstr "«Приостановить ИИ» в меню TuxTalk на время освобождает эту память, например для игры."
 
 #: prefs/text.py
 #, python-brace-format

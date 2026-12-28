@@ -20,8 +20,8 @@ def test_the_menu_matches_the_trays_item_for_item(tray_menu):
     tray = [item.get_label() or "---" for item in tray_menu.get_children()]
     gnome, _logs = run(STARTED + "t.report(t.labels(button.menu));")
     assert gnome[0] == "Dictation on/off" and tray[0] == "Turn Dictation On"
-    assert gnome[6] == "Loading the speech model..."
-    assert gnome[:6] + gnome[7:] == ["Dictation on/off"] + tray[1:6] + tray[7:]
+    assert gnome[7] == "Loading the speech model..."
+    assert gnome[:7] + gnome[8:] == ["Dictation on/off"] + tray[1:7] + tray[8:]
 
 
 def test_the_button_tells_a_screen_reader_whether_dictation_is_on():
@@ -62,6 +62,29 @@ def test_the_wake_word_item_and_icon_follow_what_the_tray_says():
         ["Resume Wake Word (paused)", "microphone-sensitivity-low-symbolic",
          "TuxTalk, dictation on, wake word waiting"],
         [False, "audio-input-microphone-symbolic"]]
+
+
+def test_the_ai_item_shows_while_a_feature_uses_the_ai_and_a_click_asks_the_tray():
+    """The tray sends no signal when the AI is turned on in Preferences or
+    paused, so opening the menu asks how it is. An older TuxTalk says nothing
+    of the AI: no item, which its missing D-Bus method couldn't answer."""
+    shown, _logs = run(STARTED + """
+        const ai = t.item(button.menu, 'Pause the AI');
+        t.status(tux, true);                    // an older TuxTalk's
+        const seen = [ai.visible];
+        for (const state of ['off', 'on', 'paused']) {
+            t.openMenu(button);
+            t.status(tux, true, {ai: state});
+            seen.push([ai.visible, ai.label.text]);
+        }
+        ai.activate();
+        seen.push(tux.calls.at(-1)[0]);
+        tux.signal('ServiceStateChanged', false);       // dictation off: still paused
+        seen.push(ai.visible);
+        t.report(seen);
+    """)
+    assert shown == [False, [False, "Pause the AI"], [True, "Pause the AI"],
+                     [True, "Resume the AI (paused)"], "ToggleAiPause", True]
 
 
 def test_a_service_stopped_mid_recording_shows_off_not_recording():
@@ -200,8 +223,8 @@ def test_no_reply_touches_the_extension_after_it_is_turned_off():
         tux.answer('GetRecentDictations', ['hello']);
         tux.answer('GetPresets', [['light', 'Lightest', 'small']]);
         t.report([t.shell.grabs.size, button.accessible_name,
-                  button.menu.items[2].menu.items.length,
-                  button.menu.items[7].menu.items.length]);
+                  button.menu.items[3].menu.items.length,
+                  button.menu.items[8].menu.items.length]);
     """)
     assert after == [0, "TuxTalk, dictation off", 0, 0]
     assert logs == []
@@ -214,7 +237,7 @@ def test_recent_dictations_lists_each_entry_once_however_often_the_menu_opens():
         t.openMenu(button);
         tux.answer('GetRecentDictations', ['first', 'second']);
         tux.answer('GetRecentDictations', ['first', 'second']);
-        t.report(t.labels(button.menu.items[2].menu));
+        t.report(t.labels(button.menu.items[3].menu));
     """)
     assert shown == ["Click one to copy it, then press Ctrl+V", "first", "second",
                      "---", "Clear History"]
@@ -229,7 +252,7 @@ def test_a_late_reply_never_replaces_the_newer_list():
         tux.waiting.reverse();                 // the second reply comes first
         tux.answer('GetRecentDictations', ['newest', 'older']);
         tux.answer('GetRecentDictations', ['older']);
-        t.report(t.labels(button.menu.items[2].menu).slice(1, -2));
+        t.report(t.labels(button.menu.items[3].menu).slice(1, -2));
     """)
     assert shown == ["newest", "older"]
 
@@ -240,7 +263,7 @@ def test_the_paste_key_reply_after_the_extension_is_turned_off_does_nothing():
     shown, logs = run(STARTED + """
         t.openMenu(button);
         tux.answer('GetRecentDictations', ['see you at noon']);
-        const history = button.menu.items[2].menu;
+        const history = button.menu.items[3].menu;
         const before = t.labels(history);
         extension.disable();
         tux.answer('GetPasteLastHotkey', 'Ctrl+Alt+P');
@@ -261,7 +284,7 @@ def test_a_late_paste_key_reply_never_lands_in_the_newer_list():
         tux.answer('GetRecentDictations', ['newest', 'older']);
         tux.answer('GetPasteLastHotkey', 'Ctrl+Alt+P');     // the first menu's
         tux.answer('GetPasteLastHotkey', 'Ctrl+Alt+P');
-        t.report(t.labels(button.menu.items[2].menu));
+        t.report(t.labels(button.menu.items[3].menu));
     """)
     assert shown.count("Ctrl+Alt+P types the newest one again") == 1
 
@@ -271,7 +294,7 @@ def test_a_recent_dictation_is_copied_and_the_paste_key_named():
         t.openMenu(button);
         tux.answer('GetRecentDictations', ['see you at noon']);
         tux.answer('GetPasteLastHotkey', 'Ctrl+Alt+P');
-        const history = button.menu.items[2].menu;
+        const history = button.menu.items[3].menu;
         t.item(history, 'see you at noon').activate();
         t.item(history, 'Clear History').activate();
         t.report([t.labels(history)[1], t.shell.clipboard, tux.calls.at(-1)[0]]);
@@ -289,7 +312,7 @@ def test_performance_is_built_from_the_trays_presets_with_custom_last():
         t.openMenu(button);
         tux.answer('GetPresets', [['recommended', 'Recommended', 'Parakeet'],
                                   ['light', 'Lightest', 'small']]);
-        const presets = button.menu.items[7].menu;
+        const presets = button.menu.items[8].menu;
         t.item(presets, 'Lightest (small)').activate();
         t.item(presets, 'Custom (opens Preferences)').activate();
         t.report([t.labels(presets), presets.items.map(i => i.ornament),

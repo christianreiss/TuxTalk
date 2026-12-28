@@ -8,6 +8,8 @@ from tuxtalk.i18n import tr
 NOTICES = {
     "not_installed": tr("Voice editing needs its AI. Turn it on in Preferences, Labs."),
     "not_ready": tr("Voice editing's AI is still starting. Try again in a few seconds."),
+    "paused": tr("The AI is paused, so nothing was changed. Choose Resume the AI in the "
+                 "TuxTalk menu, then try again."),
     "no_selection": tr("Select the text to change first. Then hold Shift, press your dictation "
                        "key with it, and say how to change it."),
     "too_long": tr("That's too much text to edit at once. Select a smaller part."),
@@ -59,6 +61,8 @@ NOTICES = {
                             "that\u201d."),
     "tone_not_changed": tr("TuxTalk couldn't change the tone, so your words are typed as you "
                            "said them."),
+    "tone_paused": tr("The AI is paused, so your words are typed as you said them. To change "
+                      "the tone, choose Resume the AI in the TuxTalk menu first."),
     "tone_unsafe": tr("The tone wasn't changed: the rewrite changed a number or a \u201cnot\u201d, "
                       "or added too much, so your text stays as it was."),
 }
@@ -70,6 +74,7 @@ NOTICES = {
 LABELS = {
     "not_installed": tr("Turn on voice editing's AI in Preferences"),
     "not_ready": tr("The AI is still starting"),
+    "paused": tr("AI paused, resume it in the menu"),
     "no_selection": tr("Select some text first"),
     "too_long": tr("Too much text, select less"),
     "no_instruction": tr("Didn't catch what to change"),
@@ -95,5 +100,6 @@ LABELS = {
     "not_the_dictation": tr("Text changed since, nothing done"),
     "already_sent_auto": tr("Already sent. Tap the hotkey sooner"),
     "tone_not_changed": tr("Tone not changed, typed as said"),
+    "tone_paused": tr("The AI is paused, typed as said"),
     "tone_unsafe": tr("Tone not changed, your text kept"),
 }

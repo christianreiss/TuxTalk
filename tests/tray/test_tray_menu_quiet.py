@@ -75,6 +75,30 @@ def test_what_changed_still_shows(polled_tray, monkeypatch):
     assert t.menu.preset_radios["lightest"].get_active()
 
 
+def test_the_ai_item_pauses_the_ai_and_then_offers_to_resume_it(polled_tray, monkeypatch):
+    """Offered only while a feature uses the AI. The words change with the
+    click, not a second later. With dictation off the item stays: a pause
+    lasts, and Preferences sends the user here to end it."""
+    from tuxtalk.ai import download as ai_download, pause as ai_pause
+    monkeypatch.setattr(ai_download, "is_installed", lambda setting=None: True)
+    t = polled_tray
+    item = t.menu.ai_item
+    t.update_status_and_menu()
+    assert not item.get_visible()                       # no feature that uses it is on
+    monkeypatch.setattr(config, "load_config", lambda: config.Settings(voice_editing=True))
+    t.update_status_and_menu()
+    assert item.get_visible() and item.get_label() == "Pause the AI"
+    item.activate()
+    assert ai_pause.is_paused() and item.get_label() == "Resume the AI (paused)"
+    t.running = True
+    t.update_status_and_menu()
+    touched = _touched(monkeypatch)
+    t.update_status_and_menu()
+    assert touched == []
+    item.activate()
+    assert not ai_pause.is_paused() and item.get_label() == "Pause the AI"
+
+
 def test_a_click_that_doesnt_start_dictation_is_shown_off_again(polled_tray):
     t = polled_tray
     t.start_service = lambda _w: None                   # the service never comes up

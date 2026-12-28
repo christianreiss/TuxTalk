@@ -6,6 +6,7 @@ instead and this is never reached."""
 import os
 import signal
 
+from tuxtalk.ai import pause as ai_pause
 from tuxtalk.service import recording_state as rs
 from tuxtalk.wake import listener as wake_listener
 from tuxtalk.logger import setup_logger
@@ -56,6 +57,10 @@ class AppInstance:
     def toggle_wake_mute(self):
         """Pause the wake word or resume it, as the tray's SIGUSR2 does."""
         wake_listener.listener.mutes_asked += 1
+
+    def toggle_ai_pause(self):
+        """Pause the local AI or resume it, as the tray does."""
+        ai_pause.toggle(self.config)
 
     def control(self, action):
         """tuxtalk --toggle/--start/--stop with no tray running."""

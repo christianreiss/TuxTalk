@@ -6,8 +6,8 @@ each module's docstring what it is for.
 
 ## The folders
 
-- `ai/`: the local AI: its server, its download, its requests (`cleanup.py`)
-  and the check on its corrections.
+- `ai/`: the local AI: its server, its download, its pause from the menu
+  (`pause.py`), its requests (`cleanup.py`) and the check on its corrections.
 - `apps/`: programs by voice: finding, opening and switching to them.
 - `audio/`: sound as data: the microphone stream (`mic_stream.py`), silence
   and voice detection, chunks, long audio cut at its quiet moments, beeps.

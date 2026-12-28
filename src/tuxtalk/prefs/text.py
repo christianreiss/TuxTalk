@@ -127,11 +127,14 @@ class TextTab(Tab):
             "checked: if it changed anything besides the correction, your words are\n"
             "typed exactly as spoken instead.\n\n"
             "Needs a one-time download of about {size} and roughly {memory} of memory while on.")
-            .format(size=model.download_size_text, memory=model.memory_text))
+            .format(size=model.download_size_text, memory=model.memory_text)
+            + "\n" + tr("Pause the AI in the TuxTalk menu frees that memory for a while, "
+                        "for a game."))
         row = setting(grid, row, check, tr(
             "\u201cat 3, no wait, 4\u201d becomes \u201cat 4\u201d. Runs on your computer, "
             "nothing is sent online. One-time download of about {size}.").format(
                 size=model.download_size_text))
+        row = self.win.ai.paused_note(grid, row, "ai_corrections")
         # Only for someone using the AI: turned off, it'd be a download for nothing.
         from tuxtalk.ai import download as ai_download
         ai_on = any(self.config.get(feature) for feature in ai_download.FEATURES)

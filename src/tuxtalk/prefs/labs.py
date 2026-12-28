@@ -93,6 +93,7 @@ class LabsTab(Tab):
         row = setting(grid, self._hold_off(grid), check, "",
                       tours.show_me("voice_editing", tr("voice editing")))
         self._edit_check = check
+        row = self.win.ai.paused_note(grid, row, "voice_editing")
 
         # Select and move by voice (commands/voice_navigation.py): a dictation that
         # is only "select the last sentence" or "go to the end" is done as
@@ -140,6 +141,7 @@ class LabsTab(Tab):
             "Select some text, hold Shift and {key}, and say how to change it: "
             "\u201cmake it shorter\u201d, \u201cmore formal\u201d.").format(key=hold)
         say(self._edit_check.get_parent(), self._edit_check, line)
+        self.win.ai.show_pause()        # say() wrote over it for a screen reader
         self._nav_check.set_tooltip_text(tr(
             "When a dictation is only one of these commands, TuxTalk does it instead of\n"
             "typing it. Inside a longer sentence the words are typed as usual.\n\n"

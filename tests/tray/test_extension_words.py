@@ -36,18 +36,19 @@ def test_every_word_the_tray_sends_is_one_the_extension_shows():
 
 
 def test_the_menu_comes_in_french_once_the_tray_sends_its_words():
-    """The fixed items, the wake word item and the panel button's name for a
-    screen reader all change; the model line stays the tray's own."""
+    """The fixed items, the wake word's and the AI's, and the panel button's
+    name for a screen reader all change; the model line stays the tray's own."""
     words = _french_words()
     shown, _logs = run(f"""
         const {{button}} = await t.enable();
         const tux = t.tuxtalkStarts();
-        t.status(tux, true, {{wake: 'listening', words: {json.dumps(words)}}});
+        t.status(tux, true, {{wake: 'listening', ai: 'paused', words: {json.dumps(words)}}});
         t.report([t.labels(button.menu), button.accessible_name]);
     """)
     labels, name = shown
     assert labels[0] == words["Dictation on/off"]
     assert labels[1] == words["Pause Wake Word (listening)"]
+    assert labels[2] == words["Resume the AI (paused)"]
     assert words["Preferences..."] in labels and words["Quit TuxTalk"] in labels
     assert "Preferences..." not in labels
     assert name == words["TuxTalk, dictation on"]

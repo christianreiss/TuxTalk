@@ -185,8 +185,8 @@ def tick(cfg, svc: "ServiceState") -> "hotkey_keys.Hotkeys | None":
             and wake_listener.state() != wake_listener.LISTENING
             and now - svc.last_activity > svc.timeout_seconds):
         engine.rest(svc.timeout_minutes)
-    # Nor while a dictation is typed: a reload can stop the AI engine a
-    # correction across a pause is using.
+    # Nor while a dictation is typed: a reload, or the AI paused from the
+    # menu, can stop the AI engine a correction across a pause is using.
     if (not rs.state.is_recording and dictation_worker.idle()
             and now - svc.last_config_check >= CONFIG_RECHECK_SECONDS):
         last_dictation.let_go_once_cleared()
@@ -377,6 +377,7 @@ def _reload_if_changed(cfg, svc: ServiceState, now: float):
         live.reload_commands()
     if live.words_file_changed():
         live.reload_words()
+    live.follow_ai_pause()
     if not live.config_file_changed():
         return None
     # Saving settings is activity too. Switching the auto-timeout on must

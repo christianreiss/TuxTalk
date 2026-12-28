@@ -113,6 +113,21 @@ a ~ or something like ^[[19~ before the words:
     TuxTalk lets the speech model rest. Your keys keep working; the first dictation
     after a break takes a few seconds longer. Preferences → Dictation → Start-up and power.
 
+### Free graphics memory for a game
+The AI behind self-corrections and voice editing holds about {AI_MEMORY_TEXT} of memory
+while it's on, most of it on your graphics card (VRAM) if you have one. Before a game, or
+other work that needs the card, choose <b>Pause the AI</b> in the TuxTalk menu: that memory
+is free a few seconds later. <b>Resume the AI</b>, in the same place, brings it back.
+  • Dictation goes on. A self-correction is typed the way you said it, and an edit by
+    voice or a tone word that needs the AI says that it's paused.
+  • The AI stays paused until you resume it or log out, even when TuxTalk restarts. Your
+    settings in Preferences stay as they are.
+  • It's in the menu while <b>Fix self-corrections with AI</b> or <b>Voice editing</b> is
+    on. On GNOME, the TuxTalk extension has it from version 36: after the extension
+    updates, log out and back in once.
+  • The speech model holds some of the card too. To free all of it, turn dictation off
+    in the menu.
+
 ### Performance presets (TuxTalk menu → Performance)
   • <b>Recommended for this computer:</b> the setup TuxTalk picks for your graphics
     card and language, usually Parakeet on your graphics card.

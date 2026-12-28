@@ -7,11 +7,13 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
+from tuxtalk.ai import pause as ai_pause  # noqa: E402
 from tuxtalk.tray import presets as tray_presets  # noqa: E402
 from tuxtalk.i18n import tr  # noqa: E402
 from tuxtalk.desktop.detect import more_shortcut  # noqa: E402
 from tuxtalk.logger import setup_logger  # noqa: E402
-from tuxtalk.tray.items import DictationItem, relabel, themed_icon, wake_item_label  # noqa: E402
+from tuxtalk.tray.items import (DictationItem, ai_item_label, relabel, show_labelled,  # noqa: E402
+                                themed_icon, wake_item_label)
 from tuxtalk.ui.style import add_screen_css  # noqa: E402
 
 logger = setup_logger(__name__)
@@ -76,6 +78,9 @@ class TrayMenu:
         # Shown only with wake words on (show_state).
         self.wake_item = Gtk.MenuItem(label=tr("Pause Wake Word"))
         self.wake_item.connect("activate", tray.toggle_wake_mute)
+        # Shown only while a feature uses the AI (show_state).
+        self.ai_item = Gtk.MenuItem(label=tr("Pause the AI"))
+        self.ai_item.connect("activate", tray.toggle_ai_pause)
         self.engine_item = Gtk.MenuItem(label=tr("Loading the speech model..."))
         self.engine_item.set_sensitive(False)
 
@@ -112,6 +117,7 @@ class TrayMenu:
         for item in [
             self.service_toggle,
             self.wake_item,
+            self.ai_item,
             history_item,
             fix_word_item,
             transcribe_item,
@@ -127,31 +133,30 @@ class TrayMenu:
             menu.append(item)
         menu.show_all()
         self.wake_item.hide()
+        self.ai_item.hide()
         self._presets_shown = None      # new radio items: none is synced yet
         self.widget = menu
         return menu
 
     def show_state(self, is_running, running_engine=None, wake_state="off"):
         """Show whether dictation is on (*is_running*), what the wake word
-        listener does (*wake_state*, wake_listener.state), what runs
-        (*running_engine*, as the service reported it) and which preset is in
-        use. Only what changed is touched: the tray's status poll calls this
-        every second, and the desktop is sent each widget change (dbusmenu).
-        The presets are worked out again only when the settings changed, or
-        the dot was left on another one."""
+        listener does (*wake_state*, wake_listener.state), whether the AI is
+        paused, what runs (*running_engine*, as the service reported it) and
+        which preset is in use. Only what changed is touched: the tray's
+        status poll calls this every second, and the desktop is sent each
+        widget change (dbusmenu). The presets are worked out again only when
+        the settings changed, or the dot was left on another one."""
         # Against the item itself: a click flips it before the service has
         # started, and one that fails to start must be shown off again.
         if self.service_toggle.get_active() != is_running:
             self.service_toggle.set_active(is_running)
-        wake_label = wake_item_label(wake_state)
-        if wake_label:
-            relabel(self.wake_item, wake_label)
-        if self.wake_item.get_visible() != bool(wake_label):
-            self.wake_item.set_visible(bool(wake_label))
+        show_labelled(self.wake_item, wake_item_label(wake_state))
         try:
             from tuxtalk.config import load_config
             from tuxtalk.engines.recommend import engine_line
             cfg = load_config()
+            # Also with dictation off: a pause lasts, and this ends it.
+            show_labelled(self.ai_item, ai_item_label(ai_pause.state(cfg)))
             relabel(self.engine_item, engine_line(cfg.model, cfg.device, running_engine))
             if (cfg, self._dotted_preset()) != self._presets_shown:
                 self._sync_presets()
